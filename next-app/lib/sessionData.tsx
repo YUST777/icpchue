@@ -12,6 +12,7 @@ import Level0Contest1Content from './content/sessions/season2027/Level0Contest1C
 import Level0Session4Content from './content/sessions/season2027/Level0Session4Content';
 import Level0Session5Content from './content/sessions/season2027/Level0Session5Content';
 import Level0Session6Content from './content/sessions/season2027/Level0Session6Content';
+import Level0Session7Content from './content/sessions/season2027/Level0Session7Content';
 
 // --- Data Definitions ---
 
@@ -139,6 +140,20 @@ export const camps: Camp[] = [
                 thumbnail: '/images/lessons/levels_camp/level0-2027/session06.webp',
                 videoId: 'npkFBEMhgOs',
                 content: <Level0Session6Content />
+            },
+            {
+                id: 107,
+                campSlug: 'level0-2027',
+                number: '7',
+                displayNumber: '07',
+                slug: 'stl',
+                tag: 'STL',
+                title: 'Standard Template Library (STL)',
+                desc: 'Iterators and the core containers: vector, deque, list, pair, stack, queue and priority_queue, with output tracing examples.',
+                description: 'Learn the C++ Standard Template Library: how iterators work, and when to use vector, deque, list, pair, stack, queue and priority_queue, with their complexities and output tracing examples.',
+                thumbnail: '/images/lessons/levels_camp/level0-2027/session07.webp',
+                videoId: 'fQgZqGe1hl4',
+                content: <Level0Session7Content />
             },
         ],
     },
