@@ -13,9 +13,19 @@ const MEDAL = {
     3: { height: 'h-8', block: 'bg-[#C48A5E] text-black', label: '3rd' },
 } as const;
 
-function Place({ entry }: { entry: PodiumEntry | undefined; }) {
-    if (!entry) return <div className="flex-1" />;
-    const medal = MEDAL[entry.rank];
+function Place({ rank, entry }: { rank: 1 | 2 | 3; entry: PodiumEntry | undefined; }) {
+    const medal = MEDAL[rank];
+    if (!entry) {
+        return (
+            <div className="flex-1 min-w-0 flex flex-col items-center justify-end text-center">
+                <div className="text-xs font-medium text-white/25 truncate max-w-full px-1">—</div>
+                <div className="text-[11px] text-white/25 tabular-nums mb-1.5">0 solved</div>
+                <div className={`${medal.height} w-full max-w-[110px] rounded-t-lg flex items-start justify-center pt-1.5 text-sm font-semibold bg-white/[0.04] text-white/25 border border-b-0 border-white/[0.06]`}>
+                    {rank}
+                </div>
+            </div>
+        );
+    }
     const name = entry.studentId
         ? <Link href={`/dashboard/profile/${entry.studentId}`} className="hover:text-[#E8C15A] transition-colors">{entry.username}</Link>
         : entry.username;
@@ -31,7 +41,7 @@ function Place({ entry }: { entry: PodiumEntry | undefined; }) {
 }
 
 /** The month's top three on one card, with a month switcher: one widget instead of a row per month. */
-export default function MonthlyPodium({ live }: { live?: { userId: number; username: string; studentId?: string | null; solvedCount: number; }[]; }) {
+export default function MonthlyPodium() {
     const [months, setMonths] = useState<Month[]>([]);
     const [selected, setSelected] = useState<string | null>(null);
     const [rewardsOpen, setRewardsOpen] = useState(false);
@@ -48,20 +58,23 @@ export default function MonthlyPodium({ live }: { live?: { userId: number; usern
         return () => { cancelled = true; };
     }, []);
 
-    const base = months.find(m => m.month === selected);
-    if (!base) return null;
-    // The running month takes its top three straight from the table below, so the two always agree.
-    const current = !base.complete && live && live.length
-        ? { ...base, top: live.slice(0, 3).map((u, i) => ({ rank: (i + 1) as 1 | 2 | 3, userId: u.userId, username: u.username, studentId: u.studentId ?? null, solved: u.solvedCount })) }
-        : base;
+    const current = months.find(m => m.month === selected);
+    if (!current) return null;
     const byRank = (rank: 1 | 2 | 3) => current.top.find(t => t.rank === rank);
 
     return (
         <div className="rounded-xl border border-white/5 bg-[#121212] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                    Monthly top 3
-                    {!current.complete && <span className="text-[11px] font-normal text-white/40">· so far</span>}
+                <div>
+                    <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                        Monthly top 3
+                        {!current.complete && <span className="text-[11px] font-normal text-white/40">· so far</span>}
+                    </div>
+                    <p className="text-[11px] text-white/40 mt-0.5">
+                        {current.complete
+                            ? `Problems solved in ${current.label}`
+                            : `Problems solved in ${current.label} · resets each month`}
+                    </p>
                 </div>
                 <div className="flex items-center gap-1.5 overflow-x-auto max-w-full">
                     {months.length > 1 && months.map(m => (
@@ -77,9 +90,9 @@ export default function MonthlyPodium({ live }: { live?: { userId: number; usern
                 </div>
             </div>
             <div className="flex items-end gap-3 max-w-md mx-auto">
-                <Place entry={byRank(2)} />
-                <Place entry={byRank(1)} />
-                <Place entry={byRank(3)} />
+                <Place rank={2} entry={byRank(2)} />
+                <Place rank={1} entry={byRank(1)} />
+                <Place rank={3} entry={byRank(3)} />
             </div>
             {rewardsOpen && <PodiumRewards onClose={() => setRewardsOpen(false)} />}
         </div>

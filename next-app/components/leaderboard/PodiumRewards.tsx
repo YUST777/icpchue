@@ -39,7 +39,7 @@ export default function PodiumRewards({ onClose }: { onClose: () => void }) {
                 <div className="flex items-start justify-between gap-4 mb-5">
                     <div>
                         <h2 className="text-base font-semibold text-white">Monthly podium badges</h2>
-                        <p className="text-xs text-white/45 mt-1 max-w-sm">Finish in the top 3 of the Level 0 leaderboard at the end of a month to earn one. Every month has its own set.</p>
+                        <p className="text-xs text-white/45 mt-1 max-w-sm">Solve the most Level 0 problems within a calendar month to earn one. Counts reset to zero on the 1st of every month.</p>
                     </div>
                     <button type="button" onClick={onClose} aria-label="Close"
                         className="-m-1.5 p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer">

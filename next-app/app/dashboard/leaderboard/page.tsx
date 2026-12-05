@@ -186,7 +186,7 @@ export default function LeaderboardPage() {
                     </div>
                 </div>
 
-                {activeTab === 'level0' && <MonthlyPodium live={sheetsLeaderboard} />}
+                {activeTab === 'level0' && <MonthlyPodium />}
 
                 {/* Leaderboard Table */}
                 <div className="ui-card flex h-[min(600px,calc(100dvh-240px))] min-h-[360px] flex-col overflow-hidden">
