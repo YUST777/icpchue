@@ -126,7 +126,7 @@ export function getAchievementMeta(id: string): AchievementMeta | undefined {
     const place = Number(match[3]) as 1 | 2 | 3;
     return {
         name: `${month} · ${ORDINAL[place]} place`,
-        desc: `Finished ${ORDINAL[place]} on the Level 0 leaderboard in ${month}`,
+        desc: `Finished ${ORDINAL[place]} on the Level 0 monthly podium in ${month}`,
         imageSrc: `${IMG}badges/podium-${place}.webp`,
         tier: place === 1 ? 'legendary' : 'rare',
     };
@@ -167,7 +167,7 @@ export function getAchievementHowTo(id: string): AchievementHowTo {
     if (id === 'year-2026') return { how: 'Be part of the 2026 ICPC HUE season. It is given to everyone who trained with us this year.' };
     if (id === 'year-2027') return { how: 'Apply for the 2027 Level 0 intake and create your ICPC HUE account.', href: '/apply', cta: 'Apply for Level 0' };
     const podium = /^podium-(?:\d{4}-\d{2}-)?([123])$/.exec(id);
-    if (podium) return { how: `Finish ${ORDINAL[Number(podium[1]) as 1 | 2 | 3]} in a month on the Level 0 leaderboard by solving the most problems. It is awarded when the month ends.`, href: '/dashboard/leaderboard', cta: 'See the leaderboard' };
+    if (podium) return { how: `Finish ${ORDINAL[Number(podium[1]) as 1 | 2 | 3]} in a calendar month by solving the most Level 0 problems that month. Counts reset on the 1st and badges are awarded when the month ends.`, href: '/dashboard/leaderboard', cta: 'See the leaderboard' };
     return { how: ACHIEVEMENT_META[id]?.desc ?? '' };
 }
 
