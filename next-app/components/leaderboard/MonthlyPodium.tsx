@@ -77,12 +77,12 @@ export default function MonthlyPodium() {
                     </p>
                 </div>
                 <div className="flex items-center gap-1.5 overflow-x-auto max-w-full">
-                    {months.length > 1 && months.map(m => (
-                        <button key={m.month} type="button" onClick={() => setSelected(m.month)}
-                            className={`shrink-0 px-2.5 h-7 rounded-lg text-xs transition-colors cursor-pointer ${m.month === selected ? 'bg-white/[0.1] text-white font-medium' : 'text-white/50 hover:text-white hover:bg-white/[0.06]'}`}>
-                            {m.label}
-                        </button>
-                    ))}
+                    {months.length > 1 && (
+                        <select aria-label="Choose month" value={selected ?? ''} onChange={e => setSelected(e.target.value)}
+                            className="shrink-0 h-7 rounded-lg bg-white/[0.08] px-2 text-xs text-white outline-none cursor-pointer">
+                            {months.map(m => <option key={m.month} value={m.month} className="bg-[#121212]">{m.label}</option>)}
+                        </select>
+                    )}
                     <button type="button" onClick={() => setRewardsOpen(true)}
                         className="shrink-0 inline-flex items-center gap-1.5 h-7 px-3 rounded-lg bg-[#E8C15A] text-black text-xs font-semibold hover:bg-[#d4ad45] transition-colors cursor-pointer">
                         <Award size={13} /> Win badges
@@ -94,6 +94,12 @@ export default function MonthlyPodium() {
                 <Place rank={1} entry={byRank(1)} />
                 <Place rank={3} entry={byRank(3)} />
             </div>
+            <ul className="mt-4 space-y-1 border-t border-white/5 pt-3 text-[11px] leading-relaxed text-white/45 list-disc pl-4">
+                <li>Rank is the number of different Level 0 problems you solve inside the calendar month (Cairo time). Counts start again from 0 on the 1st.</li>
+                <li>Tie: whoever reached that count first ranks higher.</li>
+                <li>When the month ends, the top 3 each get their own badge for that month. Every month has its own badges.</li>
+                <li>Level 1 team members and hidden accounts are not counted.</li>
+            </ul>
             {rewardsOpen && <PodiumRewards onClose={() => setRewardsOpen(false)} />}
         </div>
     );
