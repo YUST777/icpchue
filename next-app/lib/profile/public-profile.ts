@@ -74,7 +74,7 @@ function yearFromStudentId(studentId: string): string | null {
 export async function getPublicProfile(studentId: string): Promise<PublicProfileResult> {
     if (!/^\d{7,10}$/.test(studentId)) return { status: 'not_found' };
 
-    return getCachedData(`public-profile:v5:${studentId}`, 60, async (): Promise<PublicProfileResult> => {
+    return getCachedData(`public-profile:v6:${studentId}`, 60, async (): Promise<PublicProfileResult> => {
         const email = `${studentId}@horus.edu.eg`;
         const bi = createBlindIndex(email);
         const columns = `u.id, u.role, u.profile_visibility, u.show_public_profile, u.created_at, u.application_id,
@@ -88,6 +88,12 @@ export async function getPublicProfile(studentId: string): Promise<PublicProfile
              WHERE u.email_blind_index = $1
                 OR lower(au.email) = lower($2)
                 OR a.student_id = $3
+             ORDER BY CASE
+                WHEN a.student_id = $3 THEN 0
+                WHEN lower(au.email) = lower($2) THEN 1
+                ELSE 2
+             END,
+             CASE WHEN a.id = u.application_id THEN 0 ELSE 1 END
              LIMIT 1`,
             [bi, email, studentId]
         );
