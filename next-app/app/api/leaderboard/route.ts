@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
             'Vary': 'Accept-Encoding'
         };
 
-        const leaderboard = await getCachedData('leaderboard:codeforces:v2', 300, async () => {
+        const leaderboard = await getCachedData('leaderboard:codeforces:v3', 300, async () => {
             // Deduplicate handles in the database, then return only the top 500.
             // Keep this as one request: the previous implementation executed an
             // identical, unused query before the result that was actually returned.
