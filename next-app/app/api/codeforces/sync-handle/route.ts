@@ -25,69 +25,39 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'Invalid Codeforces handle format' }, { status: 400 });
         }
 
-        // Check if another account already has this handle
-        const conflict = await query(
-            'SELECT id FROM users WHERE LOWER(codeforces_handle) = LOWER($1) AND id <> $2 LIMIT 1',
-            [rawHandle, userId]
-        );
-        if (conflict.rows.length > 0) {
-            return NextResponse.json({
-                error: `Codeforces handle "${rawHandle}" is already linked to another account`,
-                code: 'HANDLE_TAKEN'
-            }, { status: 409 });
-        }
-
-        // Get current user data
         const userRes = await query(
-            'SELECT codeforces_handle, codeforces_data, application_id FROM users WHERE id = $1',
+            'SELECT codeforces_handle, codeforces_data FROM users WHERE id = $1',
             [userId]
         );
-        if (userRes.rows.length === 0) {
+        const user = userRes.rows[0];
+        if (!user) {
             return NextResponse.json({ error: 'User not found' }, { status: 404 });
         }
 
-        const currentHandle = userRes.rows[0].codeforces_handle;
-        const currentData = userRes.rows[0].codeforces_data;
-        const isSameHandle = currentHandle && currentHandle.toLowerCase() === rawHandle.toLowerCase();
-
-        // Check if CF data needs refresh (if not present or > 2 hours old)
-        let cfData = currentData;
-        const lastUpdated = cfData?.lastUpdated ? new Date(cfData.lastUpdated).getTime() : 0;
-        const needsScrape = !isSameHandle || !cfData || (Date.now() - lastUpdated > 2 * 60 * 60 * 1000);
-
-        if (needsScrape) {
-            try {
-                const freshData = await scrapeCodeforces(rawHandle);
-                if (freshData) {
-                    cfData = freshData;
-                }
-            } catch (err) {
-                console.warn('[SyncHandle] Failed to scrape CF data:', err);
-            }
+        if (user.codeforces_handle?.toLowerCase() !== rawHandle.toLowerCase()) {
+            return NextResponse.json({
+                error: 'Link or change your handle through Codeforces sign-in.',
+                code: 'CODEFORCES_LINK_REQUIRED'
+            }, { status: 409 });
         }
 
-        // Update users table
-        await query(
-            `UPDATE users
-             SET codeforces_handle = $1,
-                 codeforces_data = COALESCE($2::jsonb, codeforces_data),
-                 show_on_cf_leaderboard = TRUE,
-                 show_public_profile = TRUE,
-                 updated_at = NOW()
-             WHERE id = $3`,
-            [rawHandle, cfData ? JSON.stringify(cfData) : null, userId]
-        );
+        let cfData = user.codeforces_data;
+        const lastUpdated = Date.parse(cfData?.lastUpdated ?? '');
+        if (cfData?.handle?.toLowerCase() !== rawHandle.toLowerCase()
+            || !Number.isFinite(lastUpdated)
+            || Date.now() - lastUpdated > 2 * 60 * 60 * 1000) {
+            cfData = await scrapeCodeforces(rawHandle);
+            if (!cfData) {
+                return NextResponse.json({ error: 'Failed to refresh Codeforces data' }, { status: 502 });
+            }
 
-        // Update applications table if linked
-        const appId = userRes.rows[0].application_id;
-        if (appId) {
-            await query(
-                `UPDATE applications
-                 SET codeforces_profile = $1,
-                     codeforces_data = COALESCE($2::jsonb, codeforces_data)
-                 WHERE id = $3`,
-                [rawHandle, cfData ? JSON.stringify(cfData) : null, appId]
+            const update = await query(
+                'UPDATE users SET codeforces_data = $1, updated_at = NOW() WHERE id = $2 AND codeforces_handle = $3',
+                [JSON.stringify(cfData), userId, user.codeforces_handle]
             );
+            if (update.rowCount === 0) {
+                return NextResponse.json({ error: 'Codeforces link changed during refresh' }, { status: 409 });
+            }
         }
 
         // Invalidate caches
