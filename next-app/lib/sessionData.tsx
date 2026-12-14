@@ -13,6 +13,7 @@ import Level0Session4Content from './content/sessions/season2027/Level0Session4C
 import Level0Session5Content from './content/sessions/season2027/Level0Session5Content';
 import Level0Session6Content from './content/sessions/season2027/Level0Session6Content';
 import Level0Session7Content from './content/sessions/season2027/Level0Session7Content';
+import Level0Session8Content from './content/sessions/season2027/Level0Session8Content';
 
 // --- Data Definitions ---
 
@@ -154,6 +155,20 @@ export const camps: Camp[] = [
                 thumbnail: '/images/lessons/levels_camp/level0-2027/session07.webp',
                 videoId: 'fQgZqGe1hl4',
                 content: <Level0Session7Content />
+            },
+            {
+                id: 108,
+                campSlug: 'level0-2027',
+                number: '8',
+                displayNumber: '08',
+                slug: 'stl-practice',
+                tag: 'STL',
+                title: 'C++ STL Containers & Practice Problems',
+                desc: 'Iterators, then four solved problems: 8 neighbors, variable-length lists, collapsing adjacent equal elements and running maximum.',
+                description: 'Practice the C++ STL: iterators, grid direction arrays, a vector of vectors, a vector used as a stack and a running maximum filter, each with its solution and complexity.',
+                thumbnail: '/images/lessons/levels_camp/level0-2027/session08.webp',
+                videoId: 'PIk9vA8pE3U',
+                content: <Level0Session8Content />
             },
         ],
     },
