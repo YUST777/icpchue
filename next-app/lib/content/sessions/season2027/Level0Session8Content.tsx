@@ -22,7 +22,7 @@ export default function Level0Session8Content() {
                 </div>
 
                 <SlideViewer
-                    basePath="/sessions/2027/level0/session-08"
+                    basePath="/sessions/2027/level0/session-08/slides"
                     count={SLIDE_COUNT}
                     title="Session 08: C++ STL Containers & Practice Problems"
                 />
