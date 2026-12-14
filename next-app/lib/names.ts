@@ -1,6 +1,6 @@
 // Student names arrive in every shape: "Merna Walid/ميرنا وليد", "مودة /mawada",
 // "عمر فتح الله Omar Fathallah", all-lowercase Latin, Arabic only. Public screens
-// (leaderboards, profiles) show them as one script, up to three names, title-cased.
+// (leaderboards, profiles) show them as one script, up to three names (first, second, last), title-cased.
 
 const ARABIC = /[؀-ۿ]/;
 const LATIN = /[A-Za-z]/;
@@ -127,8 +127,10 @@ function arabicToLatin(words: string[]): string[] {
 }
 
 /**
- * Returns up to `count` names in a single script, preferring English when the
- * student gave both. Falls back to "Member" for junk such as "21324121".
+ * Returns up to `count` names in a single script (keeping the leading names and
+ * the last name when truncated, e.g. first, second, and last for `count = 3`),
+ * preferring English when the student gave both. Falls back to "Member" for junk
+ * such as "21324121".
  */
 export function formatDisplayName(raw: string | null | undefined, count = 3): string {
     if (!raw) return 'Member';
@@ -146,5 +148,9 @@ export function formatDisplayName(raw: string | null | undefined, count = 3): st
     const tokens = chosen.split(' ').filter(Boolean);
     // Arabic-only names are shown in English too, so every public screen reads in one script.
     const words = isArabic ? arabicToLatin(tokens) : tokens.map(titleCaseLatin);
-    return groupNames(words, LATIN_JOINERS).slice(0, count).join(' ');
+    const names = groupNames(words, LATIN_JOINERS);
+    if (count <= 0) return '';
+    if (names.length <= count) return names.join(' ');
+    if (count === 1) return names[0];
+    return [...names.slice(0, count - 1), names[names.length - 1]].join(' ');
 }
