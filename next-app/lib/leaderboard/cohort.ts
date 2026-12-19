@@ -73,3 +73,15 @@ export function safeDecrypt(value: string | null): string | null {
     try { return decrypt(value); } catch { return value; }
 }
 
+/**
+ * The student ID a leaderboard row links to. The verified login email wins: application
+ * IDs are typed by hand (typos, IDs shared by two accounts), and the profile lookup
+ * resolves the same way, so a link always opens the member it was drawn for.
+ */
+export function publicStudentId(encryptedEmail: string | null, applicationStudentId: unknown): string | null {
+    const local = (safeDecrypt(encryptedEmail) || '').split('@')[0];
+    if (/^\d{7,10}$/.test(local)) return local;
+    const app = String(applicationStudentId ?? '');
+    return /^\d{7,10}$/.test(app) ? app : null;
+}
+

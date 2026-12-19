@@ -1,7 +1,7 @@
 import { query } from '@/lib/db/db';
 import { formatDisplayName } from '@/lib/names';
 import { grantAchievement } from '@/lib/services/achievements';
-import { LEVEL_2_USER_IDS, cohortClause, decryptName, ecpcTeamUserIds, safeDecrypt } from '@/lib/leaderboard/cohort';
+import { LEVEL_2_USER_IDS, cohortClause, decryptName, ecpcTeamUserIds, publicStudentId } from '@/lib/leaderboard/cohort';
 
 // The Level 0 intake started training in October 2026; earlier months belong to the previous season.
 const LEVEL0_MONTHLY_START = '2026-10-01';
@@ -67,14 +67,7 @@ export async function getLevel0MonthlyPodiums(): Promise<MonthlyPodium[]> {
         const list = byMonth.get(row.month) ?? [];
         if (list.length >= 3) continue;
         const isPublic = row.profile_visibility !== 'private' && row.show_public_profile !== false;
-        let studentId: string | null = null;
-        if (isPublic) {
-            if (row.student_id && /^\d{7,10}$/.test(String(row.student_id))) studentId = String(row.student_id);
-            else {
-                const local = (safeDecrypt(row.email) || '').split('@')[0];
-                if (/^\d{7,10}$/.test(local)) studentId = local;
-            }
-        }
+        const studentId = isPublic ? publicStudentId(row.email, row.student_id) : null;
         const raw = decryptName(row.name);
         list.push({
             rank: (list.length + 1) as 1 | 2 | 3,

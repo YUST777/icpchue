@@ -3,7 +3,7 @@ import { query } from '@/lib/db/db';
 import { verifyAuth } from '@/lib/auth/auth';
 import { getCachedData } from '@/lib/cache/cache';
 import { formatDisplayName } from '@/lib/names';
-import { type Level, LEVEL_2_USER_IDS, cohortClause, decryptName, ecpcTeamUserIds, safeDecrypt } from '@/lib/leaderboard/cohort';
+import { type Level, LEVEL_2_USER_IDS, cohortClause, decryptName, ecpcTeamUserIds, publicStudentId } from '@/lib/leaderboard/cohort';
 
 export async function GET(req: NextRequest) {
     try {
@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
             return NextResponse.json(data);
         }
 
-        const data = await getCachedData(`leaderboard:sheets:public:v9:level${level}`, 600, async () => {
+        const data = await getCachedData(`leaderboard:sheets:public:v10:level${level}`, 600, async () => {
             return await fetchLeaderboard(false, level);
         });
 
@@ -92,15 +92,7 @@ async function fetchLeaderboard(isShadowBanned: boolean, level: Level) {
             const displayName = rawName ? formatDisplayName(rawName) : 'Member';
 
             const isPublic = row.profile_visibility !== 'private' && row.show_public_profile !== false;
-            let studentId: string | null = null;
-            if (isPublic) {
-                if (row.student_id && /^\d{7,10}$/.test(String(row.student_id))) {
-                    studentId = String(row.student_id);
-                } else {
-                    const localPart = (safeDecrypt(row.email) || '').split('@')[0];
-                    if (/^\d{7,10}$/.test(localPart)) studentId = localPart;
-                }
-            }
+            const studentId = isPublic ? publicStudentId(row.email, row.student_id) : null;
 
             return {
                 userId: row.id,
