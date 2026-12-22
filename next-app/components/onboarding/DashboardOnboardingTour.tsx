@@ -37,7 +37,7 @@ export default function DashboardOnboardingTour({ delay = 1500 }: { delay?: numb
             step(nav('sessions'), 'السيشنز المسجلة', Play, 'كل الشرح متسجل هنا، من أول سيشن لآخر واحدة، ومعاه السلايدز والملاحظات.'),
             step(nav('sheets'), 'الشيتات والتدريب', BookOpen, `هنا الشغل بجد. ٣ ليفلات: ${en('Level 0')} للأساسيات، ${en('Level 1')} للـ ${en('Problem Solving')}، و ${en('Level 2')} للمسائل المتقدمة.`),
             step(nav('leaderboard'), 'الترتيب والمنافسة', ListOrdered, 'شوف ترتيبك وسط طلاب حورس، ومين اللي قدامك، ومحتاج كام مسألة عشان تعدّيه.'),
-            ...(recap ? [step(undefined, `الـ ${en('2026')} بتاعتك جاهزة`, Sparkles, `كام مسألة حليت؟ وكام ساعة قضيت؟ وكام مرة اترفض الحل؟<br/><a href="/recap" class="ui-button-primary mt-4 w-full">شوف سنتك</a>`)] : []),
+            ...(recap ? [step(undefined, `الـ ${en('2026')} بتاعتك جاهزة`, Sparkles, `كام مسألة حليت؟ وكام ساعة قضيت؟ وكام مرة اترفض الحل؟<br/><a href="/recap" class="ui-button-primary mt-4 w-full">شوف سنتك في ${en('2026')}</a>`)] : []),
         ];
 
         const driverInstance = driver({
