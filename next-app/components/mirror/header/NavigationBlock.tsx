@@ -24,12 +24,13 @@ export function NavigationBlock({
     onShuffle,
 }: NavigationBlockProps) {
     return (
-        <div className="flex items-center rounded-lg h-9 overflow-hidden ml-1 sm:ml-2 bg-[#1a1a1a] border border-white/5">
+        <div className="flex items-center rounded-lg h-9 overflow-hidden ml-1 sm:ml-2 bg-[var(--color-raised)] border border-[var(--color-line)]">
             <Tooltip content="Problem List" position="bottom">
                 {onOpenDrawer ? (
                     <button
                         onClick={onOpenDrawer}
-                        className="flex items-center gap-2 px-2.5 sm:px-4 lg:px-6 h-full text-white/80 hover:bg-[#282828] transition-colors font-medium text-xs sm:text-sm whitespace-nowrap"
+                        aria-label="Problem list"
+                        className="flex items-center gap-2 px-2.5 sm:px-4 lg:px-6 h-full text-white hover:bg-[#1B1B1B] transition-colors font-medium text-xs sm:text-sm whitespace-nowrap"
                     >
                         <ListVideo size={16} className="opacity-70" />
                         <span className="hidden lg:inline">Problem List</span>
@@ -37,7 +38,8 @@ export function NavigationBlock({
                 ) : (
                     <Link
                         href={navigationBaseUrl}
-                        className="flex items-center gap-2 px-2.5 sm:px-4 lg:px-6 h-full text-white/80 hover:bg-[#282828] transition-colors font-medium text-xs sm:text-sm whitespace-nowrap"
+                        aria-label="Problem list"
+                        className="flex items-center gap-2 px-2.5 sm:px-4 lg:px-6 h-full text-white hover:bg-[#1B1B1B] transition-colors font-medium text-xs sm:text-sm whitespace-nowrap"
                     >
                         <ListVideo size={16} className="opacity-70" />
                         <span className="hidden lg:inline">Problem List</span>
@@ -45,7 +47,7 @@ export function NavigationBlock({
                 )}
             </Tooltip>
 
-            <div className="w-px h-full bg-white/10" />
+            <div className="w-px h-full bg-white/[0.08]" />
 
             {/* Previous */}
             <Tooltip content={prevLabel || "Previous problem"} position="bottom">
@@ -57,16 +59,17 @@ export function NavigationBlock({
                     }
                     className={`w-9 sm:w-10 lg:w-12 h-full flex items-center justify-center transition-colors ${
                         prevId
-                            ? "text-white/60 hover:text-white hover:bg-[#282828]"
+                            ? "text-[var(--color-text-secondary)] hover:text-white hover:bg-[#1B1B1B]"
                             : "text-white/20 cursor-not-allowed pointer-events-none"
                     }`}
+                    aria-label="Previous problem"
                     aria-disabled={!prevId}
                 >
                     <ChevronLeft size={16} />
                 </Link>
             </Tooltip>
 
-            <div className="w-px h-full bg-white/10" />
+            <div className="w-px h-full bg-white/[0.08]" />
 
             {/* Next */}
             <Tooltip content={nextLabel || "Next problem"} position="bottom">
@@ -78,9 +81,10 @@ export function NavigationBlock({
                     }
                     className={`w-9 sm:w-10 lg:w-12 h-full flex items-center justify-center transition-colors ${
                         nextId
-                            ? "text-white/60 hover:text-white hover:bg-[#282828]"
+                            ? "text-[var(--color-text-secondary)] hover:text-white hover:bg-[#1B1B1B]"
                             : "text-white/20 cursor-not-allowed pointer-events-none"
                     }`}
+                    aria-label="Next problem"
                     aria-disabled={!nextId}
                 >
                     <ChevronRight size={16} />
@@ -90,7 +94,7 @@ export function NavigationBlock({
             {/* Shuffle */}
             {showShuffle && onShuffle && (
                 <>
-                    <div className="w-px h-full bg-white/10" />
+                    <div className="w-px h-full bg-white/[0.08]" />
                     <Tooltip content="Random problem" position="bottom">
                         <Link
                             href={(() => {
@@ -99,7 +103,8 @@ export function NavigationBlock({
                                     ? `${navigationBaseUrl}/${rid}`
                                     : "#";
                             })()}
-                            className="w-9 sm:w-10 lg:w-12 h-full flex items-center justify-center text-white/60 hover:text-white hover:bg-[#282828] transition-colors"
+                            aria-label="Random problem"
+                            className="w-9 sm:w-10 lg:w-12 h-full flex items-center justify-center text-[var(--color-text-secondary)] hover:text-white hover:bg-[#1B1B1B] transition-colors"
                         >
                             <Shuffle size={14} />
                         </Link>

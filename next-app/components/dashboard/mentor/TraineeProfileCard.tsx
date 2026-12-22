@@ -92,7 +92,7 @@ export function TraineeProfileCard({ profile, metrics = {}, integrity = null }: 
             mobileSubtext: `${notStartedPct}% left`,
             value: notStarted.toString(),
             subtext: `${notStartedPct}% remaining`,
-            subtextColor: 'text-white/40',
+            subtextColor: 'text-[var(--color-text-secondary)]',
         },
         {
             title: 'Current Streak',
@@ -121,67 +121,67 @@ export function TraineeProfileCard({ profile, metrics = {}, integrity = null }: 
     ];
 
     return (
-        <div className="min-w-0 bg-[#121214] border border-white/[0.08] rounded-2xl p-3 sm:p-4 md:p-5 flex flex-col space-y-3 sm:space-y-4">
+        <div className="min-w-0 bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] p-3 sm:p-4 md:p-5 flex flex-col space-y-3 sm:space-y-4">
             {/* Top Row: Identity Info & Navigation */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-1">
                 <div className="w-full min-w-0 flex-1">
                     {/* Name & Primary Badges */}
                     <div className="flex flex-wrap items-center gap-2">
-                        <h1 className="w-full min-w-0 break-words !text-base sm:w-auto sm:!text-lg font-semibold text-white !leading-snug tracking-tight">
+                        <h1 className="w-full min-w-0 break-words !text-base sm:w-auto sm:!text-lg font-medium text-white !leading-snug tracking-tight">
                             {profile.name}
                         </h1>
-                        <span className="font-mono text-[11px] text-white/50 bg-white/[0.04] px-2 py-0.5 rounded-md border border-white/[0.06]">
+                        <span className="font-mono text-[11px] text-[var(--color-text-secondary)] bg-white/[0.04] px-2 py-0.5 rounded-md border border-[var(--color-line)]">
                             {profile.student_id}
                         </span>
-                        <span className="text-[10px] font-semibold text-white/70 bg-white/[0.06] px-2.5 py-0.5 rounded-full">
+                        <span className="text-[10px] font-medium text-[var(--color-text-secondary)] bg-white/[0.08] px-2.5 py-0.5 rounded-full">
                             {yearLabel(profile.academic_level)}{profile.training_level != null ? ` · Training Lv ${profile.training_level}` : ''}
                         </span>
                         {profile.whatsapp_group && (
-                            <span className="max-w-full break-words text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/25">
+                            <span className="max-w-full break-words text-[10px] font-medium text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/25">
                                 {profile.whatsapp_group}{profile.whatsapp_mentor_name ? ` · ${profile.whatsapp_mentor_name}` : ''}
                             </span>
                         )}
                         {profile.whatsapp_status === 'joined' ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/25" title={`Tapped Join WhatsApp (${profile.whatsapp_join_clicks || 1} clicks)`}>
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/25" title={`Tapped Join WhatsApp (${profile.whatsapp_join_clicks || 1} clicks)`}>
                                 <CheckCircle2 size={10} className="text-emerald-400" /> WhatsApp Joined
                             </span>
                         ) : profile.whatsapp_status === 'opened' ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/25" title={`Opened /group ${profile.whatsapp_open_count || 1} times, not joined yet`}>
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/25" title={`Opened /group ${profile.whatsapp_open_count || 1} times, not joined yet`}>
                                 <AlertTriangle size={10} className="text-amber-400" /> Opened /group ({profile.whatsapp_open_count}x)
                             </span>
                         ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-400/80 bg-red-500/10 px-2.5 py-0.5 rounded-full border border-red-500/20" title="Never visited /group">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-red-400/80 bg-red-500/10 px-2.5 py-0.5 rounded-full border border-red-500/20" title="Never visited /group">
                                 Never Opened /group
                             </span>
                         )}
                         {integrity ? (
-                            <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${integrity === 'likely' ? 'text-red-400 bg-red-500/10 border-red-500/25' : 'text-amber-400 bg-amber-500/10 border-amber-500/25'}`}>
+                            <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border ${integrity === 'likely' ? 'text-red-400 bg-red-500/10 border-red-500/25' : 'text-amber-400 bg-amber-500/10 border-amber-500/25'}`}>
                                 <ShieldAlert size={10} /> {integrity === 'likely' ? 'Likely cheated' : 'Suspicious code'}
                             </span>
                         ) : isFlagged ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-400 bg-red-500/10 border border-red-500/25 px-2 py-0.5 rounded-full">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-red-400 bg-red-500/10 border border-red-500/25 px-2 py-0.5 rounded-full">
                                 <ShieldAlert size={10} /> {profile.cheating_flags ? `${profile.cheating_flags} Flags` : 'Shadow Banned'}
                             </span>
                         ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white/70 bg-white/[0.06] px-2 py-0.5 rounded-full">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[var(--color-text-secondary)] bg-white/[0.08] px-2 py-0.5 rounded-full">
                                 <CheckCircle2 size={10} /> Clean
                             </span>
                         )}
                     </div>
 
                     {/* Secondary Contact & Faculty Details */}
-                    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-white/45 mt-1.5">
+                    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-[var(--color-text-secondary)] mt-1.5">
                         <span className="max-w-full break-words sm:max-w-[260px] sm:truncate">{profile.faculty}</span>
                         {profile.codeforces_handle && (
                             <a
                                 href={`https://codeforces.com/profile/${profile.codeforces_handle}`}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex min-w-0 max-w-full items-center gap-1 text-white/75 hover:text-white transition-colors font-medium [&>svg]:shrink-0"
+                                className="inline-flex min-w-0 max-w-full items-center gap-1 text-[var(--color-text-secondary)] hover:text-white transition-colors font-medium [&>svg]:shrink-0"
                             >
                                 <SiCodeforces className="text-red-400" size={11} />
                                 <span className="truncate">{profile.codeforces_handle}</span>
-                                <ExternalLink size={9} className="text-white/30" />
+                                <ExternalLink size={9} className="text-[var(--color-text-secondary)]" />
                             </a>
                         )}
                         {profile.phone && !/^[0-9a-fA-F]{30,}$/.test(profile.phone) && (
@@ -204,28 +204,28 @@ export function TraineeProfileCard({ profile, metrics = {}, integrity = null }: 
 
                 {/* Right: Last Solve Date */}
                 <div className="shrink-0 self-end sm:self-center text-xs">
-                    <div className="text-right text-[11px] text-white/40 font-mono">
-                        <span>Last solve: <strong className="text-[#E8C15A] font-semibold">{formatDate(metrics.last_solve_at)}</strong></span>
+                    <div className="text-right text-[11px] text-[var(--color-text-secondary)] font-mono">
+                        <span>Last solve: <strong className="text-[#E8C15A] font-medium">{formatDate(metrics.last_solve_at)}</strong></span>
                     </div>
                 </div>
             </div>
 
             {/* Subtle Divider */}
-            <div className="border-t border-white/[0.06]" />
+            <div className="border-t border-[var(--color-line)]" />
 
             {/* Bottom Row: 6 KPI Metric Blocks (Clean Typographic Minimalist, No SVGs) */}
             <div className="grid grid-cols-2 min-[360px]:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5">
                 {kpiMetrics.map((card) => (
                     <div
                         key={card.title}
-                        className="min-w-0 bg-black/30 border border-white/[0.04] hover:border-white/[0.1] rounded-xl p-2 sm:p-3 flex flex-col justify-between transition-[color,background-color,border-color,opacity,transform] group"
+                        className="min-w-0 bg-black/30 border border-[var(--color-line-subtle)] hover:border-[var(--color-line)] rounded-[9px] p-2 sm:p-3 flex flex-col justify-between transition-[color,background-color,border-color,opacity,transform] group"
                     >
-                        <span className="text-[9px] sm:text-[10px] font-semibold sm:tracking-wider text-white/40 truncate block mb-1">
+                        <span className="text-[9px] sm:text-[10px] font-medium sm:tracking-wider text-[var(--color-text-secondary)] truncate block mb-1">
                             <span className="sm:hidden">{card.mobileTitle}</span>
                             <span className="hidden sm:inline">{card.title}</span>
                         </span>
                         <div>
-                            <div className="break-words text-base sm:text-xl font-semibold text-white tracking-tight">
+                            <div className="break-words text-base sm:text-xl font-medium text-white tracking-tight">
                                 {card.value}
                             </div>
                             <div className={`text-[10px] font-mono ${card.subtextColor} mt-0.5 truncate`}>

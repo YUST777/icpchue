@@ -1,20 +1,3 @@
-import React from 'react';
-import Session1Content from './content/sessions/Session1Content';
-import Session3Content from './content/sessions/Session3Content';
-import Session4Content from './content/sessions/Session4Content';
-import Session5Content from './content/sessions/Session5Content';
-import Session6Content from './content/sessions/Session6Content';
-import Session7Content from './content/sessions/Session7Content';
-import { FullRevisionContent, ExamTrainingContent } from './content/sessions/Programming1Content';
-import Level0Session1Content from './content/sessions/season2027/Level0Session1Content';
-import Level0Session2Content from './content/sessions/season2027/Level0Session2Content';
-import Level0Contest1Content from './content/sessions/season2027/Level0Contest1Content';
-import Level0Session4Content from './content/sessions/season2027/Level0Session4Content';
-import Level0Session5Content from './content/sessions/season2027/Level0Session5Content';
-import Level0Session6Content from './content/sessions/season2027/Level0Session6Content';
-import Level0Session7Content from './content/sessions/season2027/Level0Session7Content';
-import Level0Session8Content from './content/sessions/season2027/Level0Session8Content';
-
 // --- Data Definitions ---
 
 export interface Session {
@@ -29,7 +12,6 @@ export interface Session {
     tag: string;
     thumbnail?: string;
     videoId?: string;
-    content?: React.ReactNode;
 }
 
 export const SEASONS = ['2027', '2026'] as const;
@@ -69,8 +51,7 @@ export const camps: Camp[] = [
                 desc: 'How the season works, our tools (icpchue.com, VS Code, Codeforces), and your first C++: input/output, data types, overflow, ASCII, operators and conditions.',
                 description: 'Our rules, our tools and your first C++ code. Set up your accounts, learn input/output, variables and data types, avoid the two classic Wrong Answers (overflow and ASCII), and solve your first problems.',
                 thumbnail: '/images/lessons/levels_camp/level0-2027/session01.webp',
-                videoId: 'hqJqxZxsqTM',
-                content: <Level0Session1Content />
+                videoId: 'hqJqxZxsqTM'
             },
             {
                 id: 102,
@@ -83,8 +64,7 @@ export const camps: Camp[] = [
                 desc: 'Reading competitive programming problems, if/else conditions, ternary operator, switch-case, and all loop constructs (for, while, do-while), break/continue, and live problem solving.',
                 description: 'Master conditional logic and repetition in C++. We cover problem statement reading, if/else and ternary conditions, switch statements, for/while/do-while loops, loop control flow, and step-by-step problem solving on Codeforces.',
                 thumbnail: '/images/lessons/levels_camp/level0-2027/session02.webp',
-                videoId: 'fHp72ASCTp0',
-                content: <Level0Session2Content />
+                videoId: 'fHp72ASCTp0'
             },
             {
                 id: 103,
@@ -97,8 +77,7 @@ export const camps: Camp[] = [
                 desc: 'Detailed solutions and walkthrough for Contest #1 on Codeforces (Group contest 728330).',
                 description: 'Full upsolve and step-by-step editorial for Level 0 Contest #1. Learn the problem-solving approaches, edge cases, and submit your accepted solutions on Codeforces.',
                 thumbnail: '/images/lessons/levels_camp/level0-2027/session03.webp',
-                videoId: 'zuNtjjPQaik',
-                content: <Level0Contest1Content />
+                videoId: 'zuNtjjPQaik'
             },
             {
                 id: 104,
@@ -111,8 +90,7 @@ export const camps: Camp[] = [
                 desc: 'What an array is, memory layout, initialization and built-in functions, frequency arrays for fast counting in O(N + M), 2D grids (matrices), and common beginner traps.',
                 description: 'Master 1D and 2D arrays in C++. We cover memory layout, direct indexing, built-in functions (sort, reverse, accumulate), the frequency array technique for fast counting, 2D matrix traversal, and critical traps to avoid.',
                 thumbnail: '/images/lessons/levels_camp/level0-2027/session04.webp',
-                videoId: 'RhO1RuZH9oc',
-                content: <Level0Session4Content />
+                videoId: 'RhO1RuZH9oc'
             },
             {
                 id: 105,
@@ -125,8 +103,7 @@ export const camps: Camp[] = [
                 desc: 'Text as character arrays, reading with getline and cin.ignore, built-in string methods and concatenation, writing reusable functions, pass by value vs reference, passing arrays, and overloading.',
                 description: 'Master strings and functions in C++. Learn how strings connect to arrays, handle line reading and stream ignores, use built-in algorithms (sort, reverse, find, substr), design modular user-defined functions, master pass-by-reference (&), and return multiple values using vectors.',
                 thumbnail: '/images/lessons/levels_camp/level0-2027/session05.webp',
-                videoId: 'b-JcRuuuAPE',
-                content: <Level0Session5Content />
+                videoId: 'b-JcRuuuAPE'
             },
             {
                 id: 106,
@@ -139,8 +116,7 @@ export const camps: Camp[] = [
                 desc: 'Functions output game, avoiding TLE with prefix sums for O(1) range queries, difference arrays for O(1) range updates, and solving Array Manipulation & Karen and Coffee.',
                 description: 'Master time complexity and essential ad-hoc techniques. Practice tracing functions, build prefix sum arrays for O(1) range sum queries, use difference arrays for O(1) range updates, and combine both to solve Karen & Coffee (CF 816B) and Array Manipulation.',
                 thumbnail: '/images/lessons/levels_camp/level0-2027/session06.webp',
-                videoId: 'npkFBEMhgOs',
-                content: <Level0Session6Content />
+                videoId: 'npkFBEMhgOs'
             },
             {
                 id: 107,
@@ -153,8 +129,7 @@ export const camps: Camp[] = [
                 desc: 'Iterators and the core containers: vector, deque, list, pair, stack, queue and priority_queue, with output tracing examples.',
                 description: 'Learn the C++ Standard Template Library: how iterators work, and when to use vector, deque, list, pair, stack, queue and priority_queue, with their complexities and output tracing examples.',
                 thumbnail: '/images/lessons/levels_camp/level0-2027/session07.webp',
-                videoId: 'fQgZqGe1hl4',
-                content: <Level0Session7Content />
+                videoId: 'fQgZqGe1hl4'
             },
             {
                 id: 108,
@@ -167,8 +142,7 @@ export const camps: Camp[] = [
                 desc: 'Iterators, then four solved problems: 8 neighbors, variable-length lists, collapsing adjacent equal elements and running maximum.',
                 description: 'Practice the C++ STL: iterators, grid direction arrays, a vector of vectors, a vector used as a stack and a running maximum filter, each with its solution and complexity.',
                 thumbnail: '/images/lessons/levels_camp/level0-2027/session08.webp',
-                videoId: 'PIk9vA8pE3U',
-                content: <Level0Session8Content />
+                videoId: 'PIk9vA8pE3U'
             },
         ],
     },
@@ -192,8 +166,7 @@ export const camps: Camp[] = [
                 desc: 'Fundamentals of C++ Input/Output streams, arithmetic operators, and understanding basic data types and their limits.',
                 description: 'Master the basics of C++, input/output streams, and understand how data is stored in memory. Essential first steps for any competitive programmer.',
                 thumbnail: '/images/lessons/levels_camp/level0/datatypes.webp',
-                videoId: 'OdCXSAkK67o',
-                content: <Session1Content />
+                videoId: 'OdCXSAkK67o'
             },
             {
                 id: 4,
@@ -206,8 +179,7 @@ export const camps: Camp[] = [
                 desc: 'Comprehensive review covering all previous topics with 3 practice problems to solidify your understanding.',
                 description: 'Comprehensive review of all previous topics with 3 practice problems to solidify your understanding.',
                 thumbnail: '/images/lessons/levels_camp/level0/revision.webp',
-                videoId: 'l6khncveTSQ',
-                content: <Session4Content />
+                videoId: 'l6khncveTSQ'
             },
             {
                 id: 3,
@@ -220,8 +192,7 @@ export const camps: Camp[] = [
                 desc: 'Mastering decision making with if-else statements, switch cases, and understanding program flow control.',
                 description: 'Master conditional statements, logical operators, and control flow patterns. Learn when to use if/else vs switch, and optimize your decision-making code.',
                 thumbnail: '/images/lessons/levels_camp/level0/control-flow.webp',
-                videoId: 'rHtlbb5vzGw',
-                content: <Session3Content />
+                videoId: 'rHtlbb5vzGw'
             },
             {
                 id: 8,
@@ -260,8 +231,7 @@ export const camps: Camp[] = [
                 desc: 'Introduction to 1D/2D arrays and strategies for solving ad-hoc problems.',
                 description: 'Learn how to store multiple values using arrays in C++ and develop logical thinking to tackle ad-hoc problems effectively.',
                 thumbnail: '/images/lessons/levels_camp/level0/arrays-adhocs.webp',
-                videoId: 'SnTv1TB0m5c',
-                content: <Session6Content />
+                videoId: 'SnTv1TB0m5c'
             },
             {
                 id: 11,
@@ -274,8 +244,7 @@ export const camps: Camp[] = [
                 desc: 'Introduction to time complexity analysis, Big-O notation, and estimating runtime from problem constraints.',
                 description: 'Learn how to analyze the efficiency of your code using Big-O notation. Understand common complexities and how to pick the right approach based on input constraints.',
                 thumbnail: '/images/lessons/levels_camp/level0/complexity.png',
-                videoId: 'JRc6-BQcXx4',
-                content: <Session7Content />
+                videoId: 'JRc6-BQcXx4'
             },
             {
                 id: 12,
@@ -312,8 +281,7 @@ export const camps: Camp[] = [
                 desc: 'Comprehensive revision of Programming 1 concepts.',
                 description: 'Comprehensive revision of Programming 1 concepts.',
                 thumbnail: '/images/lessons/pro1/revison.webp',
-                videoId: 'BmYVF9TytVc',
-                content: <FullRevisionContent />
+                videoId: 'BmYVF9TytVc'
             },
             {
                 id: 7,
@@ -326,8 +294,7 @@ export const camps: Camp[] = [
                 desc: 'Live exam training session recording.',
                 description: 'Recording of the live exam training session covering problem solving strategies.',
                 thumbnail: '/images/lessons/pro1/examtraining.webp',
-                videoId: 'H2Wbb5zSEjU',
-                content: <ExamTrainingContent />
+                videoId: 'H2Wbb5zSEjU'
             }
         ]
     },
@@ -351,8 +318,7 @@ export const camps: Camp[] = [
                 desc: 'Introduction to Algorithms, Instructions, and Time Complexity analysis (O(n), O(1), O(n²)).',
                 description: 'Introduction to Algorithms, Instructions, and Time Complexity. Learn O(n), O(1), and O(n²) analysis with practical examples.',
                 thumbnail: '/images/lessons/levels_camp/level1/complexity.webp',
-                videoId: 'e5X7oPMRxf8',
-                content: <Session5Content />
+                videoId: 'e5X7oPMRxf8'
             },
             {
                 id: 13,

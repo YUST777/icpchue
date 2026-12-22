@@ -146,7 +146,7 @@ export function TimerDropdown() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -8, scale: 0.95 }}
                     transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                    className="fixed w-[300px] bg-[#2a2a2a] border border-white/10 rounded-xl shadow-2xl overflow-hidden"
+                    className="fixed w-[300px] bg-[var(--color-raised)] border border-[var(--color-line)] rounded-[9px] shadow-2xl overflow-hidden"
                     style={{
                         top: pos.top,
                         right: pos.right,
@@ -159,8 +159,8 @@ export function TimerDropdown() {
                             onClick={() => setMode("stopwatch")}
                             className={`flex-1 flex flex-col items-center gap-2 p-4 rounded-lg border transition-colors ${
                                 mode === "stopwatch"
-                                    ? "border-white/20 bg-white/5"
-                                    : "border-white/5 hover:border-white/10"
+                                    ? "border-white/20 bg-white/[0.04]"
+                                    : "border-[var(--color-line)] hover:border-[var(--color-line)]"
                             }`}
                             whileTap={{ scale: 0.97 }}
                         >
@@ -168,15 +168,15 @@ export function TimerDropdown() {
                                 size={28}
                                 className={
                                     mode === "stopwatch"
-                                        ? "text-[#3B82F6]"
-                                        : "text-white/40"
+                                        ? "text-[#5596FB]"
+                                        : "text-[var(--color-text-secondary)]"
                                 }
                             />
                             <span
                                 className={`text-xs font-medium ${
                                     mode === "stopwatch"
                                         ? "text-white"
-                                        : "text-white/40"
+                                        : "text-[var(--color-text-secondary)]"
                                 }`}
                             >
                                 Stopwatch
@@ -187,8 +187,8 @@ export function TimerDropdown() {
                             onClick={() => setMode("timer")}
                             className={`flex-1 flex flex-col items-center gap-2 p-4 rounded-lg border transition-colors ${
                                 mode === "timer"
-                                    ? "border-white/20 bg-white/5"
-                                    : "border-white/5 hover:border-white/10"
+                                    ? "border-white/20 bg-white/[0.04]"
+                                    : "border-[var(--color-line)] hover:border-[var(--color-line)]"
                             }`}
                             whileTap={{ scale: 0.97 }}
                         >
@@ -196,15 +196,15 @@ export function TimerDropdown() {
                                 size={28}
                                 className={
                                     mode === "timer"
-                                        ? "text-[#F59E0B]"
-                                        : "text-white/40"
+                                        ? "text-[#E8C15A]"
+                                        : "text-[var(--color-text-secondary)]"
                                 }
                             />
                             <span
                                 className={`text-xs font-medium ${
                                     mode === "timer"
                                         ? "text-white"
-                                        : "text-white/40"
+                                        : "text-[var(--color-text-secondary)]"
                                 }`}
                             >
                                 Timer
@@ -217,7 +217,7 @@ export function TimerDropdown() {
                             {mode === "stopwatch" ? (
                                 <div className="space-y-3">
                                     <div className="text-center py-3">
-                                        <span className="text-3xl font-mono font-bold text-white tabular-nums">
+                                        <span className="text-3xl font-mono font-medium text-white tabular-nums">
                                             {formatTime(swElapsed)}
                                         </span>
                                     </div>
@@ -225,7 +225,7 @@ export function TimerDropdown() {
                                         {swRunning ? (
                                             <button
                                                 onClick={pauseStopwatch}
-                                                className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-white/10 hover:bg-white/15 text-white rounded-lg transition-colors font-medium text-sm"
+                                                className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-white/[0.08] hover:bg-white/15 text-white rounded-lg transition-colors font-medium text-sm"
                                             >
                                                 <Pause size={16} />
                                                 Pause
@@ -255,7 +255,7 @@ export function TimerDropdown() {
                                                     scale: 1,
                                                 }}
                                                 onClick={resetStopwatch}
-                                                className="w-10 flex items-center justify-center bg-white/10 hover:bg-white/15 text-white/60 rounded-lg transition-colors"
+                                                className="w-10 flex items-center justify-center bg-white/[0.08] hover:bg-white/15 text-[var(--color-text-secondary)] rounded-lg transition-colors"
                                             >
                                                 <RotateCcw size={16} />
                                             </motion.button>
@@ -285,9 +285,9 @@ export function TimerDropdown() {
                                                         )
                                                     )
                                                 }
-                                                className="w-14 h-12 text-center text-2xl font-mono font-bold bg-white/10 border border-white/10 rounded-lg text-white focus:outline-none focus:border-[#F59E0B]/50 transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                className="w-14 h-12 text-center text-2xl font-mono font-medium bg-white/[0.08] border border-[var(--color-line)] rounded-lg text-white focus:outline-none focus:border-[#E8C15A]/50 transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                             />
-                                            <span className="text-xs text-white/40 font-medium">
+                                            <span className="text-xs text-[var(--color-text-secondary)] font-medium">
                                                 hr
                                             </span>
                                             <input
@@ -309,15 +309,15 @@ export function TimerDropdown() {
                                                         )
                                                     )
                                                 }
-                                                className="w-14 h-12 text-center text-2xl font-mono font-bold bg-white/10 border border-white/10 rounded-lg text-white focus:outline-none focus:border-[#F59E0B]/50 transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                className="w-14 h-12 text-center text-2xl font-mono font-medium bg-white/[0.08] border border-[var(--color-line)] rounded-lg text-white focus:outline-none focus:border-[#E8C15A]/50 transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                             />
-                                            <span className="text-xs text-white/40 font-medium">
+                                            <span className="text-xs text-[var(--color-text-secondary)] font-medium">
                                                 min
                                             </span>
                                         </div>
                                     ) : (
                                         <div className="text-center py-3">
-                                            <span className="text-3xl font-mono font-bold text-white tabular-nums">
+                                            <span className="text-3xl font-mono font-medium text-white tabular-nums">
                                                 {formatTime(timerRemaining)}
                                             </span>
                                         </div>
@@ -326,7 +326,7 @@ export function TimerDropdown() {
                                         {timerRunning ? (
                                             <button
                                                 onClick={pauseTimer}
-                                                className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-white/10 hover:bg-white/15 text-white rounded-lg transition-colors font-medium text-sm"
+                                                className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-white/[0.08] hover:bg-white/15 text-white rounded-lg transition-colors font-medium text-sm"
                                             >
                                                 <Pause size={16} />
                                                 Pause
@@ -356,7 +356,7 @@ export function TimerDropdown() {
                                                     scale: 1,
                                                 }}
                                                 onClick={resetTimer}
-                                                className="w-10 flex items-center justify-center bg-white/10 hover:bg-white/15 text-white/60 rounded-lg transition-colors"
+                                                className="w-10 flex items-center justify-center bg-white/[0.08] hover:bg-white/15 text-[var(--color-text-secondary)] rounded-lg transition-colors"
                                             >
                                                 <RotateCcw size={16} />
                                             </motion.button>
@@ -370,14 +370,14 @@ export function TimerDropdown() {
                         <motion.div
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: "auto" }}
-                            className="border-t border-white/10 px-3 py-2 flex items-center justify-between"
+                            className="border-t border-[var(--color-line)] px-3 py-2 flex items-center justify-between"
                         >
-                            <span className="text-xs text-white/40">
+                            <span className="text-xs text-[var(--color-text-secondary)]">
                                 {swRunning || swElapsed > 0
                                     ? "Stopwatch"
                                     : "Timer"}
                             </span>
-                            <span className="text-sm font-mono font-bold text-white tabular-nums">
+                            <span className="text-sm font-mono font-medium text-white tabular-nums">
                                 {displayValue}
                             </span>
                         </motion.div>
@@ -394,14 +394,14 @@ export function TimerDropdown() {
                 onClick={() => setIsOpen(!isOpen)}
                 className={`w-9 h-full flex items-center justify-center transition-colors ${
                     isOpen || isActive
-                        ? "bg-white/10 text-[#3B82F6]"
-                        : "hover:bg-white/10"
+                        ? "bg-white/[0.08] text-[#5596FB]"
+                        : "hover:bg-white/[0.12]"
                 }`}
                 title="Timer"
             >
                 <Timer
                     size={16}
-                    className={isActive ? "text-[#3B82F6]" : ""}
+                    className={isActive ? "text-[#5596FB]" : ""}
                 />
             </button>
             {typeof document !== "undefined" &&

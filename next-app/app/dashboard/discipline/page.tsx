@@ -1,12 +1,6 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import React from 'react';
-import DisciplineTracker from '@/components/dashboard/discipline/DisciplineTracker';
-
+/** Self Discipline is switched off for now. The logs are kept, and mentors still read them. */
 export default function DisciplinePage() {
-    return (
-        <div className="space-y-6 animate-fade-in text-white">
-            <DisciplineTracker isMentorView={false} />
-        </div>
-    );
+    redirect('/dashboard');
 }

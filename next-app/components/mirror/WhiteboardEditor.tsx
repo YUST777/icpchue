@@ -14,10 +14,10 @@ const Excalidraw = dynamic(
     {
         ssr: false,
         loading: () => (
-            <div className="flex items-center justify-center h-full bg-[#121212]">
+            <div className="flex items-center justify-center h-full bg-[var(--color-surface)]">
                 <div className="flex flex-col items-center gap-2">
                     <div className="w-4 h-4 border-2 border-white/5 border-t-white/40 rounded-full animate-spin" />
-                    <div className="text-[#666] text-[10px] uppercase tracking-widest italic">Loading Engine</div>
+                    <div className="text-[var(--color-text-muted)] text-[10px] uppercase tracking-widest italic">Loading Engine</div>
                 </div>
             </div>
         ),
@@ -90,7 +90,7 @@ export default function WhiteboardEditor({
     }, [syncScale]);
 
     return (
-        <div ref={surfaceRef} onPointerDownCapture={handlePointerDownCapture} className={`${styles.surface} absolute inset-0 bg-[#121212]`}>
+        <div ref={surfaceRef} onPointerDownCapture={handlePointerDownCapture} className={`${styles.surface} absolute inset-0 bg-[var(--color-surface)]`}>
             <Excalidraw
                 excalidrawAPI={handleApiReady}
                 onChange={onChange}

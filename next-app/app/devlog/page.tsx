@@ -18,7 +18,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 // Dynamically import BuildingPublicly to avoid SSR issues with ReactFlow
 const BuildingPublicly = dynamic(() => import('@/components/landing/BuildingPublicly'), {
     ssr: false,
-    loading: () => <Skeleton className="w-full h-96 rounded-3xl" />
+    loading: () => <Skeleton className="w-full h-96 rounded-[12px]" />
 });
 
 interface DevLogEntryProps {
@@ -52,18 +52,18 @@ const DevLogEntry = ({ entry, searchQuery }: DevLogEntryProps) => {
     };
 
     return (
-        <div className={`flex flex-col md:flex-row justify-between gap-6 md:gap-8 ${searchQuery ? 'mb-12 pb-12' : 'mb-20 pb-20'} last:mb-0 last:pb-0 border-b border-white/[0.08] last:border-0 transition-colors duration-200`}>
+        <div className={`flex flex-col md:flex-row justify-between gap-6 md:gap-8 ${searchQuery ? 'mb-12 pb-12' : 'mb-20 pb-20'} last:mb-0 last:pb-0 border-b border-[var(--color-line)] last:border-0 transition-colors duration-200`}>
             {/* Left Column: Version & Meta */}
             <div className="w-full md:w-1/3">
                 <div className="sticky top-24">
                     <div className="flex items-center gap-3 mb-2">
                         <div className="h-11 w-11 flex items-center justify-center rounded-[var(--radius-control)] border border-[#E8C15A]/40 bg-[#E8C15A]/10">
-                            <span className="text-[#E8C15A] font-semibold text-xs uppercase tracking-tight">
+                            <span className="text-[#E8C15A] font-medium text-xs uppercase tracking-tight">
                                 {entry.version_short}
                             </span>
                         </div>
                         <div>
-                            <div className="text-[var(--color-text)] font-semibold text-sm">
+                            <div className="text-[var(--color-text)] font-medium text-sm">
                                 {entry.category}
                             </div>
                             <div className="text-[var(--color-text-secondary)] text-xs font-medium">
@@ -85,7 +85,7 @@ const DevLogEntry = ({ entry, searchQuery }: DevLogEntryProps) => {
 
             {/* Right Column: Content */}
             <div className="w-full md:w-2/3">
-                <h2 className="text-2xl font-semibold text-[var(--color-text)] mb-1 tracking-tight">
+                <h2 className="text-2xl font-medium text-[var(--color-text)] mb-1 tracking-tight">
                     {entry.title}
                 </h2>
                 <div className="text-lg text-[var(--color-text-secondary)] mb-6 leading-tight">
@@ -99,7 +99,7 @@ const DevLogEntry = ({ entry, searchQuery }: DevLogEntryProps) => {
 
                     {entry.highlights && entry.highlights.length > 0 && (
                         <div className="ui-card p-5 mb-6">
-                            <div className="text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-4">
+                            <div className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-4">
                                 Technical Implementation
                             </div>
                             <ul className="space-y-3 m-0 p-0 list-none">
@@ -115,7 +115,7 @@ const DevLogEntry = ({ entry, searchQuery }: DevLogEntryProps) => {
 
                     <Link
                         href={`/devlog/${entry.id}`}
-                        className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[var(--color-text)] hover:text-[#E8C15A] transition-colors group/link"
+                        className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[var(--color-text)] hover:text-[#E8C15A] transition-colors group/link"
                     >
                         Read Update
                         <ChevronRight size={16} className="transition-transform group-hover/link:translate-x-1" />
@@ -219,7 +219,7 @@ export default function DevLogPage() {
                                                         className="flex min-h-16 items-center justify-between gap-4 p-4 hover:bg-[var(--color-raised)] transition-colors group"
                                                     >
                                                         <div>
-                                                            <div className="text-sm font-semibold text-[var(--color-text)] group-hover:text-[#E8C15A] transition-colors">
+                                                            <div className="text-sm font-medium text-[var(--color-text)] group-hover:text-[#E8C15A] transition-colors">
                                                                 {entry.title}
                                                             </div>
                                                             <div className="text-sm text-[var(--color-text-muted)]">
@@ -279,11 +279,11 @@ export default function DevLogPage() {
                     <div className="ui-panel mt-24 p-6 md:p-8 border-[#E8C15A]/35">
                         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                             <div>
-                                <div className="flex items-center gap-2 text-[#E8C15A] font-semibold text-xs uppercase tracking-wider mb-3">
+                                <div className="flex items-center gap-2 text-[#E8C15A] font-medium text-xs uppercase tracking-wider mb-3">
                                     <Sparkles size={14} />
                                     READY TO SOLVE?
                                 </div>
-                                <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-[var(--color-text)]">Access the HUE Arena</h2>
+                                <h2 className="text-2xl md:text-3xl font-medium tracking-tight text-[var(--color-text)]">Access the HUE Arena</h2>
                                 <p className="text-[var(--color-text-secondary)] mt-2 max-w-md text-sm leading-relaxed">
                                     The Sheet-1 curriculum is now active for all registered students. Start your journey today and climb the leaderboard.
                                 </p>
@@ -303,7 +303,7 @@ export default function DevLogPage() {
                     <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
                         {/* Brand */}
                         <div className="flex items-center gap-3">
-                            <span className="font-semibold text-[var(--color-text)]">ICPC HUE</span>
+                            <span className="font-medium text-[var(--color-text)]">ICPC HUE</span>
                             <span className="hidden md:inline text-[var(--color-text-muted)] mx-2">|</span>
                             <span className="text-xs text-[var(--color-text-muted)] font-medium uppercase tracking-wider">DevLog</span>
                         </div>

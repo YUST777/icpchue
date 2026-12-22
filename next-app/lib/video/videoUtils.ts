@@ -49,3 +49,9 @@ export function getDirectWatchUrl(videoIdOrUrl: string): { url: string; platform
     const driveId = driveMatch ? driveMatch[1] : trimmed;
     return { url: `https://drive.google.com/file/d/${driveId}/view?usp=sharing`, platform: 'Drive' };
 }
+
+/** The 11-character YouTube id behind an id or URL, or null for other hosts (Drive). */
+export function youTubeId(videoIdOrUrl: string): string | null {
+    const embed = getEmbedUrl(videoIdOrUrl);
+    return /youtube(-nocookie)?\.com\/embed\/([\w-]{11})/.exec(embed)?.[2] ?? null;
+}

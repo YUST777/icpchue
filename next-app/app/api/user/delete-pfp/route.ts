@@ -2,10 +2,16 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuth } from '@/lib/auth/auth';
 import { query } from '@/lib/db/db';
 import { rateLimit } from '@/lib/cache/rate-limit';
-import fs from 'fs';
-import path from 'path';
+import { createAdminClient } from '@/lib/supabase/admin';
 
-const PFPS_DIR = path.join(process.cwd(), 'public', 'pfps');
+const PFPS_BUCKET = 'pfps';
+
+function extractBucketObjectPath(pfp: string): string | null {
+    const marker = `/storage/v1/object/public/${PFPS_BUCKET}/`;
+    const idx = pfp.indexOf(marker);
+    if (idx !== -1) return pfp.slice(idx + marker.length);
+    return null;
+}
 
 export async function DELETE(request: NextRequest) {
     try {
@@ -29,24 +35,20 @@ export async function DELETE(request: NextRequest) {
             [userId]
         );
 
-        const currentPfp = result.rows[0]?.profile_picture;
+        const currentPfp = result.rows[0]?.profile_picture as string | null | undefined;
 
         if (!currentPfp) {
             return NextResponse.json({ error: 'No profile picture to delete' }, { status: 404 });
         }
 
-        // Delete file from disk (with path traversal protection)
-        const filename = path.basename(currentPfp); // Strip any directory components
-        const filePath = path.join(PFPS_DIR, filename);
-        // Verify the resolved path is still inside PFPS_DIR
-        if (!filePath.startsWith(PFPS_DIR)) {
-            return NextResponse.json({ error: 'Invalid file path' }, { status: 400 });
-        }
-        try {
-            if (fs.existsSync(filePath)) {
-                fs.unlinkSync(filePath);
+        const objectPath = extractBucketObjectPath(currentPfp);
+        if (objectPath) {
+            try {
+                const admin = createAdminClient();
+                await admin.storage.from(PFPS_BUCKET).remove([objectPath]);
+            } catch {
+                // Continue clearing DB column even if storage cleanup fails
             }
-        } catch {
         }
 
         // Update database
@@ -56,7 +58,7 @@ export async function DELETE(request: NextRequest) {
         );
 
         return NextResponse.json({ success: true, message: 'Profile picture deleted' });
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Server error' }, { status: 500 });
     }
 }

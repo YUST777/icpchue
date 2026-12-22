@@ -8,7 +8,7 @@ export default async function DashboardPublicProfile({ params }: { params: Promi
 
     if (result.status === 'not_found') notFound();
     if (result.status === 'private') {
-        return <div className="p-8 text-center text-sm text-white/50">This profile is private.</div>;
+        return <div className="p-8 text-center text-sm text-[var(--color-text-secondary)]">This profile is private.</div>;
     }
 
     return (

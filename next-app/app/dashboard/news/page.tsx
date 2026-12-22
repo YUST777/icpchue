@@ -51,7 +51,7 @@ function getTypeColor(type: string) {
     switch (type.toLowerCase()) {
         case 'training':
         case 'devlog': return 'bg-[#E8C15A]/10 text-[#E8C15A] border-[#E8C15A]/20';
-        default: return 'bg-white/[0.04] text-white/70 border-white/10';
+        default: return 'bg-white/[0.04] text-[var(--color-text-secondary)] border-[var(--color-line)]';
     }
 }
 
@@ -226,13 +226,13 @@ export default function NewsPage() {
                                             {featuredNews.body}
                                         </p>
 
-                                        <Link href={featuredNews.link || '#'} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-[#E8C15A] transition-colors hover:text-[#F0CE76]">
+                                        <Link href={featuredNews.link || '#'} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-[#E8C15A] transition-colors hover:text-[var(--color-accent-hover)]">
                                             <span>Read more</span>
                                             <ArrowRight size={16} aria-hidden="true" />
                                         </Link>
 
                                         {/* Reactions */}
-                                        <div className="mt-4 flex items-center gap-2 border-t border-white/[0.06] pt-3">
+                                        <div className="mt-4 flex items-center gap-2 border-t border-[var(--color-line)] pt-3">
                                             {(['like', 'heart', 'fire'] as const).map((type) => {
                                                 const Icon = type === 'like' ? ThumbsUp : type === 'heart' ? Heart : Flame;
                                                 const count = reactions[featuredNews.id]?.counts[type] || 0;
@@ -250,7 +250,7 @@ export default function NewsPage() {
                                                         }}
                                                         className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${isActive
                                                             ? 'border-[#E8C15A]/30 bg-[#E8C15A]/10 text-[#E8C15A]'
-                                                            : 'border-white/10 bg-white/[0.03] text-white/70 hover:bg-white/[0.07] hover:text-white'
+                                                            : 'border-[var(--color-line)] bg-white/[0.04] text-[var(--color-text-secondary)] hover:bg-white/[0.08] hover:text-white'
                                                             }`}
                                                     >
                                                         <Icon size={14} className={isActive ? 'fill-current' : ''} aria-hidden="true" />
@@ -291,7 +291,7 @@ export default function NewsPage() {
                             </p>
 
                             {/* Reactions */}
-                            <div className="mt-auto flex items-center gap-2 border-t border-white/[0.06] pt-3">
+                            <div className="mt-auto flex items-center gap-2 border-t border-[var(--color-line)] pt-3">
                                 {(['like', 'heart', 'fire'] as const).map((type) => {
                                     const Icon = type === 'like' ? ThumbsUp : type === 'heart' ? Heart : Flame;
                                     const count = reactions[news.id]?.counts[type] || 0;
@@ -306,7 +306,7 @@ export default function NewsPage() {
                                             onClick={() => handleReaction(news.id, type)}
                                             className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${isActive
                                                 ? 'border-[#E8C15A]/30 bg-[#E8C15A]/10 text-[#E8C15A]'
-                                                : 'border-white/10 bg-white/[0.03] text-white/70 hover:bg-white/[0.07] hover:text-white'
+                                                : 'border-[var(--color-line)] bg-white/[0.04] text-[var(--color-text-secondary)] hover:bg-white/[0.08] hover:text-white'
                                                 }`}
                                         >
                                             <Icon size={14} className={isActive ? 'fill-current' : ''} aria-hidden="true" />

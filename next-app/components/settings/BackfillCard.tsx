@@ -199,7 +199,7 @@ export default function BackfillCard() {
             </p>
 
             {!hasExtension ? (
-                <div className="border-t border-white/[0.06] pt-4">
+                <div className="border-t border-[var(--color-line)] pt-4">
                     <p className="text-sm text-[var(--color-text)]">Extension required</p>
                     <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--color-text-secondary)]">
                         Install the ICPC HUE Helper extension and make sure you&apos;re logged into Codeforces, then reload this page.

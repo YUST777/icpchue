@@ -2,10 +2,10 @@ import { camps } from '@/lib/sessionData';
 import { Metadata } from 'next';
 import React from 'react';
 
-export async function generateMetadata({ params }: { params: Promise<{ campSlug: string, sessionNumber: string }> }): Promise<Metadata> {
-    const { campSlug, sessionNumber } = await params;
+export async function generateMetadata({ params }: { params: Promise<{ campSlug: string, sessionSlug: string }> }): Promise<Metadata> {
+    const { campSlug, sessionSlug } = await params;
     const camp = camps.find(c => c.slug === campSlug);
-    const session = camp?.sessions.find(s => s.number === sessionNumber);
+    const session = camp?.sessions.find(s => s.slug === sessionSlug || s.number === sessionSlug);
 
     if (!session) return { title: 'Session Not Found' };
 
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ campSlug:
         title,
         description,
         alternates: {
-            canonical: `https://icpchue.com/sessions/${campSlug}/${sessionNumber}`,
+            canonical: `https://icpchue.com/sessions/${campSlug}/${sessionSlug}`,
         },
         openGraph: {
             title: `${title} | ${camp?.title}`,

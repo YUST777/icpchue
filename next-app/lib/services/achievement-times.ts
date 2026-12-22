@@ -4,11 +4,21 @@ import { SOLVED_BADGES, STREAK_TIERS } from '../achievements/catalog';
 const DAY = 24 * 3600 * 1000;
 const noon = (d: Date | string) => new Date(`${new Date(d).toISOString().slice(0, 10)}T12:00:00Z`);
 
-/** Date on which the n-th day of the first run of at least n consecutive days was reached. */
-function streakReached(dates: Date[], n: number): Date | null {
+/** Date on which the n-th day of the first run of at least n consecutive solve days was reached (bridging outage freeze days). */
+function streakReached(dates: Date[], n: number, freezeDays: Set<string>): Date | null {
     let runStart = 0;
     for (let i = 0; i < dates.length; i++) {
-        if (i > 0 && dates[i].getTime() - dates[i - 1].getTime() !== DAY) runStart = i;
+        if (i > 0) {
+            const diffDays = Math.round((dates[i].getTime() - dates[i - 1].getTime()) / DAY);
+            if (diffDays > 1) {
+                let bridged = true;
+                for (let step = 1; step < diffDays; step++) {
+                    const mid = new Date(dates[i - 1].getTime() + step * DAY).toISOString().slice(0, 10);
+                    if (!freezeDays.has(mid)) { bridged = false; break; }
+                }
+                if (!bridged) runStart = i;
+            }
+        }
         if (i - runStart + 1 >= n) return dates[i];
     }
     return null;
@@ -23,7 +33,7 @@ export async function earnedTimes(userId: number): Promise<Map<string, Date>> {
     const out = new Map<string, Date>();
     const set = (id: string, t: Date | null | undefined) => { if (t && !Number.isNaN(t.getTime())) out.set(id, t); };
 
-    const [solves, sheets, days, logs, user, seasons] = await Promise.all([
+    const [solves, sheets, days, freezeRes, logs, user, seasons] = await Promise.all([
         query(
             `SELECT MIN(solved_at) AS t FROM user_progress
              WHERE user_id = $1 AND status = 'SOLVED' AND solved_at IS NOT NULL
@@ -38,6 +48,7 @@ export async function earnedTimes(userId: number): Promise<Map<string, Date>> {
              JOIN curriculum_levels l ON l.id = s.level_id AND l.level_number = 0
              WHERE s.sheet_number BETWEEN 1 AND 7 AND s.total_problems > 0`, [userId]),
         query('SELECT DISTINCT solve_date::text AS solve_date FROM daily_solves WHERE user_id = $1 ORDER BY 1', [userId]),
+        query('SELECT to_char(freeze_date, \'YYYY-MM-DD\') AS d FROM public.streak_freeze_days').catch(() => ({ rows: [] })),
         query(
             `SELECT (week_number - 1) * 7 + day_number AS n, COALESCE(submitted_at, created_at, log_date::timestamptz) AS t
              FROM user_discipline_logs
@@ -57,8 +68,9 @@ export async function earnedTimes(userId: number): Promise<Map<string, Date>> {
     for (const r of sheets.rows as { sheet_number: number; total_problems: number; times: Date[] | null }[]) {
         if (r.times && r.times.length >= r.total_problems) set(`sheet-${r.sheet_number}`, new Date(r.times[r.total_problems - 1]));
     }
+    const freezeDays = new Set<string>(freezeRes.rows.map((r: { d: string }) => r.d));
     const dates: Date[] = days.rows.map((r: { solve_date: string }) => new Date(`${String(r.solve_date).slice(0, 10)}T00:00:00Z`));
-    for (const n of STREAK_TIERS) set(`streak-${n}`, (() => { const d = streakReached(dates, n); return d ? noon(d) : null; })());
+    for (const n of STREAK_TIERS) set(`streak-${n}`, (() => { const d = streakReached(dates, n, freezeDays); return d ? noon(d) : null; })());
     for (let i = 1; i < dates.length; i++) {
         if ((dates[i].getTime() - dates[i - 1].getTime()) / DAY >= 7) { set('comeback', noon(dates[i])); break; }
     }

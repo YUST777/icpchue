@@ -2,19 +2,27 @@
 
 export const RAMP = ' .:-=+*#%@';
 
-/** Dark to light blue; index = brightness. The last three are the yellow accent. */
+/** Dark to light blue; index = brightness. Then three steps each of the yellow accent, silver and bronze. */
 export const INKS = [
     '#0b1c3d', '#0e2a60', '#113a87', '#1549ad', '#1a5cd6',
     '#2f78f0', '#5596fb', '#82b4ff', '#b3d2ff', '#e6f0ff',
     '#8a6d22', '#c9a23f', '#f3cd68',
+    '#737a85', '#aab1bc', '#eef1f5',
+    '#84502c', '#c07a48', '#f0a873',
 ];
 export const BLUE_MAX = 9;
 export const YELLOW = 10;
 
 export type Painter = (glyph: string, ink: number, x: number, y: number) => void;
 
-/** Every glyph (across) in every ink (down). */
+const atlases = new Map<string, HTMLCanvasElement>();
+
+/** Every glyph (across) in every ink (down). Drawings of the same cell size share one. */
 function makeAtlas(glyphs: string[], w: number, h: number, size: number, family: string) {
+    // The fonts' status is part of the key, so nothing drawn before they load is ever reused
+    const key = [document.fonts.status, family, size, w, h, glyphs.join('')].join(' ');
+    const made = atlases.get(key);
+    if (made) return made;
     const atlas = document.createElement('canvas');
     atlas.width = w * glyphs.length;
     atlas.height = h * INKS.length;
@@ -26,6 +34,7 @@ function makeAtlas(glyphs: string[], w: number, h: number, size: number, family:
         a.fillStyle = ink;
         glyphs.forEach((g, i) => a.fillText(g, (i + 0.5) * w, (row + 0.54) * h));
     });
+    atlases.set(key, atlas);
     return atlas;
 }
 
@@ -52,11 +61,13 @@ export function sizeCanvas(canvas: HTMLCanvasElement) {
 
 const TINT_STEPS = 15;
 const TINT_MAX = 0.75;
-const TINTS = ['', ...['26 92 214', '232 193 90'].flatMap((rgb) => Array.from({ length: TINT_STEPS }, (_, i) => `rgb(${rgb} / ${((i + 1) / TINT_STEPS) * TINT_MAX})`))];
+const TINTS = ['', ...['26 92 214', '232 193 90', '196 201 209', '205 127 74'].flatMap((rgb) => Array.from({ length: TINT_STEPS }, (_, i) => `rgb(${rgb} / ${((i + 1) / TINT_STEPS) * TINT_MAX})`))];
 const tint = (alpha: number) => Math.max(0, Math.min(TINT_STEPS, Math.round((alpha / TINT_MAX) * TINT_STEPS)));
 /** Background tints for `put`. */
 export const blueTint = (alpha: number) => tint(alpha);
-export const goldTint = (alpha: number) => (tint(alpha) ? TINT_STEPS + tint(alpha) : 0);
+export const goldTint = (alpha: number) => metalTint(0, alpha);
+/** 0 is gold, 1 silver, 2 bronze. */
+export const metalTint = (metal: number, alpha: number) => (tint(alpha) ? TINT_STEPS * (metal + 1) + tint(alpha) : 0);
 
 /**
  * A canvas as a grid of characters. Each frame `put`s its cells, and `flush` redraws only those that differ from the
@@ -109,14 +120,31 @@ export function makeGrid(canvas: HTMLCanvasElement, chars: string, cellWidth: nu
  */
 export const motion = { paused: false };
 
+const jobs: (() => void)[] = [];
+
+/** Runs heavy preparation one piece per frame, so a fast scroll past many drawings never waits for all of them. */
+export function soon(job: () => void) {
+    if (jobs.push(job) > 1) return;
+    const run = () => {
+        try {
+            jobs[0]();
+        } finally {
+            jobs.shift();
+            if (jobs.length) requestAnimationFrame(run);
+        }
+    };
+    requestAnimationFrame(run);
+}
+
 type Scene = (seconds: number) => void;
 
 /**
- * Builds a scene for the canvas, rebuilds it on resize, and runs it only while it is on screen.
+ * Builds a scene for the canvas when it comes near, rebuilds it on resize, and runs it only while it is on screen.
  * While `motion.paused` is true it holds the current frame.
  */
 export function runScene(canvas: HTMLCanvasElement, build: () => Scene | null, fps = 24) {
     let scene: Scene | null = null;
+    let near = false;
     let visible = false;
     let raf = 0;
     let last = 0;
@@ -127,13 +155,15 @@ export function runScene(canvas: HTMLCanvasElement, build: () => Scene | null, f
     const frame = (now: number) => {
         raf = 0;
         if (stopped || !visible) return;
-        // A slow computer gets fewer frames, so drawing never takes more than about a third of its time
-        if (now - last >= Math.max(1000 / fps - 2, cost * 3)) {
+        // A slow computer gets fewer frames, so drawing never takes more than about a third of its time. One where a single
+        // frame already holds up a tap gets a picture that barely moves
+        if (now - last >= Math.max(1000 / fps - 2, cost * (cost > 25 ? 20 : 3))) {
             if (!motion.paused) {
                 clock += Math.min(now - last, 100) / 1000;
                 const begin = performance.now();
                 scene?.(clock);
-                cost += (performance.now() - begin - cost) * 0.2;
+                const took = performance.now() - begin;
+                cost += (took - cost) * (cost ? 0.2 : 1);
             }
             last = now;
         }
@@ -142,13 +172,27 @@ export function runScene(canvas: HTMLCanvasElement, build: () => Scene | null, f
     const start = () => {
         if (!raf && visible) raf = requestAnimationFrame(frame);
     };
-    const rebuild = () => {
-        if (stopped) return;
+    const rebuild = (first = false) => {
+        // Far below the screen it only marks itself out of date: building every drawing at once made the page slow to start
+        scene = null;
+        if (stopped || !near) return;
         scene = build();
-        scene?.(clock);
+        // The first picture is the most work, so it gets a frame of its own. After a resize it cannot wait: the canvas is blank
+        if (first) soon(() => { if (!stopped) scene?.(clock); });
+        else scene?.(clock);
         start();
     };
-    const resize = new ResizeObserver(rebuild);
+    // While the size is changing the old picture stretches. Rebuilding it on every step of an animation would stutter
+    let settle = 0;
+    const resize = new ResizeObserver(() => {
+        clearTimeout(settle);
+        if (scene) settle = window.setTimeout(rebuild, 120);
+        else rebuild();
+    });
+    const close = new IntersectionObserver(([entry]) => {
+        near = entry.isIntersecting;
+        if (near && !scene) soon(() => { if (!scene) rebuild(true); });
+    }, { rootMargin: '60% 0px' });
     const seen = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         // A paused scene still gets one frame, or a scene paused before it was seen would stay empty
@@ -159,12 +203,15 @@ export function runScene(canvas: HTMLCanvasElement, build: () => Scene | null, f
     document.fonts.ready.then(() => {
         if (stopped) return;
         resize.observe(canvas);
+        close.observe(canvas);
         seen.observe(canvas);
     });
     return () => {
         stopped = true;
         cancelAnimationFrame(raf);
+        clearTimeout(settle);
         resize.disconnect();
+        close.disconnect();
         seen.disconnect();
     };
 }

@@ -36,11 +36,11 @@ export function HeaderActions() {
     }, []);
 
     return (
-        <div className="hidden md:flex items-center gap-1 shrink-0 text-white/60">
+        <div className="hidden md:flex items-center gap-1 shrink-0 text-[var(--color-text-secondary)]">
             <Tooltip content="Settings" shortcut={["Alt", "S"]} position="bottom">
                 <button
                     onClick={() => setIsSettingsOpen(true)}
-                    className="w-12 h-8 flex items-center justify-center hover:bg-[#282828] rounded-md transition-colors"
+                    className="w-12 h-8 flex items-center justify-center hover:bg-[#1B1B1B] rounded-md transition-colors"
                 >
                     <Settings size={18} />
                 </button>
@@ -51,29 +51,29 @@ export function HeaderActions() {
             />
             <Tooltip content={streak !== null ? `${streak} day streak` : "Streak"} position="bottom">
                 <div
-                    className={`flex items-center gap-2 px-3.5 h-8 hover:bg-[#282828] rounded-md transition-colors cursor-pointer ${
-                        streak && streak > 0 ? "text-[#E8C15A]" : "text-white/60"
+                    className={`flex items-center gap-2 px-3.5 h-8 hover:bg-[#1B1B1B] rounded-md transition-colors cursor-pointer ${
+                        streak && streak > 0 ? "text-[#E8C15A]" : "text-[var(--color-text-secondary)]"
                     }`}
                 >
                     <Flame
                         size={18}
                         fill={streak && streak > 0 ? "currentColor" : "none"}
                     />
-                    <span className="text-[13px] font-bold">
+                    <span className="text-[13px] font-medium">
                         {streak !== null ? streak : "0"}
                     </span>
                 </div>
             </Tooltip>
 
             {/* Timer/Session grouped block */}
-            <div className="flex items-center rounded-md h-8 overflow-hidden ml-1 bg-[#282828]">
+            <div className="flex items-center rounded-md h-8 overflow-hidden ml-1 bg-[#1B1B1B]">
                 <Tooltip content="Session Timer" position="bottom">
                     <TimerDropdown />
                 </Tooltip>
-                <div className="w-px h-full bg-white/10" />
+                <div className="w-px h-full bg-white/[0.08]" />
                 <Tooltip content="Manage Session" position="bottom">
                     <button
-                        className="w-11 h-full flex items-center justify-center hover:bg-white/10 transition-colors"
+                        className="w-11 h-full flex items-center justify-center hover:bg-white/[0.12] transition-colors"
                     >
                         <UserPlus size={18} />
                     </button>

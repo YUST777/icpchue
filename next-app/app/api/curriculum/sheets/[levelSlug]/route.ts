@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db/db';
 import { verifyAuth } from '@/lib/auth/auth';
 import { getCachedData } from '@/lib/cache/cache';
+import { getSheetCrowds } from '@/lib/curriculum/problem-stats';
 
 /**
  * GET /api/curriculum/sheets/[levelSlug]
@@ -58,6 +59,12 @@ export async function GET(
                 ORDER BY s.sheet_number ASC
             `, [level.id, userId === 'guest' ? -1 : userId]);
 
+            // The sheets still open without the numbers about everyone else
+            const crowds = await getSheetCrowds().catch((e) => {
+                console.warn('[Curriculum] Sheet crowds failed:', e instanceof Error ? e.message : e);
+                return null;
+            });
+
             return {
                 success: true,
                 level: {
@@ -70,6 +77,11 @@ export async function GET(
                     totalProblems: level.total_problems
                 },
                 sheets: sheetsResult.rows.map(sheet => ({
+                    crowd: crowds && {
+                        started: crowds[sheet.id]?.started ?? 0,
+                        finished: crowds[sheet.id]?.finished ?? 0,
+                        behind: (crowds[sheet.id]?.solved ?? []).reduce((sum, [solved, people]) => sum + (solved < Number(sheet.solved_count) ? people : 0), 0),
+                    },
                     id: sheet.id,
                     letter: sheet.sheet_letter,
                     number: sheet.sheet_number,

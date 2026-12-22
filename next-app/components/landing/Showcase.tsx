@@ -38,9 +38,9 @@ export default function Showcase() {
         };
 
         return (
-            <section className="relative bg-[#050505] px-0 py-8 text-white sm:py-12">
+            <section className="relative bg-[#080808] px-0 py-8 text-white sm:py-12">
                 <div className="mx-auto max-w-[100vw] overflow-hidden">
-                    <p className="text-[10px] xs:text-xs uppercase tracking-[0.3em] text-white/40 mb-6 text-center px-4">
+                    <p className="text-[10px] xs:text-xs uppercase tracking-[0.3em] text-[var(--color-text-secondary)] mb-6 text-center px-4">
                         {t.sectionTitle}
                     </p>
                     <div
@@ -51,7 +51,7 @@ export default function Showcase() {
                         {slides.map((slide) => (
                             <div key={slide.tag} className="relative flex-shrink-0 w-[85vw] snap-center first:pl-2 last:pr-6">
                                 <div className="space-y-3">
-                                    <div className="relative inline-block w-full overflow-hidden rounded-xl border border-white/10 bg-white/[0.04]">
+                                    <div className="relative inline-block w-full overflow-hidden rounded-[9px] border border-[var(--color-line)] bg-white/[0.04]">
                                         <Image
                                             src={slide.image}
                                             alt={slide.tag}
@@ -63,7 +63,7 @@ export default function Showcase() {
                                     <div className="space-y-1 px-1">
                                         <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#E8C15A]">{slide.tag}</p>
                                         <h3 className="text-lg font-medium leading-tight text-white">{slide.title}</h3>
-                                        <p className="line-clamp-3 text-xs leading-relaxed text-white/65">{slide.description}</p>
+                                        <p className="line-clamp-3 text-xs leading-relaxed text-[var(--color-text-secondary)]">{slide.description}</p>
                                     </div>
                                 </div>
                             </div>
@@ -85,9 +85,9 @@ export default function Showcase() {
 
     // Desktop View
     return (
-        <section className="relative bg-[#050505] px-8 py-16 text-white">
+        <section className="relative bg-[#080808] px-8 py-16 text-white">
             <div className="max-w-6xl mx-auto grid grid-cols-2 gap-12 items-center min-h-[60vh]">
-                <div className="relative flex items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
+                <div className="relative flex items-center justify-center overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white/[0.04]">
                     <Image
                         src={slides[activeIndex].image}
                         alt="Showcase"
@@ -97,18 +97,18 @@ export default function Showcase() {
                     />
                 </div>
                 <div className="flex flex-col justify-center space-y-6">
-                    <p className="text-xs uppercase tracking-[0.4em] text-white/40">{t.sectionTitle}</p>
+                    <p className="text-xs uppercase tracking-[0.4em] text-[var(--color-text-secondary)]">{t.sectionTitle}</p>
                     <div className="space-y-4">
                         {slides.map((slide, index) => (
                             <button key={index} onClick={() => setActiveIndex(index)} className="group w-full text-left">
                                 <div
-                                    className={`rounded-xl border p-4 transition-colors ${index === activeIndex ? 'border-white/10 bg-white/[0.06]' : 'border-transparent hover:border-white/10 hover:bg-white/[0.03]'
+                                    className={`rounded-[9px] border p-4 transition-colors ${index === activeIndex ? 'border-[var(--color-line)] bg-white/[0.08]' : 'border-transparent hover:border-[var(--color-line)] hover:bg-white/[0.08]'
                                         }`}
                                 >
-                                    <h3 className={`text-xl font-medium ${index === activeIndex ? 'text-white' : 'text-white/45'}`}>
+                                    <h3 className={`text-xl font-medium ${index === activeIndex ? 'text-white' : 'text-[var(--color-text-secondary)]'}`}>
                                         {slide.title}
                                     </h3>
-                                    {index === activeIndex && <p className="mt-2 text-sm leading-6 text-white/65">{slide.description}</p>}
+                                    {index === activeIndex && <p className="mt-2 text-sm leading-6 text-[var(--color-text-secondary)]">{slide.description}</p>}
                                 </div>
                             </button>
                         ))}

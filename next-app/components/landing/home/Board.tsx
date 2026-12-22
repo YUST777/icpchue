@@ -4,10 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { hash } from './ascii';
 import { board, copy as t, mentors } from './content';
 import { CODE } from './eye';
+import { FEET, HAND, person } from './person';
 import { runSketch } from './sketch';
 import styles from './landing.module.css';
-
-export type Look = 'plain' | 'short' | 'long' | 'hijab';
 
 const PHONE = '(max-width: 700px)';
 /** Where people stand; everything is drawn with feet on this line. */
@@ -15,8 +14,6 @@ const GROUND = 322;
 const WIDE = { width: 1000, height: 430, floor: GROUND + 4 };
 /** On phones the mentors get a row of their own, in front. */
 const TALL = { width: 440, height: 650, floor: GROUND + 4 };
-const FEET = 470;
-const HAND = { x: 72, y: 62 };
 
 const half = mentors.length / 2;
 const family = [...mentors.slice(0, half), ...board, ...mentors.slice(half)].map((who, i) => {
@@ -33,84 +30,6 @@ const family = [...mentors.slice(0, half), ...board, ...mentors.slice(half)].map
         tall: { x: onBoard ? 212 + (seat - middle) * 86 : 220 + (mentor - (mentors.length - 1) / 2) * 98, y: onBoard ? GROUND : GROUND + 228 },
     };
 });
-
-/** One person, head at (0, 0) and feet at (0, FEET). `light` dims them, `gold` picks them out, `raised` lifts an arm. */
-export function person(g: CanvasRenderingContext2D, look: Look, light: number, gold: boolean, raised: boolean) {
-    const ink = (v: number) => `rgb(${gold ? 255 : 0} 0 ${Math.round(255 * v * light)})`;
-    const lit = (left: number, right: number, reach: number) => {
-        const shade = g.createLinearGradient(-reach, 0, reach, 0);
-        shade.addColorStop(0, ink(left));
-        shade.addColorStop(1, ink(right));
-        return shade;
-    };
-    const line = (width: number, style: string, points: number[]) => {
-        g.lineCap = 'round';
-        g.lineJoin = 'round';
-        g.lineWidth = width;
-        g.strokeStyle = style;
-        g.beginPath();
-        for (let i = 0; i < points.length; i += 2) g.lineTo(points[i], points[i + 1]);
-        g.stroke();
-    };
-
-    if (look === 'long') {
-        g.beginPath();
-        g.ellipse(0, 22, 52, 82, 0, 0, 7);
-        g.fillStyle = ink(0.36);
-        g.fill();
-    }
-    // Legs, or a long skirt
-    g.fillStyle = lit(0.6, 0.36, 60);
-    g.beginPath();
-    if (look === 'hijab') {
-        g.moveTo(-46, 210);
-        g.lineTo(46, 210);
-        g.lineTo(66, FEET - 8);
-        g.lineTo(-66, FEET - 8);
-        g.fill();
-    } else {
-        g.fillRect(-42, 214, 35, FEET - 214);
-        g.fillRect(7, 214, 35, FEET - 214);
-    }
-    // Arms
-    line(23, ink(0.55), [-55, 100, -66, 160, -62, 224]);
-    line(23, ink(0.42), raised ? [55, 98, 84, 128, HAND.x, HAND.y] : [55, 100, 66, 160, 62, 224]);
-    // Body, with a dark gap so the arms stay apart from it
-    g.beginPath();
-    g.moveTo(-17, 40);
-    g.lineTo(17, 40);
-    g.quadraticCurveTo(20, 66, 46, 74);
-    g.quadraticCurveTo(60, 80, 54, 112);
-    g.lineTo(44, 236);
-    g.lineTo(-44, 236);
-    g.lineTo(-54, 112);
-    g.quadraticCurveTo(-60, 80, -46, 74);
-    g.quadraticCurveTo(-20, 66, -17, 40);
-    g.closePath();
-    g.lineWidth = 12;
-    g.strokeStyle = '#000';
-    g.stroke();
-    g.fillStyle = lit(0.9, 0.5, 60);
-    g.fill();
-
-    // Head
-    if (look === 'hijab') {
-        g.beginPath();
-        g.ellipse(0, 14, 48, 66, 0, 0, 7);
-        g.fillStyle = ink(0.42);
-        g.fill();
-    }
-    g.beginPath();
-    g.ellipse(0, 0, look === 'hijab' ? 27 : 36, look === 'hijab' ? 34 : 45, 0, 0, 7);
-    g.fillStyle = lit(1, 0.72, 40);
-    g.fill();
-    if (look === 'short' || look === 'long') {
-        g.beginPath();
-        g.ellipse(0, -14, 42, 40, 0, Math.PI, 0);
-        g.fillStyle = ink(0.36);
-        g.fill();
-    }
-}
 
 function balloon(g: CanvasRenderingContext2D, x: number, y: number, light: number, gold: boolean) {
     const ink = (v: number) => `rgb(${gold ? 255 : 0} 0 ${Math.round(255 * v * light)})`;
@@ -180,7 +99,7 @@ export default function Board() {
         setActive(i);
     };
     return (
-        <section className={styles.section}>
+        <section className={`${styles.section} ${styles.screen}`}>
             <div className={styles.head}>
                 <h2>{t.boardTitle}</h2>
                 <p>{t.boardNote}</p>

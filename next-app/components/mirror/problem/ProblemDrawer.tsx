@@ -334,18 +334,18 @@ export default function ProblemDrawer({
                         animate={{ x: 0 }}
                         exit={{ x: "-100%" }}
                         transition={{ type: "spring", damping: 30, stiffness: 300 }}
-                        className="fixed left-0 top-0 bottom-0 w-[88vw] sm:w-[380px] max-w-[92vw] bg-[#0f0f0f] border-r border-white/8 z-[999] flex flex-col shadow-2xl"
+                        className="fixed left-0 top-0 bottom-0 w-[88vw] sm:w-[380px] max-w-[92vw] bg-[var(--color-page)] border-r border-[var(--color-line)] z-[999] flex flex-col shadow-2xl"
                     >
                         {/* ─── Header ─── */}
-                        <div className="flex items-center justify-between px-3 sm:px-4 py-3 border-b border-white/8 shrink-0">
+                        <div className="flex items-center justify-between px-3 sm:px-4 py-3 border-b border-[var(--color-line)] shrink-0">
                             <div className="flex items-center gap-2">
                                 <div className="w-2 h-2 rounded-full bg-[#E8C15A] animate-pulse" />
-                                <h2 className="text-sm font-semibold text-white/90 flex items-center gap-2">
+                                <h2 className="text-sm font-medium text-white flex items-center gap-2">
                                     Problem List
-                                    <span className="hidden sm:inline-block px-1.5 py-0.5 bg-white/5 border border-white/10 rounded text-[9px] font-mono text-white/20">Alt + P</span>
+                                    <span className="hidden sm:inline-block px-1.5 py-0.5 bg-white/[0.04] border border-[var(--color-line)] rounded text-[9px] font-mono text-[var(--color-text-secondary)]">Alt + P</span>
                                 </h2>
                                 {sheet && (
-                                    <span className="text-[10px] text-white/40 font-mono ml-1">
+                                    <span className="text-[10px] text-[var(--color-text-secondary)] font-mono ml-1">
                                         #{sheet.contestId}
                                     </span>
                                 )}
@@ -353,7 +353,7 @@ export default function ProblemDrawer({
                             <button
                                 onClick={onClose}
                                 aria-label="Close drawer"
-                                className="min-w-[36px] min-h-[36px] p-2 flex items-center justify-center text-white/40 hover:text-white hover:bg-white/5 rounded-lg transition-all"
+                                className="min-w-[36px] min-h-[36px] p-2 flex items-center justify-center text-[var(--color-text-secondary)] hover:text-white hover:bg-white/[0.08] rounded-lg transition-all"
                             >
                                 <X size={18} />
                             </button>
@@ -364,8 +364,8 @@ export default function ProblemDrawer({
                         {/* ─── Search ─── */}
                         {sheet && sheet.problems.length > 0 && (
                             <div className="px-3 pb-2 shrink-0">
-                                <div className="flex items-center gap-2 rounded-lg border border-white/8 bg-white/[0.02] px-3 py-1.5">
-                                    <Search size={13} className="text-white/30 shrink-0" />
+                                <div className="flex items-center gap-2 rounded-lg border border-[var(--color-line)] bg-white/[0.04] px-3 py-1.5">
+                                    <Search size={13} className="text-[var(--color-text-secondary)] shrink-0" />
                                     <input
                                         type="text"
                                         value={search}
@@ -376,7 +376,7 @@ export default function ProblemDrawer({
                                     {search && (
                                         <button
                                             onClick={() => setSearch("")}
-                                            className="text-white/30 hover:text-white/60"
+                                            className="text-[var(--color-text-secondary)] hover:text-white"
                                         >
                                             <X size={12} />
                                         </button>
@@ -389,14 +389,14 @@ export default function ProblemDrawer({
                         {sheet && sheet.problems.length > 0 && (
                             <div className="px-4 pb-2 shrink-0">
                                 <div className="flex items-center justify-between mb-1">
-                                    <span className="text-[10px] text-white/30 uppercase tracking-wider font-medium">
+                                    <span className="text-[10px] text-[var(--color-text-secondary)] uppercase tracking-wider font-medium">
                                         Progress
                                     </span>
-                                    <span className="text-[10px] text-white/40 font-mono">
+                                    <span className="text-[10px] text-[var(--color-text-secondary)] font-mono">
                                         {solvedCount}/{totalProblems}
                                     </span>
                                 </div>
-                                <div className="h-1 rounded-full bg-white/5 overflow-hidden">
+                                <div className="h-1 rounded-full bg-white/[0.04] overflow-hidden">
                                     <div
                                         className="h-full rounded-full bg-[#E8C15A]/60 transition-all duration-500"
                                         style={{ width: `${progressPct}%` }}
@@ -409,21 +409,21 @@ export default function ProblemDrawer({
                         <div className="flex-1 overflow-y-auto px-2 pb-3 min-h-0">
                             {loadingSheet || loadingPersisted ? (
                                 <div className="flex items-center justify-center py-16">
-                                    <Loader2 size={24} className="animate-spin text-white/20" />
+                                    <Loader2 size={24} className="animate-spin text-[var(--color-text-secondary)]" />
                                 </div>
                             ) : !sheet || sheet.problems.length === 0 ? (
                                 <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-                                    <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mb-3">
-                                        <LinkIcon size={20} className="text-white/20" />
+                                    <div className="w-12 h-12 rounded-[9px] bg-white/[0.04] flex items-center justify-center mb-3">
+                                        <LinkIcon size={20} className="text-[var(--color-text-secondary)]" />
                                     </div>
-                                    <p className="text-sm text-white/40 mb-1">No sheet loaded</p>
-                                    <p className="text-[11px] text-white/20">
+                                    <p className="text-sm text-[var(--color-text-secondary)] mb-1">No sheet loaded</p>
+                                    <p className="text-[11px] text-[var(--color-text-secondary)]">
                                         Paste a Codeforces contest link above to load problems
                                     </p>
                                 </div>
                             ) : filteredProblems.length === 0 ? (
                                 <div className="flex flex-col items-center justify-center py-12">
-                                    <p className="text-xs text-white/30">No problems match &quot;{search}&quot;</p>
+                                    <p className="text-xs text-[var(--color-text-secondary)]">No problems match &quot;{search}&quot;</p>
                                 </div>
                             ) : (
                                 <div className="flex flex-col gap-0.5 mt-1">
@@ -447,16 +447,16 @@ export default function ProblemDrawer({
                                                     w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all group
                                                     ${isCurrent
                                                         ? "bg-[#E8C15A]/10 border border-[#E8C15A]/20"
-                                                        : "hover:bg-white/[0.04] border border-transparent"
+                                                        : "hover:bg-white/[0.08] border border-transparent"
                                                     }
                                                 `}
                                             >
                                                 {/* Index badge */}
                                                 <div className={`
-                                                    w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold font-mono shrink-0 transition-colors
+                                                    w-8 h-8 rounded-lg flex items-center justify-center text-xs font-medium font-mono shrink-0 transition-colors
                                                     ${isCurrent
                                                         ? "bg-[#E8C15A]/20 text-[#E8C15A]"
-                                                        : "bg-white/5 text-white/50 group-hover:bg-white/8 group-hover:text-white/70"
+                                                        : "bg-white/[0.04] text-[var(--color-text-secondary)] group-hover:bg-white/[0.12] group-hover:text-white"
                                                     }
                                                 `}>
                                                     {problem.index}
@@ -465,7 +465,7 @@ export default function ProblemDrawer({
                                                 {/* Problem info */}
                                                 <div className="flex-1 min-w-0">
                                                     <div className="flex items-center gap-2">
-                                                        <p className={`text-xs truncate ${isCurrent ? "text-white" : "text-white/70 group-hover:text-white/90"
+                                                        <p className={`text-xs truncate ${isCurrent ? "text-white" : "text-[var(--color-text-secondary)] group-hover:text-white"
                                                             }`}>
                                                             {problem.name}
                                                         </p>
@@ -494,7 +494,7 @@ export default function ProblemDrawer({
                                                     ) : isCurrent ? (
                                                         <ChevronRight size={15} className="text-[#E8C15A]" />
                                                     ) : (
-                                                        <Circle size={15} className="text-white/10 group-hover:text-white/20" />
+                                                        <Circle size={15} className="text-white/10 group-hover:text-white" />
                                                     )}
                                                 </div>
                                             </Link>
@@ -506,8 +506,8 @@ export default function ProblemDrawer({
 
                         {/* ─── Footer ─── */}
                         {sheet && (
-                            <div className="px-4 py-2.5 border-t border-white/8 shrink-0">
-                                <p className="text-[10px] text-white/20 text-center font-mono">
+                            <div className="px-4 py-2.5 border-t border-[var(--color-line)] shrink-0">
+                                <p className="text-[10px] text-[var(--color-text-secondary)] text-center font-mono">
                                     {sheet.contestType === "gym" ? "Gym" : "Contest"} {sheet.contestId}
                                     {" \u00B7 "}{sheet.problems.length} problems
                                 </p>

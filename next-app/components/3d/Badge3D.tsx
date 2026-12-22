@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Award } from 'lucide-react';
+import { cdn } from '@/lib/cdn';
 import { acquireTile, type Tile } from './badge-renderer';
 
 // Draco decoder served from our own origin instead of Google's CDN.
@@ -16,6 +17,10 @@ interface Badge3DProps {
     compact?: boolean;
     /** Turn freely in every direction under a finger. Only for places where the page does not scroll, such as the badge card. */
     free?: boolean;
+    /** Every badge at one size, whatever the size of its model. Replaces `scale`. */
+    fit?: boolean;
+    /** Moves only while spinning, so a shelf of badges costs nothing at rest. */
+    calm?: boolean;
     /** Picture shown instead of the scene when WebGL is unavailable or the model fails. */
     fallbackSrc?: string;
 }
@@ -25,6 +30,14 @@ interface Badge3DProps {
  * render loop while it is off-screen. A page of badges used to start every
  * WebGL scene (and ~10 MB of models) at once, which froze weak laptops.
  */
+let quiet: Promise<void> | undefined;
+/** Setting up the first scene holds the page up, so it waits until the page has loaded and can be used. */
+const pageQuiet = () => (quiet ??= new Promise<void>((done) => {
+    const wait = () => setTimeout(done, 1500);
+    if (document.readyState === 'complete') wait();
+    else window.addEventListener('load', wait, { once: true });
+}));
+
 function useNearViewport<T extends Element>() {
     const ref = useRef<T>(null);
     const [seen, setSeen] = useState(false);
@@ -35,7 +48,7 @@ function useNearViewport<T extends Element>() {
         if (!el) return;
         const observer = new IntersectionObserver(([entry]) => {
             setVisible(entry.isIntersecting);
-            if (entry.isIntersecting) setSeen(true);
+            if (entry.isIntersecting) pageQuiet().then(() => setSeen(true));
         }, { rootMargin: '200px' });
         observer.observe(el);
         return () => observer.disconnect();
@@ -73,7 +86,7 @@ export function loadModel(path: string, onProgress: (pct: number | null) => void
     let pending = modelUrls.get(path);
     if (!pending) {
         pending = (async () => {
-            const res = await fetch(path);
+            const res = await fetch(cdn(path));
             if (!res.ok || !res.body) throw new Error(`Failed to load ${path}`);
             const total = Number(res.headers.get('content-length')) || 0;
             const reader = res.body.getReader();
@@ -131,14 +144,14 @@ function LoadingBadge({ pct, src }: { pct: number | null; src?: string }) {
                     strokeDasharray={HEX_LENGTH} strokeDashoffset={HEX_LENGTH * (1 - done)}
                     style={{ transition: 'stroke-dashoffset 300ms ease-out', filter: 'drop-shadow(0 0 3px rgba(232,193,90,0.6))' }} />
             </svg>
-            <span className="absolute text-xs font-semibold text-[#E8C15A] tabular-nums">{pct === null ? '' : `${pct}%`}</span>
+            <span className="absolute text-xs font-medium text-[#E8C15A] tabular-nums">{pct === null ? '' : `${pct}%`}</span>
             <style>{`@keyframes badgePulse{0%,100%{opacity:.18}50%{opacity:.34}}@keyframes badgeSpin{to{transform:rotate(360deg)}}@keyframes badgeIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}`}</style>
         </div>
     );
 }
 
 
-export default function Badge3D({ modelPath, unlocked = true, scale = 2, spin = false, compact = false, free = false, fallbackSrc }: Badge3DProps) {
+export default function Badge3D({ modelPath, unlocked = true, scale = 2, spin = false, compact = false, free = false, fit = false, calm = false, fallbackSrc }: Badge3DProps) {
     const { ref, seen, visible } = useNearViewport<HTMLDivElement>();
     const [attempt, setAttempt] = useState(0);
     const [pct, setPct] = useState<number | null>(0);
@@ -161,11 +174,11 @@ export default function Badge3D({ modelPath, unlocked = true, scale = 2, spin = 
     useEffect(() => {
         const canvas = canvasRef.current;
         if (!url || !canvas) return;
-        const t = acquireTile({ canvas, url, scale, spin, free, onReady: () => setReady(true), onError: () => setFailed(true) });
+        const t = acquireTile({ canvas, url, scale, spin, free, fit, calm, onReady: () => setReady(true), onError: () => setFailed(true) });
         tile.current = t;
         t.setVisible(visible);
         return () => { t.dispose(); tile.current = null; setReady(false); };
-    }, [url, scale, free]);
+    }, [url, scale, free, fit, calm]);
 
     useEffect(() => {
         tile.current?.setSpin(spin);
@@ -183,7 +196,7 @@ export default function Badge3D({ modelPath, unlocked = true, scale = 2, spin = 
                 <BadgeFallback src={fallbackSrc} />
             ) : (
                 <>
-                    {!ready && (url ? <BadgeFallback src={fallbackSrc} /> : <LoadingBadge pct={pct} src={fallbackSrc} />)}
+                    {!ready && (url || calm ? <BadgeFallback src={fallbackSrc} /> : <LoadingBadge pct={pct} src={fallbackSrc} />)}
                     {url && (
                         <canvas ref={canvasRef}
                             className={`absolute inset-0 h-full w-full ${free ? 'touch-none' : 'touch-pan-y'} cursor-grab active:cursor-grabbing transition-opacity duration-500 ${ready ? 'opacity-100' : 'opacity-0'} ${!unlocked ? 'grayscale !opacity-45' : ''}`} />

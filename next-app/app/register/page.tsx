@@ -80,7 +80,7 @@ export default function Register() {
 
     const otpInputRef = useRef<HTMLInputElement>(null);
     const isSubmittingRef = useRef(false);
-    const { register: authRegister, isAuthenticated, loading: authLoading } = useAuth();
+    const { register: authRegister, isAuthenticated } = useAuth();
     const router = useRouter();
 
     useEffect(() => {
@@ -335,19 +335,9 @@ export default function Register() {
 
     const strength = getStrength(password);
 
-    const inputBase = 'w-full rounded-[10px] border bg-[#0b0b0c] px-3 py-2.5 text-xs text-white placeholder-white/25 transition-colors focus:outline-none focus:ring-1 sm:px-3.5 sm:text-sm';
-    const inputNormal = 'border-white/10 focus:border-[#E8C15A]/50 focus:ring-[#E8C15A]/30';
+    const inputBase = 'w-full rounded-[10px] border bg-[var(--color-page)] px-3 py-2.5 text-xs text-white placeholder-white/25 transition-colors focus:outline-none focus:ring-1 sm:px-3.5 sm:text-sm';
+    const inputNormal = 'border-[var(--color-line)] focus:border-[#E8C15A]/50 focus:ring-[#E8C15A]/30';
     const inputError = 'border-red-500/50 focus:ring-red-500/50';
-
-    if (authLoading) {
-        return (
-            <div className="flex min-h-screen items-center justify-center bg-[#0b0b0c]">
-                <div className="relative w-16 h-16">
-                    <Image src="/icons/icpchue.svg" alt="Loading" fill className="animate-pulse" priority />
-                </div>
-            </div>
-        );
-    }
 
     const stepTitles = ['Start Your Application', 'Verify Email', 'Complete Profile'];
     const stepSubtitles = [
@@ -357,24 +347,24 @@ export default function Register() {
     ];
 
     return (
-        <div dir="ltr" className="flex h-[100dvh] w-full flex-row-reverse overflow-hidden bg-[#0b0b0c]">
+        <main dir="ltr" className="flex h-[100dvh] w-full flex-row-reverse overflow-hidden bg-[var(--color-page)]">
             {/* Right Side - Form */}
-            <div className="relative flex h-[100dvh] w-full flex-col justify-center overflow-y-auto bg-[#111214] px-5 py-3 sm:px-10 sm:py-4 lg:w-[45%] lg:overflow-hidden lg:px-12 xl:px-16">
+            <div className="relative flex h-[100dvh] w-full flex-col justify-center overflow-y-auto bg-[var(--color-page)] px-5 py-3 sm:px-10 sm:py-4 lg:w-[45%] lg:overflow-hidden lg:px-12 xl:px-16">
 
                 <div className="w-full max-w-[440px] mx-auto z-10 flex flex-col justify-center my-auto">
                     <div className="flex items-center justify-between mb-2.5 sm:mb-3.5">
                         <Link href="/" aria-label="ICPC HUE home" className="inline-flex shrink-0 items-center hover:opacity-80 transition-opacity">
                             <Image src="/icons/icpchue.svg" alt="ICPC HUE" width={26} height={26} className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 object-contain" priority />
                         </Link>
-                        <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-white/45 transition-colors hover:text-[#E8C15A]">
+                        <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-[var(--color-text-secondary)] transition-colors hover:text-[#E8C15A]">
                             <span aria-hidden="true">&larr;</span> Back to home
                         </Link>
                     </div>
 
                     {/* Step indicator */}
-                    <div className="flex items-center gap-1.5 mb-2.5 sm:mb-3" aria-label={`Registration step ${step} of 3`}>
+                    <div className="flex items-center gap-1.5 mb-2.5 sm:mb-3" role="img" aria-label={`Registration step ${step} of 3`}>
                         {[1, 2, 3].map((s) => (
-                            <div key={s} className={cn('h-1 flex-1 rounded-full transition-all', s <= step ? 'bg-[#E8C15A]' : 'bg-white/5')} />
+                            <div key={s} className={cn('h-1 flex-1 rounded-full transition-all', s <= step ? 'bg-[#E8C15A]' : 'bg-white/[0.04]')} />
                         ))}
                     </div>
 
@@ -382,10 +372,10 @@ export default function Register() {
                         <h1 className="whitespace-nowrap text-[16px] font-medium leading-tight tracking-tight text-white sm:text-[19px]">
                             {stepTitles[step - 1]}
                         </h1>
-                        <span className="shrink-0 text-[10px] font-medium text-white/35">Step 0{step} of 3</span>
+                        <span className="shrink-0 text-[10px] font-medium text-[var(--color-text-secondary)]">Step 0{step} of 3</span>
                     </div>
                     {stepSubtitles[step - 1] && (
-                        <p className="text-white/40 text-[11px] sm:text-xs mb-2.5 sm:mb-3 line-clamp-1">
+                        <p className="text-[var(--color-text-secondary)] text-[11px] sm:text-xs mb-2.5 sm:mb-3 line-clamp-1">
                             {stepSubtitles[step - 1]}
                         </p>
                     )}
@@ -401,7 +391,7 @@ export default function Register() {
                         {step === 1 && (
                             <div className="space-y-2.5 sm:space-y-3">
                                 <div>
-                                    <label className="block text-white/50 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider mb-1 ml-1">Email or Horus ID</label>
+                                    <label className="block text-[var(--color-text-secondary)] text-[10px] sm:text-[11px] font-medium uppercase tracking-wider mb-1 ml-1">Email or Horus ID</label>
                                     <input
                                         type="text"
                                         value={email}
@@ -414,7 +404,7 @@ export default function Register() {
                                     {errors.email && <p role="alert" className="text-red-400 text-[9px] mt-0.5 ml-1">{errors.email}</p>}
                                 </div>
                                 <div>
-                                    <label className="block text-white/50 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider mb-1 ml-1">Password</label>
+                                    <label className="block text-[var(--color-text-secondary)] text-[10px] sm:text-[11px] font-medium uppercase tracking-wider mb-1 ml-1">Password</label>
                                     <div className="relative">
                                         <input
                                             type={showPassword ? 'text' : 'password'} autoComplete="new-password"
@@ -424,7 +414,7 @@ export default function Register() {
                                             className={cn(inputBase, 'pr-10', errors.password ? inputError : inputNormal)}
                                             dir="ltr"
                                         />
-                                        <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/20 hover:text-white/50 transition-colors">
+                                        <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 text-[var(--color-text-secondary)] hover:text-white transition-colors">
                                             {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                                         </button>
                                     </div>
@@ -432,17 +422,17 @@ export default function Register() {
                                     {password && (
                                         <div className="mt-1.5">
                                             <div className="flex items-center justify-between text-[9px] mb-0.5 ml-1">
-                                                <span className="text-white/30 uppercase tracking-wider">Strength</span>
-                                                <span className={strength.pct >= 60 ? 'text-green-400' : 'text-white/40'}>{strength.label}</span>
+                                                <span className="text-[var(--color-text-secondary)] uppercase tracking-wider">Strength</span>
+                                                <span className={strength.pct >= 60 ? 'text-green-400' : 'text-[var(--color-text-secondary)]'}>{strength.label}</span>
                                             </div>
-                                            <div className="w-full bg-white/5 rounded-full h-1">
+                                            <div className="w-full bg-white/[0.04] rounded-full h-1">
                                                 <div className={cn('h-1 rounded-full transition-all', strength.color)} style={{ width: strength.pct + '%' }} />
                                             </div>
                                         </div>
                                     )}
                                 </div>
                                 <div>
-                                    <label className="block text-white/50 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider mb-1 ml-1">Confirm Password</label>
+                                    <label className="block text-[var(--color-text-secondary)] text-[10px] sm:text-[11px] font-medium uppercase tracking-wider mb-1 ml-1">Confirm Password</label>
                                     <div className="relative">
                                         <input
                                             type={showConfirmPassword ? 'text' : 'password'} autoComplete="new-password"
@@ -452,7 +442,7 @@ export default function Register() {
                                             className={cn(inputBase, 'pr-10', errors.confirmPassword ? inputError : inputNormal)}
                                             dir="ltr"
                                         />
-                                        <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/20 hover:text-white/50 transition-colors">
+                                        <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} aria-label={showConfirmPassword ? 'Hide password' : 'Show password'} className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 text-[var(--color-text-secondary)] hover:text-white transition-colors">
                                             {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                                         </button>
                                     </div>
@@ -465,7 +455,7 @@ export default function Register() {
                         {step === 2 && (
                             <div className="space-y-2.5 sm:space-y-3">
                                 <div>
-                                    <label className="block text-white/50 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider mb-1.5 ml-1">
+                                    <label className="block text-[var(--color-text-secondary)] text-[10px] sm:text-[11px] font-medium uppercase tracking-wider mb-1.5 ml-1">
                                         <span className="flex items-center gap-1.5"><Mail size={12} /> Verification Code</span>
                                     </label>
                                     <input
@@ -482,12 +472,12 @@ export default function Register() {
                                     />
                                     {errors.otp && <p role="alert" className="text-red-400 text-[9px] mt-1 ml-1">{errors.otp}</p>}
                                     <div className="flex items-center justify-between mt-2 ml-1">
-                                        <p className="text-white/20 text-[10px]">Check your inbox &amp; spam</p>
+                                        <p className="text-[var(--color-text-secondary)] text-[10px]">Check your inbox &amp; spam</p>
                                         <button
                                             type="button"
                                             onClick={handleResendOtp}
                                             disabled={resendCooldown > 0 || loading}
-                                            className="text-[10px] font-bold text-[#E8C15A]/60 hover:text-[#E8C15A] disabled:text-white/10 transition-colors uppercase tracking-wider"
+                                            className="text-[10px] font-medium text-[#E8C15A]/60 hover:text-[#E8C15A] disabled:text-white/10 transition-colors uppercase tracking-wider"
                                         >
                                             {resendCooldown > 0 ? ('Resend in ' + resendCooldown + 's') : 'Resend Code'}
                                         </button>
@@ -501,7 +491,7 @@ export default function Register() {
                             <div className="space-y-2.5 sm:space-y-3">
                                 <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                                     <div className="col-span-2">
-                                        <label className="block text-white/50 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider mb-1 ml-1">Full Name</label>
+                                        <label className="block text-[var(--color-text-secondary)] text-[10px] sm:text-[11px] font-medium uppercase tracking-wider mb-1 ml-1">Full Name</label>
                                         <input
                                             type="text"
                                             name="name"
@@ -515,7 +505,7 @@ export default function Register() {
                                     </div>
 
                                     <div className="col-span-2 sm:col-span-1">
-                                        <label className="block text-white/50 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider mb-1 ml-1">Phone Number</label>
+                                        <label className="block text-[var(--color-text-secondary)] text-[10px] sm:text-[11px] font-medium uppercase tracking-wider mb-1 ml-1">Phone Number</label>
                                         <input
                                             type="text"
                                             name="telephone"
@@ -529,7 +519,7 @@ export default function Register() {
                                     </div>
 
                                     <div className="col-span-2 sm:col-span-1">
-                                        <label className="block text-white/50 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider mb-1 ml-1">Student ID</label>
+                                        <label className="block text-[var(--color-text-secondary)] text-[10px] sm:text-[11px] font-medium uppercase tracking-wider mb-1 ml-1">Student ID</label>
                                         <input
                                             type="text"
                                             name="id"
@@ -544,7 +534,7 @@ export default function Register() {
                                     </div>
 
                                     <div className="col-span-2">
-                                        <label className="block text-white/50 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider mb-1 ml-1">National ID (Optional)</label>
+                                        <label className="block text-[var(--color-text-secondary)] text-[10px] sm:text-[11px] font-medium uppercase tracking-wider mb-1 ml-1">National ID (Optional)</label>
                                         <input
                                             type="text"
                                             name="nationalId"
@@ -559,9 +549,9 @@ export default function Register() {
                                     </div>
 
                                     <div className="col-span-2 sm:col-span-1">
-                                        <label className="block text-white/50 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider mb-1 ml-1">Faculty</label>
+                                        <label className="block text-[var(--color-text-secondary)] text-[10px] sm:text-[11px] font-medium uppercase tracking-wider mb-1 ml-1">Faculty</label>
                                         <select
-                                            name="faculty"
+                                            name="faculty" aria-label="Faculty"
                                             value={formData.faculty}
                                             onChange={handleFormChange}
                                             className={cn(inputBase, 'appearance-none', errors.faculty ? inputError : inputNormal)}
@@ -575,9 +565,9 @@ export default function Register() {
                                     </div>
 
                                     <div className="col-span-2 sm:col-span-1">
-                                        <label className="block text-white/50 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider mb-1 ml-1">Level</label>
+                                        <label className="block text-[var(--color-text-secondary)] text-[10px] sm:text-[11px] font-medium uppercase tracking-wider mb-1 ml-1">Level</label>
                                         <select
-                                            name="studentLevel"
+                                            name="studentLevel" aria-label="Level"
                                             value={formData.studentLevel}
                                             onChange={handleFormChange}
                                             className={cn(inputBase, 'appearance-none', errors.studentLevel ? inputError : inputNormal)}
@@ -592,18 +582,18 @@ export default function Register() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-white/50 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider mb-1 ml-1">Do you have a laptop?</label>
+                                    <label className="block text-[var(--color-text-secondary)] text-[10px] sm:text-[11px] font-medium uppercase tracking-wider mb-1 ml-1">Do you have a laptop?</label>
                                     <div className="flex gap-2.5">
                                         <label className={cn(
-                                            'flex-1 py-1.5 sm:py-2 px-3 rounded-xl cursor-pointer text-center text-xs font-semibold transition-all border',
-                                            formData.hasLaptop === 'true' ? 'bg-[#E8C15A]/10 text-[#E8C15A] border-[#E8C15A]/30' : 'bg-black/40 border-white/5 text-white/50 hover:bg-white/5'
+                                            'flex-1 py-1.5 sm:py-2 px-3 rounded-[9px] cursor-pointer text-center text-xs font-medium transition-all border',
+                                            formData.hasLaptop === 'true' ? 'bg-[#E8C15A]/10 text-[#E8C15A] border-[#E8C15A]/30' : 'bg-black/40 border-[var(--color-line)] text-[var(--color-text-secondary)] hover:bg-white/[0.08]'
                                         )}>
                                             <input type="radio" name="hasLaptop" value="true" checked={formData.hasLaptop === 'true'} onChange={handleFormChange} className="hidden" />
                                             Yes
                                         </label>
                                         <label className={cn(
-                                            'flex-1 py-1.5 sm:py-2 px-3 rounded-xl cursor-pointer text-center text-xs font-semibold transition-all border',
-                                            formData.hasLaptop === 'false' ? 'bg-[#E8C15A]/10 text-[#E8C15A] border-[#E8C15A]/30' : 'bg-black/40 border-white/5 text-white/50 hover:bg-white/5'
+                                            'flex-1 py-1.5 sm:py-2 px-3 rounded-[9px] cursor-pointer text-center text-xs font-medium transition-all border',
+                                            formData.hasLaptop === 'false' ? 'bg-[#E8C15A]/10 text-[#E8C15A] border-[#E8C15A]/30' : 'bg-black/40 border-[var(--color-line)] text-[var(--color-text-secondary)] hover:bg-white/[0.08]'
                                         )}>
                                             <input type="radio" name="hasLaptop" value="false" checked={formData.hasLaptop === 'false'} onChange={handleFormChange} className="hidden" />
                                             No
@@ -617,7 +607,7 @@ export default function Register() {
                         <button
                             type="submit"
                             disabled={loading || (step === 2 && otp.length !== 6)}
-                            className="group mt-2 flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#E8C15A] py-2.5 text-xs font-semibold text-black transition-colors hover:bg-[#F0CE76] disabled:cursor-not-allowed disabled:opacity-50 sm:mt-3 sm:py-3 sm:text-sm"
+                            className="group mt-2 flex w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--color-action)] py-2.5 text-xs font-medium text-black transition-colors hover:bg-[var(--color-action-hover)] disabled:cursor-not-allowed disabled:opacity-50 sm:mt-3 sm:py-3 sm:text-sm"
                         >
                             {loading ? <Loader2 className="animate-spin" size={18} /> : (
                                 step === 1 ? 'Send Verification Code' : step === 2 ? 'Verify Email' : 'Submit Application'
@@ -627,9 +617,9 @@ export default function Register() {
                     </form>
 
                     <div className="mt-2.5 sm:mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
-                        <p className="text-white/45 text-[11px] sm:text-xs font-medium">
+                        <p className="text-[var(--color-text-secondary)] text-[11px] sm:text-xs font-medium">
                             Already have an account?{' '}
-                            <Link href="/login" className="text-white hover:text-[#E8C15A] transition-colors font-bold underline underline-offset-4 decoration-white/20 hover:decoration-[#E8C15A]/40">
+                            <Link href="/login" className="text-white hover:text-[#E8C15A] transition-colors font-medium underline underline-offset-4 decoration-white/20 hover:decoration-[#E8C15A]/40">
                                 Sign in
                             </Link>
                         </p>
@@ -638,21 +628,21 @@ export default function Register() {
             </div>
 
             {/* Left Side - Branding */}
-            <div className="relative hidden h-[100dvh] w-[55%] items-center justify-center overflow-hidden border-r border-white/10 bg-[#0b0b0c] px-12 lg:flex xl:px-20">
+            <div className="relative hidden h-[100dvh] w-[55%] items-center justify-center overflow-hidden border-r border-[var(--color-line)] bg-[var(--color-page)] px-12 lg:flex xl:px-20">
 
                 <div className="max-w-xl relative">
                     <div className="mb-6 h-px w-16 bg-[#E8C15A]" />
-                    <blockquote className="mb-8 text-3xl font-medium leading-tight tracking-tight text-white/90 xl:text-4xl">
-                        &quot;Master algorithms, solve real challenges, and build your future in tech with <span className="text-[#E8C15A] italic font-bold">ICPC HUE</span>.&quot;
+                    <blockquote className="mb-8 text-3xl font-medium leading-tight tracking-tight text-white xl:text-4xl">
+                        &quot;Master algorithms, solve real challenges, and build your future in tech with <span className="text-[#E8C15A] italic font-medium">ICPC HUE</span>.&quot;
                     </blockquote>
                     <div className="space-y-0.5 ml-1">
-                        <h4 className="text-base font-medium tracking-tight text-white/80">One application, one community</h4>
-                        <p className="text-xs text-white/35">Horus University</p>
+                        <p className="text-base font-medium tracking-tight text-white">One application, one community</p>
+                        <p className="text-xs text-[var(--color-text-secondary)]">Horus University</p>
                     </div>
                 </div>
 
                 <div className="absolute bottom-8 left-12 right-12 xl:left-20 xl:right-20 flex items-center justify-between">
-                    <p className="text-xs text-white/25">© 2026 Horus University</p>
+                    <p className="text-xs text-[var(--color-text-secondary)]">© 2026 Horus University</p>
                 </div>
             </div>
 
@@ -679,6 +669,6 @@ export default function Register() {
                     background: rgba(255, 255, 255, 0.2);
                 }
             `}</style>
-        </div>
+        </main>
     );
 }

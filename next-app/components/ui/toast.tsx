@@ -197,9 +197,9 @@ const ToastContainer = () => {
                             key={toast.id}
                             ref={measureRef(toast)}
                             className={clsx(
-                                "absolute right-0 bottom-0 shadow-menu rounded-xl leading-[21px] p-4 h-fit",
+                                "absolute right-0 bottom-0 shadow-menu rounded-[9px] leading-[21px] p-4 h-fit",
                                 {
-                                    message: "bg-white dark:bg-[#000] border border-gray-200 dark:border-[#333] text-black dark:text-[#fff]",
+                                    message: "bg-white dark:bg-[#000] border border-gray-200 dark:border-[#333] text-black dark:text-[var(--color-text)]",
                                     success: "bg-blue-700 text-contrast-fg",
                                     warning: "bg-amber-800 text-gray-1000 dark:text-gray-100",
                                     error: "bg-red-800 text-contrast-fg"

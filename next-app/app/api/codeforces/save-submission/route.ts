@@ -183,11 +183,12 @@ export async function POST(req: NextRequest) {
 
         // 2. Update user_progress (the source of truth for "did user solve this?")
         //    trackingProblemId format: "contestId:problemIndex" — matches roadmap & sync scripts
-        const trackingProblemId = `${normalizedContestId}:${normalizedProblemIndex}`;
+        const { progressTargets } = await import('@/lib/services/codeforces-backfill');
+        const targets = await progressTargets(normalizedContestId, normalizedProblemIndex, sheetId || null);
         const isAc = serverVerdict === 'Accepted';
         const status = isAc ? 'SOLVED' : 'ATTEMPTED';
 
-        await query(`
+        for (const target of targets) await query(`
             INSERT INTO user_progress (user_id, problem_id, sheet_id, status, submission_id, solved_at)
             VALUES ($1, $2, $3, $4, $5, $6)
             ON CONFLICT (user_id, problem_id) 
@@ -197,8 +198,8 @@ export async function POST(req: NextRequest) {
                 solved_at = CASE WHEN EXCLUDED.status = 'SOLVED' AND user_progress.status != 'SOLVED' THEN EXCLUDED.solved_at ELSE user_progress.solved_at END
         `, [
             user.id,
-            trackingProblemId,
-            sheetId || null,
+            target.problemId,
+            target.sheetId,
             status,
             savedId,
             status === 'SOLVED' ? new Date() : null
@@ -271,7 +272,7 @@ export async function POST(req: NextRequest) {
             success: true,
             id: savedId,
             status,
-            trackingProblemId
+            trackingProblemId: targets[0].problemId
         });
 
     } catch (error: any) {

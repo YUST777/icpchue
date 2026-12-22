@@ -18,8 +18,17 @@ const nextConfig: NextConfig = {
     // refresh in the background for a week: repeat visits skip the network for models and images.
     async headers() {
         const assetCache = [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }];
-        return ['/3d', '/images', '/draco', '/icpchue_2026', '/sessions', '/devlog', '/fonts', '/icons', '/videos', '/News']
-            .map(dir => ({ source: `${dir}/:path*`, headers: assetCache }));
+        const apiSecurityHeaders = [
+            { key: 'X-Content-Type-Options', value: 'nosniff' },
+            { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+            { key: 'Referrer-Policy', value: 'origin-when-cross-origin' },
+            { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+        ];
+        return [
+            ...['/3d', '/images', '/draco', '/icpchue_2026', '/sessions', '/devlog', '/fonts', '/icons', '/videos', '/News']
+                .map(dir => ({ source: `${dir}/:path*`, headers: assetCache })),
+            { source: '/api/:path*', headers: apiSecurityHeaders },
+        ];
     },
 
     async redirects() {

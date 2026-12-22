@@ -62,22 +62,22 @@ function formatWhen(iso: string): string {
 function SplitBar({ active, idle, away }: { active: number; idle: number; away: number }) {
     const total = active + idle + away || 1;
     return (
-        <div className="flex h-1.5 w-full rounded-full overflow-hidden bg-white/[0.06]" title={`Active ${formatDuration(active)} · Idle ${formatDuration(idle)} · Away ${formatDuration(away)}`}>
+        <div className="flex h-1.5 w-full rounded-full overflow-hidden bg-white/[0.08]" title={`Active ${formatDuration(active)} · Idle ${formatDuration(idle)} · Away ${formatDuration(away)}`}>
             <div className="bg-[#E8C15A]" style={{ width: `${(active / total) * 100}%` }} />
             <div className="bg-white/25" style={{ width: `${(idle / total) * 100}%` }} />
-            <div className="bg-white/10" style={{ width: `${(away / total) * 100}%` }} />
+            <div className="bg-white/[0.08]" style={{ width: `${(away / total) * 100}%` }} />
         </div>
     );
 }
 
 function Card({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: string; value: string; hint?: string }) {
     return (
-        <div className="bg-[#121214] border border-white/[0.08] rounded-2xl p-4">
-            <div className="flex items-center gap-2 text-[10px] text-white/40 font-mono">
+        <div className="bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] p-4">
+            <div className="flex items-center gap-2 text-[10px] text-[var(--color-text-secondary)] font-mono">
                 <Icon size={12} className="text-[#E8C15A]" /> {label}
             </div>
-            <div className="mt-1.5 text-xl font-semibold text-white tabular-nums">{value}</div>
-            {hint && <div className="text-[11px] text-white/40 mt-0.5">{hint}</div>}
+            <div className="mt-1.5 text-xl font-medium text-white tabular-nums">{value}</div>
+            {hint && <div className="text-[11px] text-[var(--color-text-secondary)] mt-0.5">{hint}</div>}
         </div>
     );
 }
@@ -135,10 +135,10 @@ export function ProblemTimeView({ problems, sessions, timeHorizon }: {
 
     if (!problems.length) {
         return (
-            <div className="bg-[#121214] border border-white/[0.08] rounded-2xl p-8 text-center">
-                <Timer size={28} className="mx-auto text-white/20 mb-2" />
-                <p className="text-sm font-semibold text-white">No timing data yet</p>
-                <p className="text-xs text-white/40 mt-1">Time is recorded from now on whenever this trainee opens a problem.</p>
+            <div className="bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] p-8 text-center">
+                <Timer size={28} className="mx-auto text-[var(--color-text-secondary)] mb-2" />
+                <p className="text-sm font-medium text-white">No timing data yet</p>
+                <p className="text-xs text-[var(--color-text-secondary)] mt-1">Time is recorded from now on whenever this trainee opens a problem.</p>
             </div>
         );
     }
@@ -160,36 +160,36 @@ export function ProblemTimeView({ problems, sessions, timeHorizon }: {
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
                 {/* Where they struggle */}
-                <div className="lg:col-span-7 bg-[#121214] border border-white/[0.08] rounded-2xl p-4">
+                <div className="lg:col-span-7 bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                        <h3 className="text-sm font-medium text-white flex items-center gap-2">
                             <AlertTriangle size={14} className="text-amber-400" /> Where they struggle
                         </h3>
-                        <button type="button" onClick={() => setShowAll((v) => !v)} className="min-h-11 px-2 text-[11px] text-white/50 hover:text-white sm:min-h-0 sm:px-0">
+                        <button type="button" onClick={() => setShowAll((v) => !v)} className="min-h-11 px-2 text-[11px] text-[var(--color-text-secondary)] hover:text-white sm:min-h-0 sm:px-0">
                             {showAll ? 'Only problem spots' : 'All problems'}
                         </button>
                     </div>
                     <div className="space-y-2">
                         {(showAll ? allSorted : flagged).length === 0 && (
-                            <p className="text-xs text-white/40 py-4 text-center">
+                            <p className="text-xs text-[var(--color-text-secondary)] py-4 text-center">
                                 Nothing stands out: no unsolved problem over {STRUGGLE_UNSOLVED_S / 60}m and no solve over {SLOW_SOLVE_S / 60}m.
                             </p>
                         )}
                         {(showAll ? allSorted : flagged).map((p) => {
                             const reason = 'reason' in p ? (p as { reason: string }).reason : (p.solved ? 'solved' : 'unsolved');
                             return (
-                                <div key={p.key} className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05]">
+                                <div key={p.key} className="p-3 rounded-[9px] bg-white/[0.04] border border-[var(--color-line)]">
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">
-                                            <div className="text-xs font-semibold text-white truncate">{p.label}{p.title ? ` · ${p.title}` : ''}</div>
-                                            <div className="text-[11px] text-white/40 mt-0.5">
+                                            <div className="text-xs font-medium text-white truncate">{p.label}{p.title ? ` · ${p.title}` : ''}</div>
+                                            <div className="text-[11px] text-[var(--color-text-secondary)] mt-0.5">
                                                 {p.visits} visit{p.visits === 1 ? '' : 's'} · {p.attempts} submission{p.attempts === 1 ? '' : 's'}
                                                 {p.latest_verdict && !p.solved ? ` · last: ${p.latest_verdict}` : ''}
                                                 {p.active_to_solve_seconds != null ? ` · solved after ${formatDuration(p.active_to_solve_seconds)} active` : ''}
                                             </div>
                                         </div>
                                         <div className="text-right shrink-0">
-                                            <div className="text-sm font-semibold text-[#E8C15A] tabular-nums">{formatDuration(p.active_seconds)}</div>
+                                            <div className="text-sm font-medium text-[#E8C15A] tabular-nums">{formatDuration(p.active_seconds)}</div>
                                             <span className={`text-[10px] font-mono ${
                                                 reason === 'struggling' || reason === 'unsolved' ? 'text-red-400' : reason === 'slow' ? 'text-amber-400' : 'text-emerald-400'
                                             }`}>
@@ -205,18 +205,18 @@ export function ProblemTimeView({ problems, sessions, timeHorizon }: {
                 </div>
 
                 {/* Weak topics */}
-                <div className="lg:col-span-5 bg-[#121214] border border-white/[0.08] rounded-2xl p-4">
-                    <h3 className="text-sm font-semibold text-white flex items-center gap-2 mb-3">
+                <div className="lg:col-span-5 bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] p-4">
+                    <h3 className="text-sm font-medium text-white flex items-center gap-2 mb-3">
                         <Layers size={14} className="text-[#E8C15A]" /> Time by sheet
                     </h3>
                     <div className="space-y-2.5">
                         {topics.map((t) => (
                             <div key={t.key}>
                                 <div className="flex items-center justify-between text-xs">
-                                    <span className="text-white/80 truncate">{t.key}{t.name ? ` · ${t.name}` : ''}</span>
-                                    <span className="text-white tabular-nums font-semibold">{formatDuration(t.active)}</span>
+                                    <span className="text-white truncate">{t.key}{t.name ? ` · ${t.name}` : ''}</span>
+                                    <span className="text-white tabular-nums font-medium">{formatDuration(t.active)}</span>
                                 </div>
-                                <div className="text-[11px] text-white/40 mt-0.5 flex flex-wrap items-center gap-2">
+                                <div className="text-[11px] text-[var(--color-text-secondary)] mt-0.5 flex flex-wrap items-center gap-2">
                                     <span className="flex items-center gap-1"><CheckCircle2 size={10} className="text-emerald-400" />{t.solved}</span>
                                     <span className="flex items-center gap-1"><XCircle size={10} className="text-red-400" />{t.unsolved}</span>
                                     {t.avgSolve != null && <span className="flex items-center gap-1"><Turtle size={10} />avg {formatDuration(t.avgSolve)}/solve</span>}
@@ -229,33 +229,33 @@ export function ProblemTimeView({ problems, sessions, timeHorizon }: {
             </div>
 
             {/* Session timeline */}
-            <div className="bg-[#121214] border border-white/[0.08] rounded-2xl p-4">
-                <h3 className="text-sm font-semibold text-white flex items-center gap-2 mb-3">
+            <div className="bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] p-4">
+                <h3 className="text-sm font-medium text-white flex items-center gap-2 mb-3">
                     <History size={14} className="text-[#E8C15A]" /> Sessions
-                    <span className="text-[10px] font-mono text-white/40">{timeHorizon === 'all' ? 'latest 200' : timeHorizon}</span>
+                    <span className="text-[10px] font-mono text-[var(--color-text-secondary)]">{timeHorizon === 'all' ? 'latest 200' : timeHorizon}</span>
                 </h3>
                 {visibleSessions.length === 0 ? (
-                    <p className="text-xs text-white/40 py-3 text-center">No sessions in this time window.</p>
+                    <p className="text-xs text-[var(--color-text-secondary)] py-3 text-center">No sessions in this time window.</p>
                 ) : (
                     <div className="divide-y divide-white/[0.05]">
                         {visibleSessions.map((s, i) => (
                             <div key={`${s.started_at}_${i}`} className="py-2 grid grid-cols-12 gap-2 items-center text-xs">
-                                <div className="col-span-12 sm:col-span-3 text-white/50 tabular-nums">
+                                <div className="col-span-12 sm:col-span-3 text-[var(--color-text-secondary)] tabular-nums">
                                     {formatWhen(s.started_at)} → {new Date(s.ended_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
                                 </div>
-                                <div className="col-span-12 sm:col-span-5 text-white/85 truncate">{s.label}{s.title ? ` · ${s.title}` : ''}</div>
+                                <div className="col-span-12 sm:col-span-5 text-white truncate">{s.label}{s.title ? ` · ${s.title}` : ''}</div>
                                 <div className="col-span-12 sm:col-span-4 flex items-center gap-2">
-                                    <span className="text-[#E8C15A] font-semibold tabular-nums w-14">{formatDuration(s.active_seconds)}</span>
+                                    <span className="text-[#E8C15A] font-medium tabular-nums w-14">{formatDuration(s.active_seconds)}</span>
                                     <div className="flex-1"><SplitBar active={s.active_seconds} idle={s.idle_seconds} away={s.away_seconds} /></div>
                                 </div>
                             </div>
                         ))}
                     </div>
                 )}
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-[10px] text-white/40">
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-[10px] text-[var(--color-text-secondary)]">
                     <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-[#E8C15A]" />Active</span>
                     <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-white/25" />Idle (90s+ no input)</span>
-                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-white/10" />Away (other tab)</span>
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-white/[0.08]" />Away (other tab)</span>
                 </div>
             </div>
         </div>

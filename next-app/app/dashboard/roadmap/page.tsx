@@ -76,7 +76,7 @@ export default function RoadmapPage() {
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pl-12">
                             {[1, 2, 3].map(j => (
-                                <Skeleton key={j} className="h-20 rounded-xl" />
+                                <Skeleton key={j} className="h-20 rounded-[9px]" />
                             ))}
                         </div>
                     </div>
@@ -100,7 +100,7 @@ export default function RoadmapPage() {
 
                     {/* Header */}
                     <div className="mb-16">
-                        <h1 className="mb-4 text-4xl font-medium tracking-tight text-white md:text-6xl">
+                        <h1 className="ui-page-title mb-3">
                             Curriculum Roadmap
                         </h1>
                         <p className="text-neutral-400 text-lg max-w-2xl font-light">
@@ -123,14 +123,14 @@ export default function RoadmapPage() {
                                     {level.levelNumber}
                                 </div>
                                 <div>
-                                    <h2 className="text-3xl font-semibold text-white tracking-tight">{level.title}</h2>
-                                    <p className="text-neutral-500 text-sm mt-1">{level.description}</p>
+                                    <h2 className="text-3xl font-medium text-white tracking-tight">{level.title}</h2>
+                                    <p className="text-neutral-400 text-sm mt-1">{level.description}</p>
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
                                 {/* Vertical Line on left of grid for timeline effect */}
-                                <div className="absolute left-[-2rem] top-0 bottom-0 w-px bg-white/5 hidden md:block" />
+                                <div className="absolute left-[-2rem] top-0 bottom-0 w-px bg-white/[0.04] hidden md:block" />
 
                                 {level.weeks.map((week, index) => {
                                     // Calculate week number or use sheet number
@@ -163,7 +163,7 @@ export default function RoadmapPage() {
                                         <div key={week.id} className="h-full relative">
                                             {/* Horizontal Connector to timeline (decorative) */}
                                             {index % 3 === 0 && (
-                                                <div className="absolute left-[-2rem] top-8 w-8 h-px bg-white/5 hidden md:block pointer-events-none" />
+                                                <div className="absolute left-[-2rem] top-8 w-8 h-px bg-white/[0.04] hidden md:block pointer-events-none" />
                                             )}
 
                                             <Link
@@ -172,13 +172,13 @@ export default function RoadmapPage() {
                                             >
                                                 <div
                                                     className={cn(
-                                                        "pointer-events-none absolute inset-0 rounded-[14px] bg-white/[0.03] opacity-0 transition-opacity duration-150 group-hover:opacity-100",
+                                                        "pointer-events-none absolute inset-0 rounded-[12px] bg-white/[0.04] opacity-0 transition-opacity duration-150 group-hover:opacity-100",
                                                         isCompleted ? "from-[#E8C15A]/10" : ""
                                                     )}
                                                 />
 
                                                 <div className={cn(
-                                                    "relative h-full rounded-[14px] border border-white/10 bg-[#16181b] p-5 transition-colors duration-150 group-hover:border-[#E8C15A]/30 sm:p-6",
+                                                    "relative h-full rounded-[12px] border border-[var(--color-line)] bg-[var(--color-surface)] p-5 transition-colors duration-150 group-hover:border-[#E8C15A]/30 sm:p-6",
                                                     isCompleted ? "border-[#E8C15A]/25" : ""
                                                 )}>
 
@@ -190,16 +190,16 @@ export default function RoadmapPage() {
                                                                 "flex h-6 items-center gap-1.5 rounded-[8px] border px-2.5 text-[10px] font-medium transition-colors",
                                                                 isCompleted
                                                                     ? "bg-[#E8C15A]/10 border-[#E8C15A]/30 text-[#E8C15A]"
-                                                                    : "bg-white/5 border-white/10 text-neutral-400 group-hover:text-white group-hover:border-white/20"
+                                                                    : "bg-white/[0.04] border-[var(--color-line)] text-neutral-400 group-hover:text-white group-hover:border-white/20"
                                                             )}>
-                                                                <span className="opacity-70">Week</span>
+                                                                <span className="opacity-90">Week</span>
                                                                 <span>{weekNum}</span>
                                                             </div>
 
                                                             {/* Sheet Capsule (Level 0 & 1) */}
                                                             {showSheetBadge && (
-                                                                <div className="flex h-6 items-center gap-1.5 rounded-[8px] border border-white/10 bg-white/5 px-2.5 text-[10px] font-medium text-[#E8C15A]">
-                                                                    <span className="opacity-70">Sheet</span>
+                                                                <div className="flex h-6 items-center gap-1.5 rounded-[8px] border border-[var(--color-line)] bg-white/[0.04] px-2.5 text-[10px] font-medium text-[#E8C15A]">
+                                                                    <span className="opacity-90">Sheet</span>
                                                                     <span>{sheetLabel}</span>
                                                                 </div>
                                                             )}
@@ -216,22 +216,22 @@ export default function RoadmapPage() {
                                                         <h3 className="mb-2 line-clamp-1 text-lg font-medium leading-tight text-white transition-colors group-hover:text-[#E8C15A]">
                                                             {week.title}
                                                         </h3>
-                                                        <p className="text-xs text-neutral-500 leading-relaxed line-clamp-2">
+                                                        <p className="text-xs text-neutral-400 leading-relaxed line-clamp-2">
                                                             {week.description || "Master these concepts to advance your rank."}
                                                         </p>
                                                     </div>
 
                                                     {/* Progress Bar */}
-                                                    <div className="mt-auto pt-4 border-t border-white/5">
+                                                    <div className="mt-auto pt-4 border-t border-[var(--color-line)]">
                                                         <div className="flex justify-between items-end mb-2">
                                                             <span className="text-xs font-medium text-neutral-400 group-hover:text-white transition-colors">
                                                                 Progress
                                                             </span>
-                                                            <span className="text-xs font-semibold text-[#E8C15A]">
+                                                            <span className="text-xs font-medium text-[#E8C15A]">
                                                                 {solved} / {total}
                                                             </span>
                                                         </div>
-                                                        <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                                                        <div className="h-1.5 w-full bg-white/[0.04] rounded-full overflow-hidden">
                                                             <div
                                                                 className="h-full bg-[#E8C15A] rounded-full transition-[color,background-color,border-color,opacity,transform] duration-1000 ease-out"
                                                                 style={{ width: `${progress}%` }}

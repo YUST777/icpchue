@@ -75,7 +75,7 @@ function TimeInputCell({
         <input
             type="text" inputMode="decimal" value={text} placeholder=""
             onChange={handleChange} onBlur={handleBlur}
-            aria-label="Hours" className="w-14 h-8 bg-white/[0.04] border border-white/[0.08] rounded-lg text-center text-sm tabular-nums text-white placeholder-white/20 focus:border-[#E8C15A]/60 focus:outline-none transition-colors"
+            aria-label="Hours" className="w-14 h-8 bg-white/[0.04] border border-[var(--color-line)] rounded-lg text-center text-sm tabular-nums text-white placeholder-white/20 focus:border-[#E8C15A]/60 focus:outline-none transition-colors"
         />
     );
 }
@@ -112,7 +112,7 @@ function isSameDay(a: Date, b: Date) {
 }
 
 // ── Main Component ─────────────────────────────────────────
-const FIELD_CLASS = 'w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-3.5 py-3 text-sm leading-relaxed text-white placeholder-white/25 resize-none transition-colors focus:border-[#E8C15A]/60 focus:outline-none';
+const FIELD_CLASS = 'w-full rounded-[9px] bg-white/[0.04] border border-[var(--color-line)] px-3.5 py-3 text-sm leading-relaxed text-white placeholder-white/25 resize-none transition-colors focus:border-[#E8C15A]/60 focus:outline-none';
 
 function ModalShell({ title, subtitle, onClose, children }: {
     title: string;
@@ -123,22 +123,22 @@ function ModalShell({ title, subtitle, onClose, children }: {
     return (
         <div className="fixed inset-0 z-[999999] bg-black/70 flex items-center justify-center p-4" onClick={onClose}>
             <div role="dialog" aria-modal="true" aria-label={title}
-                className="w-full max-w-lg rounded-2xl border border-white/[0.08] bg-[#121214] p-5 sm:p-6 space-y-5"
+                className="w-full max-w-lg rounded-[12px] border border-[var(--color-line)] bg-[var(--color-surface)] p-5 sm:p-6 space-y-5"
                 onClick={e => e.stopPropagation()}>
                 <div className="flex items-start justify-between gap-4">
                     <div>
-                        <h2 className="text-base font-semibold text-white">{title}</h2>
-                        <p className="text-xs text-white/40 mt-0.5">{subtitle}</p>
+                        <h2 className="text-base font-medium text-white">{title}</h2>
+                        <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">{subtitle}</p>
                     </div>
                     <button type="button" onClick={onClose} aria-label="Close"
-                        className="-m-1.5 p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer">
+                        className="-m-1.5 p-1.5 rounded-lg text-[var(--color-text-secondary)] hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer">
                         <X size={16} />
                     </button>
                 </div>
                 {children}
                 <div className="flex justify-end">
                     <button type="button" onClick={onClose}
-                        className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-[#E8C15A] hover:bg-[#d4ad45] text-black text-sm font-semibold transition-colors cursor-pointer">
+                        className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[9px] bg-[var(--color-action)] hover:bg-[var(--color-action-hover)] text-black text-sm font-medium transition-colors cursor-pointer">
                         Done
                     </button>
                 </div>
@@ -351,7 +351,7 @@ export default function DisciplineTracker({ targetUserId, isMentorView = false, 
         { label: 'Mentor replies', value: String(summary?.mentor_reviews || 0) },
         { label: 'Consistency', value: `${consistency}%` },
     ];
-    const emptyText = 'text-white/25';
+    const emptyText = 'text-[var(--color-text-secondary)]';
     const sentAt = activeEditCell ? formatSubmittedAt(logsMap.get(`${activeEditCell.week}_${activeEditCell.day}`)?.submitted_at) : '';
 
     return (
@@ -360,8 +360,8 @@ export default function DisciplineTracker({ targetUserId, isMentorView = false, 
             <div className="space-y-4">
                 {isMentorView ? (
                     <div>
-                        <h1 className="text-xl font-semibold text-white tracking-tight">{`${traineeName || 'Trainee'}'s study log`}</h1>
-                        <p className="text-sm text-white/45 mt-1 max-w-xl">Daily hours, what they covered, and where they studied. Leave feedback on any day.</p>
+                        <h1 className="text-xl font-medium text-white tracking-tight">{`${traineeName || 'Trainee'}'s study log`}</h1>
+                        <p className="text-sm text-[var(--color-text-secondary)] mt-1 max-w-xl">Daily hours, what they covered, and where they studied. Leave feedback on any day.</p>
                     </div>
                 ) : (
                     <PageHeader
@@ -370,19 +370,19 @@ export default function DisciplineTracker({ targetUserId, isMentorView = false, 
                     />
                 )}
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 rounded-2xl border border-white/[0.08] bg-[#121214] divide-x divide-y sm:divide-y-0 divide-white/[0.06]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 rounded-[12px] border border-[var(--color-line)] bg-[var(--color-surface)] divide-x divide-y sm:divide-y-0 divide-white/[0.06]">
                     {stats.map(stat => (
                         <div key={stat.label} className="px-4 py-3">
                             <div className="font-mono text-lg tabular-nums text-white">{stat.value}</div>
-                            <div className="text-xs text-white/40">{stat.label}</div>
+                            <div className="text-xs text-[var(--color-text-secondary)]">{stat.label}</div>
                         </div>
                     ))}
                 </div>
 
-                <div className="flex gap-1 overflow-x-auto p-1.5 rounded-xl border border-white/10 bg-[#0B0B0C] w-fit max-w-full" role="tablist" aria-label="Week">
+                <div className="flex gap-1 overflow-x-auto p-1.5 rounded-[9px] border border-[var(--color-line)] bg-[var(--color-page)] w-fit max-w-full" role="tablist" aria-label="Week">
                     {(['all', ...Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1)] as const).map(w => (
                         <button key={w} role="tab" aria-selected={selectedWeek === w} onClick={() => handleSelectWeek(w)}
-                            className={`relative shrink-0 px-3 h-8 rounded-lg text-sm transition-colors cursor-pointer ${selectedWeek === w ? 'bg-white/[0.1] text-white font-medium' : w !== 'all' && w > currentWeek ? 'text-white/25 hover:text-white/60 hover:bg-white/[0.06]' : 'text-white/50 hover:text-white hover:bg-white/[0.06]'}`}>
+                            className={`relative shrink-0 px-3 h-8 rounded-lg text-sm transition-colors cursor-pointer ${selectedWeek === w ? 'bg-white/[0.08] text-white font-medium' : w !== 'all' && w > currentWeek ? 'text-[var(--color-text-secondary)] hover:text-white hover:bg-white/[0.08]' : 'text-[var(--color-text-secondary)] hover:text-white hover:bg-white/[0.08]'}`}>
                             {w === 'all' ? 'All' : `Week ${w}`}
                             {w === currentWeek && selectedWeek !== w && (
                                 <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#E8C15A]" aria-label="This week" />
@@ -393,21 +393,21 @@ export default function DisciplineTracker({ targetUserId, isMentorView = false, 
             </div>
 
             {isMentorView && !loading && (summary?.total_entries || 0) === 0 ? (
-                <div className="rounded-2xl border border-white/[0.08] bg-[#121214] p-8 text-center text-sm text-white/50">
+                <div className="rounded-[12px] border border-[var(--color-line)] bg-[var(--color-surface)] p-8 text-center text-sm text-[var(--color-text-secondary)]">
                     {traineeName || 'This trainee'} has not logged any study days yet.
                 </div>
             ) : loading ? (
                 <div className="space-y-6" role="status" aria-label="Loading discipline logs">
                     {[1, 2].map(w => (
-                        <div key={w} className="rounded-2xl border border-white/[0.08] bg-[#121214] overflow-hidden">
-                            <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.08] bg-black/20">
+                        <div key={w} className="rounded-[12px] border border-[var(--color-line)] bg-[var(--color-surface)] overflow-hidden">
+                            <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--color-line)] bg-black/20">
                                 <div className="flex items-center gap-3">
                                     <Skeleton className="h-4 w-20 rounded" />
                                     <Skeleton className="h-3 w-32 rounded" />
                                 </div>
                                 <Skeleton className="h-3 w-10 rounded" />
                             </div>
-                            <div className="hidden md:grid grid-cols-[96px_72px_1fr_1fr_1fr] gap-4 px-4 py-2 border-b border-white/[0.06]">
+                            <div className="hidden md:grid grid-cols-[96px_72px_1fr_1fr_1fr] gap-4 px-4 py-2 border-b border-[var(--color-line)]">
                                 <Skeleton className="h-3 w-12 rounded" />
                                 <Skeleton className="h-3 w-12 rounded" />
                                 <Skeleton className="h-3 w-20 rounded" />
@@ -438,16 +438,16 @@ export default function DisciplineTracker({ targetUserId, isMentorView = false, 
                         const range = `${formatDayDate(getDayDate(weekNum, 1))} – ${formatDayDate(getDayDate(weekNum, DAYS_PER_WEEK))}`;
 
                         return (
-                            <section key={weekNum} className="rounded-2xl border border-white/[0.08] bg-[#121214] overflow-hidden">
-                                <div className="flex items-baseline justify-between gap-3 px-4 py-3 border-b border-white/[0.08] bg-black/20">
+                            <section key={weekNum} className="rounded-[12px] border border-[var(--color-line)] bg-[var(--color-surface)] overflow-hidden">
+                                <div className="flex items-baseline justify-between gap-3 px-4 py-3 border-b border-[var(--color-line)] bg-black/20">
                                     <div className="flex items-baseline gap-3">
-                                        <h2 className="text-sm font-semibold text-[#E8C15A]">Week {weekNum}</h2>
-                                        <span className="text-xs text-white/40">{range}</span>
+                                        <h2 className="text-sm font-medium text-[#E8C15A]">Week {weekNum}</h2>
+                                        <span className="text-xs text-[var(--color-text-secondary)]">{range}</span>
                                     </div>
-                                    <span className="text-xs text-white/50 tabular-nums">{Math.round(weekHours * 10) / 10}h</span>
+                                    <span className="text-xs text-[var(--color-text-secondary)] tabular-nums">{Math.round(weekHours * 10) / 10}h</span>
                                 </div>
 
-                                <div className="hidden md:grid grid-cols-[96px_72px_1fr_1fr_1fr] gap-4 px-4 py-2 text-xs text-white/35 border-b border-white/[0.06]">
+                                <div className="hidden md:grid grid-cols-[96px_72px_1fr_1fr_1fr] gap-4 px-4 py-2 text-xs text-[var(--color-text-secondary)] border-b border-[var(--color-line)]">
                                     <span>Day</span><span>Hours</span><span>Completed</span><span>References</span><span>Mentor</span>
                                 </div>
 
@@ -464,30 +464,30 @@ export default function DisciplineTracker({ targetUserId, isMentorView = false, 
                                         const canStudentEdit = !isMentorView && isUnlocked;
                                         const sent = log?.submitted_at && (Boolean(log.done_tasks) || Boolean(log.student_comment) || (log.total_hours !== null && Number(log.total_hours) > 0));
                                         const hasNotes = Boolean(log?.done_tasks?.trim() || log?.student_comment?.trim());
-                                        const editable = canStudentEdit ? 'cursor-pointer hover:bg-white/[0.04]' : '';
+                                        const editable = canStudentEdit ? 'cursor-pointer hover:bg-white/[0.08]' : '';
 
                                         return (
                                             <li key={key} className={`grid md:grid-cols-[96px_72px_1fr_1fr_1fr] gap-x-4 gap-y-2 px-4 py-3 items-start ${!isUnlocked ? 'opacity-40' : ''} ${isToday ? 'bg-[#E8C15A]/[0.04]' : ''}`}>
                                                 <div className="flex md:block items-center justify-between gap-2">
-                                                    <div className={`text-sm ${isToday ? 'text-[#E8C15A] font-medium' : 'text-white/80'}`}>
+                                                    <div className={`text-sm ${isToday ? 'text-[#E8C15A] font-medium' : 'text-white'}`}>
                                                         Day {dayNum}{isToday && <span className="ml-2 text-[11px] font-normal">Today</span>}
                                                     </div>
-                                                    <div className="text-xs text-white/35 flex items-center gap-1.5">
+                                                    <div className="text-xs text-[var(--color-text-secondary)] flex items-center gap-1.5">
                                                         {formatDayDate(dayDate)}
                                                     </div>
                                                     {sent && (
-                                                        <div className="hidden md:block text-[11px] text-white/30 mt-1" title={new Date(log!.submitted_at!).toLocaleString()}>
+                                                        <div className="hidden md:block text-[11px] text-[var(--color-text-secondary)] mt-1" title={new Date(log!.submitted_at!).toLocaleString()}>
                                                             Sent {formatSubmittedAt(log!.submitted_at)}
                                                         </div>
                                                     )}
                                                 </div>
 
                                                 <div className={!isUnlocked ? 'hidden md:block' : ''}>
-                                                    <span className="md:hidden text-[11px] text-white/35 mr-2">Hours</span>
+                                                    <span className="md:hidden text-[11px] text-[var(--color-text-secondary)] mr-2">Hours</span>
                                                     {!isUnlocked ? null : canStudentEdit ? (
                                                         <TimeInputCell value={log?.total_hours} onSave={(h) => handleSaveLog(weekNum, dayNum, { total_hours: h, is_missed: false })} />
                                                     ) : (
-                                                        <span className="text-sm text-white/70 tabular-nums">
+                                                        <span className="text-sm text-[var(--color-text-secondary)] tabular-nums">
                                                             {log?.total_hours != null && log.total_hours !== '' ? `${log.total_hours}h` : <span className={emptyText}>—</span>}
                                                         </span>
                                                     )}
@@ -499,7 +499,7 @@ export default function DisciplineTracker({ targetUserId, isMentorView = false, 
                                                     // One prompt for an empty day instead of a placeholder in every column.
                                                     canStudentEdit ? (
                                                         <button type="button" onClick={() => openDayModal(weekNum, dayNum)}
-                                                            className="md:col-span-2 -mx-2 px-2 py-1 min-h-[28px] rounded-lg text-left text-sm text-white/30 hover:text-white/70 hover:bg-white/[0.04] transition-colors cursor-pointer">
+                                                            className="md:col-span-2 -mx-2 px-2 py-1 min-h-[28px] rounded-lg text-left text-sm text-[var(--color-text-secondary)] hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer">
                                                             + Write what you covered
                                                         </button>
                                                     ) : (
@@ -512,8 +512,8 @@ export default function DisciplineTracker({ targetUserId, isMentorView = false, 
                                                     ] as const).map(col => (
                                                         <div key={col.label} onClick={() => canStudentEdit && openDayModal(weekNum, dayNum)}
                                                             className={`rounded-lg -mx-2 px-2 py-1 min-h-[28px] transition-colors ${editable}`}>
-                                                            <span className="md:hidden block text-[11px] text-white/35 mb-0.5">{col.label}</span>
-                                                            <p className="text-sm text-white/80 whitespace-pre-wrap break-words line-clamp-3" dir="auto">
+                                                            <span className="md:hidden block text-[11px] text-[var(--color-text-secondary)] mb-0.5">{col.label}</span>
+                                                            <p className="text-sm text-white whitespace-pre-wrap break-words line-clamp-3" dir="auto">
                                                                 {col.text || <span className={emptyText}>—</span>}
                                                             </p>
                                                         </div>
@@ -522,15 +522,15 @@ export default function DisciplineTracker({ targetUserId, isMentorView = false, 
 
                                                 {isUnlocked && (
                                                     <div onClick={() => isMentorView && openMentorModal(weekNum, dayNum)}
-                                                        className={`rounded-lg -mx-2 px-2 py-1 min-h-[28px] transition-colors ${isMentorView ? 'cursor-pointer hover:bg-white/[0.04]' : ''}`}>
+                                                        className={`rounded-lg -mx-2 px-2 py-1 min-h-[28px] transition-colors ${isMentorView ? 'cursor-pointer hover:bg-white/[0.08]' : ''}`}>
                                                         {log?.mentor_comment ? (
                                                             <div>
-                                                                <span className="md:hidden block text-[11px] text-white/35 mb-0.5">Mentor</span>
-                                                                <p className="text-sm text-white/85 whitespace-pre-wrap break-words line-clamp-3" dir="auto">{log.mentor_comment}</p>
+                                                                <span className="md:hidden block text-[11px] text-[var(--color-text-secondary)] mb-0.5">Mentor</span>
+                                                                <p className="text-sm text-white whitespace-pre-wrap break-words line-clamp-3" dir="auto">{log.mentor_comment}</p>
                                                                 <p className="text-[11px] text-[#E8C15A]/70 mt-0.5">{log.mentor_name || 'Mentor'}</p>
                                                             </div>
                                                         ) : isMentorView ? (
-                                                            <span className="text-sm text-white/30">+ Add feedback</span>
+                                                            <span className="text-sm text-[var(--color-text-secondary)]">+ Add feedback</span>
                                                         ) : sent ? (
                                                             <span className={`text-sm ${emptyText}`}>Awaiting review</span>
                                                         ) : null}
@@ -554,7 +554,7 @@ export default function DisciplineTracker({ targetUserId, isMentorView = false, 
                     onClose={closeModal}
                 >
                     <label className="block space-y-1.5">
-                        <span className="text-sm text-white/70">What did you complete?</span>
+                        <span className="text-sm text-[var(--color-text-secondary)]">What did you complete?</span>
                         <textarea
                             value={tasksBuffer}
                             onChange={e => handleTasksChange(e.target.value)}
@@ -565,7 +565,7 @@ export default function DisciplineTracker({ targetUserId, isMentorView = false, 
                         />
                     </label>
                     <label className="block space-y-1.5">
-                        <span className="text-sm text-white/70">Where did you study from?</span>
+                        <span className="text-sm text-[var(--color-text-secondary)]">Where did you study from?</span>
                         <textarea
                             value={refsBuffer}
                             onChange={e => handleRefsChange(e.target.value)}

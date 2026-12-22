@@ -40,13 +40,22 @@ export async function GET(req: NextRequest) {
         const cacheKey = `mirror:${contestId}:${problemId.toUpperCase()}`;
         const cached = await getCachedData(cacheKey, 3600, async () => {
             const curriculumResult = await query(
-                `SELECT cp.content, cp.codeforces_url
+                `SELECT cp.title, cp.content, cp.codeforces_url
                  FROM curriculum_problems cp
                  JOIN curriculum_sheets cs ON cp.sheet_id = cs.id
                  WHERE cs.contest_id = $1 AND cp.problem_letter = $2`,
                 [contestId, problemId.toUpperCase()]
             );
 
+            const row = curriculumResult.rows[0];
+            // Vjudge pages were saved as an empty box or as one wrong PDF, so those have no text either.
+            if (row && (!row.content || (/vjudge\.net/.test(row.codeforces_url) && !String(row.content.story || '').replace(/<iframe[\s\S]*|<[^>]*>/g, '').trim()))) {
+                return {
+                    meta: { title: row.title, timeLimitMs: 0, memoryLimitMB: 0 },
+                    story: '', inputSpec: '', outputSpec: '', testCases: [], note: '',
+                    codeforcesUrl: row.codeforces_url, readElsewhere: true,
+                };
+            }
             if (curriculumResult.rows.length > 0 && curriculumResult.rows[0].content) {
                 const content = curriculumResult.rows[0].content;
                 const codeforcesUrl = curriculumResult.rows[0].codeforces_url;

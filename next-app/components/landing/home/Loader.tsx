@@ -8,7 +8,7 @@ const CELLS = 24;
 /** Never hold the page back longer than this, whatever is still loading. */
 const LIMIT = 4000;
 
-/** Covers the page until its fonts, scripts and first pictures are in. CSS removes it by itself if scripts never run. */
+/** Covers the page until its fonts and scripts are in. CSS removes it by itself if scripts never run. */
 export default function Loader() {
     const [filled, setFilled] = useState(CELLS / 4);
     const [state, setState] = useState<'on' | 'leaving' | 'gone'>('on');
@@ -16,17 +16,14 @@ export default function Loader() {
     useEffect(() => {
         let over = false;
         const timers: ReturnType<typeof setTimeout>[] = [];
-        const step = () => { if (!over) setFilled((n) => Math.min(CELLS, n + CELLS / 4)); };
         const finish = () => {
             if (over) return;
             over = true;
             setFilled(CELLS);
             timers.push(setTimeout(() => setState('leaving'), 160), setTimeout(() => setState('gone'), 620));
         };
-        const loaded = document.readyState === 'complete'
-            ? Promise.resolve()
-            : new Promise<void>((done) => window.addEventListener('load', () => done(), { once: true }));
-        Promise.all([document.fonts.ready.then(step), loaded.then(step)]).then(finish);
+        // This runs once the scripts are in, and everything below the first screen loads when it comes near
+        document.fonts.ready.then(finish);
         timers.push(setTimeout(finish, LIMIT));
         return () => {
             over = true;

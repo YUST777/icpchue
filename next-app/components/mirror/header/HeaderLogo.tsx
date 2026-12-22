@@ -23,8 +23,8 @@ export function HeaderLogo({ navigationBaseUrl }: HeaderLogoProps) {
             </div>
             {/* Tooltip Popout */}
             <div className="absolute left-0 top-full mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50">
-                <div className="bg-black/90 backdrop-blur-sm border border-white/10 rounded-lg px-3 py-2 shadow-xl border-[#E8C15A]/20">
-                    <span className="text-xs text-[#E8C15A] font-bold whitespace-nowrap">
+                <div className="bg-black/90 backdrop-blur-sm border border-[var(--color-line)] rounded-lg px-3 py-2 shadow-xl border-[#E8C15A]/20">
+                    <span className="text-xs text-[#E8C15A] font-medium whitespace-nowrap">
                         ICPCHUE CURRICULUM
                     </span>
                 </div>

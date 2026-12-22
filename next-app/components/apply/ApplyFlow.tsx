@@ -584,12 +584,12 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
     const currentWinner = currentStory.kind === 'winners' ? currentStory.images[winnerFrame] : null;
     const isPhotoStory = currentStory.kind === 'image' || currentStory.kind === 'winners';
 
-    const inputBase = 'w-full px-3 py-1.5 sm:py-2 bg-black/40 border rounded-xl text-white text-xs sm:text-sm placeholder-white/20 focus:outline-none focus:ring-1 transition-all';
-    const inputNormal = 'border-white/5 focus:ring-[#E8C15A]/50 focus:border-[#E8C15A]/20';
+    const inputBase = 'w-full px-3 py-1.5 sm:py-2 bg-black/40 border rounded-[9px] text-white text-xs sm:text-sm placeholder-white/20 focus:outline-none focus:ring-1 transition-all';
+    const inputNormal = 'border-[var(--color-line)] focus:ring-[#E8C15A]/50 focus:border-[#E8C15A]/20';
     const inputError = 'border-red-500/50 focus:ring-red-500/50';
 
     return (
-        <div dir="ltr" className={cn('h-[100dvh] w-full overflow-hidden', step === 0 ? 'bg-black' : 'bg-[#0A0A0A] flex flex-row-reverse')}>
+        <main dir="ltr" className={cn('h-[100dvh] w-full overflow-hidden', step === 0 ? 'bg-black' : 'bg-[var(--color-page)] flex flex-row-reverse')}>
             <div
                 role="status"
                 aria-label="Loading ICPC HUE"
@@ -601,7 +601,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: '#0b0b0a',
+                    background: '#080808',
                     opacity: storyReady ? 0 : 1,
                     visibility: storyReady ? 'hidden' : 'visible',
                     pointerEvents: storyReady ? 'none' : 'auto',
@@ -625,12 +625,8 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                 'h-[100dvh] relative',
                 step === 0
                     ? 'w-full overflow-hidden bg-black'
-                    : 'w-full lg:w-[45%] flex flex-col justify-start lg:justify-center px-4 sm:px-8 lg:px-10 xl:px-14 pt-8 pb-3 sm:pt-10 lg:py-3 bg-[#0C0C0C] overflow-y-auto lg:overflow-hidden'
+                    : 'w-full lg:w-[45%] flex flex-col justify-start lg:justify-center px-4 sm:px-8 lg:px-10 xl:px-14 pt-8 pb-3 sm:pt-10 lg:py-3 bg-[#080808] overflow-y-auto lg:overflow-hidden'
             )}>
-                {step > 0 && <>
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-[#E8C15A]/5 rounded-full blur-[100px] pointer-events-none" />
-                    <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/5 rounded-full blur-[100px] pointer-events-none" />
-                </>}
 
                 <div className={cn(
                     'z-10',
@@ -644,25 +640,25 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                         <Link href="/" aria-label="ICPC HUE home" className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80">
                             <Image src="/icons/icpchue.svg" alt="ICPC HUE" width={32} height={32} className="h-7 w-7 shrink-0 object-contain sm:h-8 sm:w-8" priority />
                         </Link>
-                        {step === 2 && <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-white/30">{levelLabel} · 2026/27</span>}
+                        {step === 2 && <span className="text-[9px] font-medium uppercase tracking-[0.18em] text-[var(--color-text-secondary)]">{levelLabel} · 2026/27</span>}
                     </div>}
 
                     {/* Account progress stays out of the way on the saved-registration handoff. */}
                     {step > 0 && step !== 2 && (
                         <>
-                            <div className="flex items-center gap-1.5 mb-2" aria-label={`Account setup step ${step === 1 ? 1 : step === 3 ? 2 : 3} of 3`}>
+                            <div className="flex items-center gap-1.5 mb-2" role="img" aria-label={`Account setup step ${step === 1 ? 1 : step === 3 ? 2 : 3} of 3`}>
                                 {[1, 2, 3].map((s) => {
                                     const accountStep = step === 1 ? 1 : step === 3 ? 2 : 3;
-                                    return <div key={s} className={cn('h-1 flex-1 rounded-full transition-all', s <= accountStep ? 'bg-[#E8C15A]' : 'bg-white/5')} />;
+                                    return <div key={s} className={cn('h-1 flex-1 rounded-full transition-all', s <= accountStep ? 'bg-[#E8C15A]' : 'bg-white/[0.04]')} />;
                                 })}
                             </div>
                             <div className="mb-1 flex items-center justify-between gap-2">
-                                <h1 className="text-[15px] font-bold leading-tight tracking-tight text-white sm:text-[18px]">
+                                <h1 className="text-[15px] font-medium leading-tight tracking-tight text-white sm:text-[18px]">
                                     {step === 1 ? `Register for ICPC HUE ${levelLabel}` : step === 3 ? 'Create your ICPC HUE account' : 'Verify Email'}
                                 </h1>
-                                <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.16em] text-white/25">{step === 1 ? '1. Registration' : step === 3 ? '2. Account' : '3. Verify'}</span>
+                                <span className="shrink-0 text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--color-text-secondary)]">{step === 1 ? '1. Registration' : step === 3 ? '2. Account' : '3. Verify'}</span>
                             </div>
-                            <p className="mb-2 text-[10.5px] text-white/40 sm:mb-2.5 sm:text-[11.5px]">
+                            <p className="mb-2 text-[10.5px] text-[var(--color-text-secondary)] sm:mb-2.5 sm:text-[11.5px]">
                                 {step === 1 && `Enter your student details for the ${levelLabel} training cohort.`}
                                 {step === 3 && 'Create the account you will use to train and track your progress.'}
                                 {step === 4 && `We sent a 6-digit code to ${email}`}
@@ -671,7 +667,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                     )}
 
                     {submitError && (
-                        <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-2 text-red-400 text-xs mb-2 animate-shake">
+                        <div className="bg-red-500/10 border border-red-500/20 rounded-[9px] p-2 text-red-400 text-xs mb-2 animate-shake">
                             {submitError}
                         </div>
                     )}
@@ -767,7 +763,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                                 <div className="space-y-2">
                                     <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                                         <div className="col-span-2">
-                                            <label className="block text-white/50 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wider mb-0.5 ml-1">Full Name</label>
+                                            <label className="block text-[var(--color-text-secondary)] text-[9.5px] sm:text-[10px] font-medium uppercase tracking-wider mb-0.5 ml-1">Full Name</label>
                                             <input
                                                 type="text"
                                                 name="name"
@@ -780,7 +776,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                                         </div>
 
                                         <div className="col-span-1">
-                                            <label className="block text-white/50 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wider mb-0.5 ml-1">Phone Number</label>
+                                            <label className="block text-[var(--color-text-secondary)] text-[9.5px] sm:text-[10px] font-medium uppercase tracking-wider mb-0.5 ml-1">Phone Number</label>
                                             <input
                                                 type="text"
                                                 inputMode="tel"
@@ -794,7 +790,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                                         </div>
 
                                         <div className="col-span-1">
-                                            <label className="block text-white/50 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wider mb-0.5 ml-1">Student ID</label>
+                                            <label className="block text-[var(--color-text-secondary)] text-[9.5px] sm:text-[10px] font-medium uppercase tracking-wider mb-0.5 ml-1">Student ID</label>
                                             <input
                                                 type="text"
                                                 name="id"
@@ -808,7 +804,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                                         </div>
 
                                         <div className="col-span-2">
-                                            <label className="block text-white/50 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wider mb-0.5 ml-1">National ID <span className="text-[#E8C15A]">*</span></label>
+                                            <label className="block text-[var(--color-text-secondary)] text-[9.5px] sm:text-[10px] font-medium uppercase tracking-wider mb-0.5 ml-1">National ID <span className="text-[#E8C15A]">*</span></label>
                                             <input
                                                 type="text"
                                                 name="nationalId"
@@ -822,9 +818,9 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                                         </div>
 
                                         <div className="col-span-1">
-                                            <label className="block text-white/50 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wider mb-0.5 ml-1">Faculty</label>
+                                            <label className="block text-[var(--color-text-secondary)] text-[9.5px] sm:text-[10px] font-medium uppercase tracking-wider mb-0.5 ml-1">Faculty</label>
                                             <select
-                                                name="faculty"
+                                                name="faculty" aria-label="Faculty"
                                                 value={formData.faculty}
                                                 onChange={handleFormChange}
                                                 className={cn(inputBase, 'appearance-none', errors.faculty ? inputError : inputNormal)}
@@ -838,9 +834,9 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                                         </div>
 
                                         <div className="col-span-1">
-                                            <label className="block text-white/50 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wider mb-0.5 ml-1">Academic Level</label>
+                                            <label className="block text-[var(--color-text-secondary)] text-[9.5px] sm:text-[10px] font-medium uppercase tracking-wider mb-0.5 ml-1">Academic Level</label>
                                             <select
-                                                name="studentLevel"
+                                                name="studentLevel" aria-label="Level"
                                                 value={formData.studentLevel}
                                                 onChange={handleFormChange}
                                                 className={cn(inputBase, 'appearance-none', errors.studentLevel ? inputError : inputNormal)}
@@ -923,7 +919,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                             {step === 3 && (
                                 <div className="space-y-2 sm:space-y-2.5">
                                     <div>
-                                        <label htmlFor="apply-email" className="block text-white/50 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wider mb-0.5 ml-1">Horus University Email</label>
+                                        <label htmlFor="apply-email" className="block text-[var(--color-text-secondary)] text-[9.5px] sm:text-[10px] font-medium uppercase tracking-wider mb-0.5 ml-1">Horus University Email</label>
                                         <input
                                             id="apply-email"
                                             type="text"
@@ -943,10 +939,10 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                                         />
                                         {errors.email
                                             ? <p id="apply-email-hint" className="text-red-400 text-[8.5px] mt-0.5 ml-1">{errors.email}</p>
-                                            : <p id="apply-email-hint" className="text-white/30 text-[9px] mt-0.5 ml-1">Your university email is your student ID + @horus.edu.eg. Gmail is not accepted.</p>}
+                                            : <p id="apply-email-hint" className="text-[var(--color-text-secondary)] text-[9px] mt-0.5 ml-1">Your university email is your student ID + @horus.edu.eg. Gmail is not accepted.</p>}
                                     </div>
                                     <div>
-                                        <label className="block text-white/50 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wider mb-0.5 ml-1">Password</label>
+                                        <label className="block text-[var(--color-text-secondary)] text-[9.5px] sm:text-[10px] font-medium uppercase tracking-wider mb-0.5 ml-1">Password</label>
                                         <div className="relative">
                                             <input
                                                 type={showPassword ? 'text' : 'password'}
@@ -956,7 +952,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                                                 className={cn(inputBase, 'pr-9', errors.password ? inputError : inputNormal)}
                                                 dir="ltr"
                                             />
-                                            <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/20 hover:text-white/50 transition-colors">
+                                            <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)] hover:text-white transition-colors">
                                                 {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                                             </button>
                                         </div>
@@ -964,17 +960,17 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                                         {password && (
                                             <div className="mt-1">
                                                 <div className="flex items-center justify-between text-[8.5px] mb-0.5 ml-1">
-                                                    <span className="text-white/30 uppercase tracking-wider">Strength</span>
-                                                    <span className={strength.pct >= 60 ? 'text-green-400' : 'text-white/40'}>{strength.label}</span>
+                                                    <span className="text-[var(--color-text-secondary)] uppercase tracking-wider">Strength</span>
+                                                    <span className={strength.pct >= 60 ? 'text-green-400' : 'text-[var(--color-text-secondary)]'}>{strength.label}</span>
                                                 </div>
-                                                <div className="w-full bg-white/5 rounded-full h-1">
+                                                <div className="w-full bg-white/[0.04] rounded-full h-1">
                                                     <div className={cn('h-1 rounded-full transition-all', strength.color)} style={{ width: strength.pct + '%' }} />
                                                 </div>
                                             </div>
                                         )}
                                     </div>
                                     <div>
-                                        <label className="block text-white/50 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wider mb-0.5 ml-1">Confirm Password</label>
+                                        <label className="block text-[var(--color-text-secondary)] text-[9.5px] sm:text-[10px] font-medium uppercase tracking-wider mb-0.5 ml-1">Confirm Password</label>
                                         <div className="relative">
                                             <input
                                                 type={showConfirmPassword ? 'text' : 'password'}
@@ -984,7 +980,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                                                 className={cn(inputBase, 'pr-9', errors.confirmPassword ? inputError : inputNormal)}
                                                 dir="ltr"
                                             />
-                                            <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/20 hover:text-white/50 transition-colors">
+                                            <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)] hover:text-white transition-colors">
                                                 {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                                             </button>
                                         </div>
@@ -997,7 +993,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                             {step === 4 && (
                                 <div className="space-y-2 sm:space-y-2.5">
                                     <div>
-                                        <label className="block text-white/50 text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wider mb-1 ml-1">
+                                        <label className="block text-[var(--color-text-secondary)] text-[9.5px] sm:text-[10px] font-medium uppercase tracking-wider mb-1 ml-1">
                                             <span className="flex items-center gap-1.5"><Mail size={12} /> Verification Code</span>
                                         </label>
                                         <input
@@ -1013,8 +1009,8 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                                             autoComplete="one-time-code"
                                         />
                                         {errors.otp && <p className="text-red-400 text-[8.5px] mt-0.5 ml-1">{errors.otp}</p>}
-                                        <div className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-[#E8C15A]/20 bg-[#E8C15A]/[0.06] px-3 py-2">
-                                            <p dir="rtl" lang="ar" className="text-[12px] font-semibold leading-snug text-white/85 sm:text-[13px]">
+                                        <div className="mt-2 flex items-center justify-between gap-2 rounded-[9px] border border-[#E8C15A]/20 bg-[#E8C15A]/[0.06] px-3 py-2">
+                                            <p dir="rtl" lang="ar" className="text-[12px] font-medium leading-snug text-white sm:text-[13px]">
                                                 هتلاقي الكود في الـ Junk / Trash
                                             </p>
                                             <button
@@ -1029,12 +1025,12 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                                             </button>
                                         </div>
                                         <div className="flex items-center justify-between mt-1.5 ml-1">
-                                            <p className="text-white/30 text-[9.5px]">Only the newest code works</p>
+                                            <p className="text-[var(--color-text-secondary)] text-[9.5px]">Only the newest code works</p>
                                             <button
                                                 type="button"
                                                 onClick={handleResendOtp}
                                                 disabled={resendCooldown > 0 || loading}
-                                                className="text-[9.5px] font-bold text-[#E8C15A]/70 hover:text-[#E8C15A] disabled:text-white/10 transition-colors uppercase tracking-wider"
+                                                className="text-[9.5px] font-medium text-[#E8C15A]/70 hover:text-[#E8C15A] disabled:text-white/10 transition-colors uppercase tracking-wider"
                                             >
                                                 {resendCooldown > 0 ? (`Resend in ${resendCooldown}s`) : 'Resend Code'}
                                             </button>
@@ -1047,7 +1043,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                             {step !== 2 && <button
                                 type="submit"
                                 disabled={loading || (step === 4 && otp.length !== 6)}
-                                className="w-full py-2.5 sm:py-3 mt-1.5 bg-[#E8C15A] hover:bg-[#D59928] text-black text-xs sm:text-sm font-bold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 group shadow-lg shadow-[#E8C15A]/10 active:scale-[0.98]"
+                                className="w-full py-2.5 sm:py-3 mt-1.5 bg-[var(--color-action)] hover:bg-[var(--color-action-hover)] text-black text-xs sm:text-sm font-medium rounded-[9px] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 group active:scale-[0.98]"
                             >
                                 {loading ? <Loader2 className="animate-spin" size={17} /> : (
                                     step === 1 ? `Register for ${levelLabel}` : step === 3 ? 'Send verification code' : 'Verify email & submit'
@@ -1061,32 +1057,31 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
             </div>
 
             {/* Left Side - Community Branding (Desktop) */}
-            {step > 0 && <div className="hidden lg:flex w-[55%] h-[100dvh] items-center justify-center bg-[#080808] border-r border-white/5 px-10 xl:px-16 relative overflow-hidden">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(232,193,90,0.05),transparent_50%)]" />
+            {step > 0 && <div className="hidden lg:flex w-[55%] h-[100dvh] items-center justify-center bg-[#080808] border-r border-[var(--color-line)] px-10 xl:px-16 relative overflow-hidden">
 
                 <div className="max-w-xl relative">
                     <Hexagon size={64} className="text-[#E8C15A]/10 absolute -top-12 -left-12 rotate-12" />
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-white/70 text-xs font-semibold mb-6">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-[var(--color-line)] text-[var(--color-text-secondary)] text-xs font-medium mb-6">
                         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                         {levelLabel} Training Cohort Now Open
                     </div>
-                    <blockquote className="text-3xl xl:text-4xl text-white/90 font-medium leading-tight mb-8 tracking-tight">
-                        &quot;Master algorithms, solve real challenges, and build your future in tech with <span className="text-[#E8C15A] italic font-bold">ICPC HUE</span>.&quot;
+                    <blockquote className="text-3xl xl:text-4xl text-white font-medium leading-tight mb-8 tracking-tight">
+                        &quot;Master algorithms, solve real challenges, and build your future in tech with <span className="text-[#E8C15A] italic font-medium">ICPC HUE</span>.&quot;
                     </blockquote>
-                    <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/5">
+                    <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[var(--color-line)]">
                         <div>
-                            <p className="text-2xl font-bold text-white tracking-tight">650+ Problems</p>
-                            <p className="text-white/40 text-xs">Curated topic-wise sheets from Level 0 to 4</p>
+                            <p className="text-2xl font-medium text-white tracking-tight">650+ Problems</p>
+                            <p className="text-[var(--color-text-secondary)] text-xs">Curated topic-wise sheets from Level 0 to 4</p>
                         </div>
                         <div>
-                            <p className="text-2xl font-bold text-white tracking-tight">+22 Hours</p>
-                            <p className="text-white/40 text-xs">Recorded problem-solving camps &amp; live reviews</p>
+                            <p className="text-2xl font-medium text-white tracking-tight">+22 Hours</p>
+                            <p className="text-[var(--color-text-secondary)] text-xs">Recorded problem-solving camps &amp; live reviews</p>
                         </div>
                     </div>
                 </div>
 
                 <div className="absolute bottom-6 left-10 right-10 xl:left-16 xl:right-16 flex items-center justify-between">
-                    <p className="text-white/20 text-[9px] font-bold uppercase tracking-[0.2em]">&copy; 2026 HORUS UNIVERSITY • ICPC COMMUNITY</p>
+                    <p className="text-[var(--color-text-secondary)] text-[9px] font-medium uppercase tracking-[0.2em]">&copy; 2026 HORUS UNIVERSITY • ICPC COMMUNITY</p>
                 </div>
             </div>}
 
@@ -1099,10 +1094,10 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                     onClick={() => setShowJunkHelp(false)}
                     onKeyDown={(e) => { if (e.key === 'Escape') setShowJunkHelp(false); }}
                 >
-                    <div className="relative flex max-h-full w-full max-w-[360px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#111]" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
-                            <p dir="rtl" lang="ar" className="text-[13px] font-semibold text-white">افتح Outlook ← القائمة ← Junk</p>
-                            <button type="button" autoFocus onClick={() => setShowJunkHelp(false)} aria-label="Close" style={{ padding: 0, minHeight: 0, width: 36, height: 36 }} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white">
+                    <div className="relative flex max-h-full w-full max-w-[360px] flex-col overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-[var(--color-surface)]" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-between gap-3 border-b border-[var(--color-line)] px-4 py-3">
+                            <p dir="rtl" lang="ar" className="text-[13px] font-medium text-white">افتح Outlook ← القائمة ← Junk</p>
+                            <button type="button" autoFocus onClick={() => setShowJunkHelp(false)} aria-label="Close" style={{ padding: 0, minHeight: 0, width: 36, height: 36 }} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--color-text-secondary)] hover:bg-white/[0.12] hover:text-white">
                                 <X size={18} />
                             </button>
                         </div>
@@ -1251,7 +1246,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                     padding: 12px 14px;
                     border: 0;
                     border-radius: 7px;
-                    color: #15120c;
+                    color: #111111;
                     background: #e8c15a;
                     box-shadow: 0 10px 24px rgba(232,193,90,.14);
                     font-size: 12px;
@@ -1259,7 +1254,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                     transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
                 }
                 .handoff-primary-button:hover {
-                    background: #f2cf73;
+                    background: #E8C15A;
                     box-shadow: 0 12px 28px rgba(232,193,90,.22);
                     transform: translateY(-1px);
                 }
@@ -1319,7 +1314,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                     text-decoration: none;
                     transition: color 180ms ease;
                 }
-                .handoff-route-secondary:hover .handoff-alternative-link { color: #f2cf73; }
+                .handoff-route-secondary:hover .handoff-alternative-link { color: #E8C15A; }
                 @keyframes team-reveal {
                     0% { opacity: 0; transform: scale(0.84) translateY(10px); filter: saturate(0.4) brightness(0.55); }
                     65% { opacity: 1; transform: scale(1.035) translateY(-1px); filter: saturate(1.08) brightness(1.04); }
@@ -1331,7 +1326,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                     min-height: 0;
                     overflow: hidden;
                     isolation: isolate;
-                    background: #0b0b0a;
+                    background: #080808;
                     color: #fff;
                 }
                 .story-media,
@@ -1349,7 +1344,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                     width: auto;
                     height: auto;
                     padding: clamp(12px, 1.5vw, 24px);
-                    background: #15120e;
+                    background: #111111;
                 }
                 .story-media-gallery .story-gallery {
                     gap: clamp(8px, 1vw, 16px);
@@ -1390,14 +1385,14 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                     grid-template-rows: repeat(2, minmax(0, 1fr));
                     gap: clamp(4px, 0.65vw, 10px);
                     padding: clamp(4px, 0.65vw, 10px);
-                    background: #15120e;
+                    background: #111111;
                 }
                 .story-photo {
                     position: relative;
                     min-width: 0;
                     min-height: 0;
                     overflow: hidden;
-                    background: #1a1712;
+                    background: #111111;
                 }
                 .story-photo::after {
                     content: '';
@@ -1516,7 +1511,7 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                     height: clamp(188px, 27vh, 230px);
                     box-sizing: border-box;
                     padding: 18px 120px 20px 52px;
-                    background: #0b0b0a;
+                    background: #080808;
                     border-top: 1px solid rgba(255,255,255,.09);
                 }
                 .story-copy-gallery h1 {
@@ -1566,12 +1561,12 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                     border-radius: 999px;
                     padding: 12px 17px 12px 18px;
                     background: #e8c15a;
-                    color: #15120c;
+                    color: #111111;
                     font-size: 12px;
                     font-weight: 800;
                     transition: transform 180ms ease, background 180ms ease;
                 }
-                .story-cta:hover { background: #f2cf73; transform: translateY(-1px); }
+                .story-cta:hover { background: #E8C15A; transform: translateY(-1px); }
                 .story-meta { color: rgba(255,255,255,.56); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
                 @keyframes story-image-in { from { opacity: 0; transform: scale(1.035); } to { opacity: 1; transform: scale(1); } }
                 @keyframes story-feature-image-in { from { opacity: 0; transform: scale(1.3); } to { opacity: 1; transform: scale(1.3); } }
@@ -1654,6 +1649,6 @@ export default function ApplyFlow({ level }: { level: ApplyLevel }) {
                     border-radius: 10px;
                 }
             `}</style>
-        </div>
+        </main>
     );
 }

@@ -9,7 +9,7 @@ export default function Hero() {
     const t = translations[language].hero;
 
     return (
-        <section className="relative flex min-h-[560px] w-full items-center overflow-hidden bg-[#0b0b0c] md:min-h-[640px]">
+        <section className="relative flex min-h-[560px] w-full items-center overflow-hidden bg-[var(--color-page)] md:min-h-[640px]">
             {/* Background Video + Overlay */}
             <div
                 className={`absolute ${language === 'ar' ? '-left-32' : '-right-32'
@@ -25,10 +25,10 @@ export default function Hero() {
             <div className="relative z-10 w-full py-28 sm:py-32">
                 <div className="mx-auto flex h-full max-w-7xl flex-col justify-center px-5 sm:px-8">
                     <div className="max-w-2xl w-full">
-                        <h1 className="text-3xl font-semibold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
+                        <h1 className="text-3xl font-medium leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-6xl">
                             {t.title}
                         </h1>
-                        <p className="mt-3 sm:mt-4 md:mt-6 text-sm sm:text-base md:text-lg text-white/80 max-w-xl leading-relaxed">
+                        <p className="mt-3 sm:mt-4 md:mt-6 text-sm sm:text-base md:text-lg text-white max-w-xl leading-relaxed">
                             {t.description}
                         </p>
 

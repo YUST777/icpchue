@@ -19,7 +19,7 @@ export async function PUT(req: NextRequest) {
         await query('UPDATE users SET social_links = $1::jsonb WHERE id = $2', [JSON.stringify(socials), user.id]);
 
         const studentId = user.email.split('@')[0];
-        if (studentId) await invalidateCache(`public-profile:v3:${studentId}`);
+        if (studentId) await invalidateCache(`public-profile:v7:${studentId}`);
 
         return NextResponse.json({ socials });
     } catch (error) {

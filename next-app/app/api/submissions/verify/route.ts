@@ -285,13 +285,14 @@ export async function POST(req: NextRequest) {
 
         // 5. Update user_progress. Re-verifying an already solved problem
         // must not move solved_at or count as a new daily solve/streak day.
-        const trackingProblemId = `${targetContestId}:${normalizedProblemIndex}`;
+        const { progressTargets } = await import('@/lib/services/codeforces-backfill');
+        const targets = await progressTargets(String(targetContestId), normalizedProblemIndex, sheetId || null);
         const priorProgress = await query(
-            'SELECT status FROM user_progress WHERE user_id = $1 AND problem_id = $2 LIMIT 1',
-            [user.id, trackingProblemId]
+            `SELECT 1 FROM user_progress WHERE user_id = $1 AND problem_id = ANY($2::text[]) AND status = 'SOLVED' LIMIT 1`,
+            [user.id, targets.map(t => t.problemId)]
         );
-        const wasSolved = priorProgress.rows[0]?.status === 'SOLVED';
-        await query(`
+        const wasSolved = priorProgress.rows.length > 0;
+        for (const target of targets) await query(`
             INSERT INTO user_progress (user_id, problem_id, sheet_id, status, submission_id, solved_at)
             VALUES ($1, $2, $3, 'SOLVED', $4, $5)
             ON CONFLICT (user_id, problem_id) 
@@ -302,8 +303,8 @@ export async function POST(req: NextRequest) {
                 solved_at = CASE WHEN user_progress.status = 'SOLVED' THEN user_progress.solved_at ELSE EXCLUDED.solved_at END
         `, [
             user.id,
-            trackingProblemId,
-            sheetId || null,
+            target.problemId,
+            target.sheetId,
             savedId,
             new Date()
         ]);

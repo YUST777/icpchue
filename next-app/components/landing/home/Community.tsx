@@ -43,7 +43,7 @@ export default function Community() {
     };
     const { name, what } = features[slide];
     return (
-        <section id="communities" className={styles.section}>
+        <section id="communities" className={`${styles.section} ${styles.screen}`}>
             <div className={styles.head}>
                 <h2>{t.communityTitle}</h2>
                 <a href={`mailto:contact@icpchue.com?subject=${encodeURIComponent(t.communitySubject)}`} className={styles.primary}>{t.communityButton}</a>

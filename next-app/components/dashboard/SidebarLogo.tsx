@@ -50,8 +50,8 @@ export function SidebarLogo({ isCollapsed }: SidebarLogoProps) {
                         />
                     </div>
                     <div className="flex flex-col justify-center">
-                        <span className="text-white font-semibold text-xl leading-none tracking-tight group-hover:text-[#E8C15A] transition-colors whitespace-nowrap">ICPC HUE</span>
-                        <span className="text-[10px] text-white/40 font-semibold tracking-[0.3em] leading-none mt-1.5 group-hover:text-white/60 transition-colors whitespace-nowrap">Community</span>
+                        <span className="text-white font-medium text-xl leading-none tracking-tight group-hover:text-[#E8C15A] transition-colors whitespace-nowrap">ICPC HUE</span>
+                        <span className="text-[10px] text-[var(--color-text-secondary)] font-medium tracking-[0.3em] leading-none mt-1.5 group-hover:text-white transition-colors whitespace-nowrap">Community</span>
                     </div>
                 </Link>
             )}
@@ -65,9 +65,9 @@ export function SidebarLogo({ isCollapsed }: SidebarLogoProps) {
                         transition={{ duration: 0.2, ease: "easeOut" }}
                         className="absolute left-full ml-4 top-1/2 -translate-y-1/2 z-50 whitespace-nowrap"
                     >
-                        <div className="relative bg-[#0B0B0C] border border-white/10 text-white text-xs font-medium px-4 py-2.5 rounded-xl flex items-center gap-2">
+                        <div className="relative bg-[var(--color-page)] border border-[var(--color-line)] text-white text-xs font-medium px-4 py-2.5 rounded-[9px] flex items-center gap-2">
                             {/* Arrow */}
-                            <div className="absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 bg-[#0B0B0C] border-l border-b border-white/10 rotate-45" />
+                            <div className="absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 bg-[var(--color-page)] border-l border-b border-[var(--color-line)] rotate-45" />
 
                             <span className="relative z-10 flex items-center gap-2">
                                 {clickCount >= 5 ? (

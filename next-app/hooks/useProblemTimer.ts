@@ -4,7 +4,8 @@ import { useEffect } from 'react';
 // statement without touching anything still counts as active until then).
 const IDLE_AFTER_MS = 90_000;
 const TICK_MS = 1_000;
-const FLUSH_MS = 60_000;
+const FLUSH_MS = 180_000;
+const MAX_TICK_GAP_MS = 120_000;
 const ENDPOINT = '/api/track/time';
 
 function newVisitId(): string {
@@ -55,7 +56,7 @@ export function useProblemTimer({ contestId, problemIndex, sheetId }: {
             const ms = now - lastTickAt;
             lastTickAt = now;
             if (ms <= 0) return;
-            const gapAway = Math.max(0, ms - FLUSH_MS * 2);
+            const gapAway = Math.max(0, ms - MAX_TICK_GAP_MS);
             const counted = ms - gapAway;
             totals.away += gapAway;
             // Visible but another window in front (e.g. a chat beside the page) is away too.

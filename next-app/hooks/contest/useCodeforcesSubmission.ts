@@ -21,6 +21,55 @@ interface UseCodeforcesSubmissionReturn {
     submitting: boolean;
 }
 
+function copyCode(code: string) {
+    if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = code;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                ta.style.top = '-9999px';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            } catch {}
+        });
+    }
+}
+
+function openTab(url: string) {
+    let win: Window | null = null;
+    try {
+        win = window.open(url, '_blank');
+    } catch {
+        win = null;
+    }
+    if (win) return;
+    // Popup blocker intercepted window.open on mobile; simulate link click
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
+// Codeforces takes a submission to a private group only from its members, so we ask once per group.
+const joinedKey = (groupId: string) => `cf-group-joined:${groupId}`;
+function hasJoined(groupId: string) {
+    try { return localStorage.getItem(joinedKey(groupId)) === '1'; } catch { return true; }
+}
+function setJoined(groupId: string, joined: boolean) {
+    try {
+        if (joined) localStorage.setItem(joinedKey(groupId), '1');
+        else localStorage.removeItem(joinedKey(groupId));
+    } catch { /* storage is off: hasJoined() then never asks */ }
+}
+
 export function useCodeforcesSubmission({
     code,
     language,
@@ -56,15 +105,33 @@ export function useCodeforcesSubmission({
         activeSubIdRef.current = null;
     }, [contestId, problemId]);
 
+    const handleSubmitRef = useRef<() => void>(() => {});
     const handleSubmit = useCallback(async () => {
         const code = codeRef.current;
         const language = languageRef.current;
         if (!code || submittingRef.current) return;
 
-        submittingRef.current = true;
-        setSubmitting(true);
         setIsTestPanelVisible(true);
         setTestPanelActiveTab('codeforces');
+
+        // The extension works on Codeforces only: a Vjudge problem is pasted by hand.
+        if (codeforcesUrl && /vjudge\.net/.test(codeforcesUrl)) {
+            copyCode(code);
+            openTab(codeforcesUrl);
+            setCfStatus({ status: 'idle', vjudgeUrl: codeforcesUrl });
+            return;
+        }
+        if (groupId && !hasJoined(groupId)) {
+            setCfStatus({
+                status: 'idle',
+                joinGroup: groupId,
+                onJoined: () => { setJoined(groupId, true); handleSubmitRef.current(); },
+            });
+            return;
+        }
+
+        submittingRef.current = true;
+        setSubmitting(true);
         
         // Put the tab into the wait state so the user can verify their submission
         setCfStatus({
@@ -87,41 +154,11 @@ export function useCodeforcesSubmission({
                     language,
                 },
             }, window.location.origin);
-            if (navigator.clipboard?.writeText) {
-                navigator.clipboard.writeText(code).catch(() => {
-                    try {
-                        const ta = document.createElement('textarea');
-                        ta.value = code;
-                        ta.style.position = 'fixed';
-                        ta.style.left = '-9999px';
-                        ta.style.top = '-9999px';
-                        document.body.appendChild(ta);
-                        ta.focus();
-                        ta.select();
-                        document.execCommand('copy');
-                        document.body.removeChild(ta);
-                    } catch {}
-                });
-            }
+            copyCode(code);
 
             // 2. Open the Codeforces submit page in a new tab
             const cfUrl = getSubmitUrl(contestId, problemId, urlType, groupId);
-            let win: Window | null = null;
-            try {
-                win = window.open(cfUrl, '_blank');
-            } catch {
-                win = null;
-            }
-            if (!win) {
-                // Popup blocker intercepted window.open on mobile; simulate link click
-                const a = document.createElement('a');
-                a.href = cfUrl;
-                a.target = '_blank';
-                a.rel = 'noopener noreferrer';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            }
+            openTab(cfUrl);
 
             // Without the extension (e.g. on a phone, where Chrome has no
             // extensions) nothing pastes or syncs automatically: say so.
@@ -162,6 +199,8 @@ export function useCodeforcesSubmission({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [contestId, problemId, urlType, groupId, codeforcesUrl, setIsTestPanelVisible, setTestPanelActiveTab, sheetId]);
 
+    handleSubmitRef.current = handleSubmit;
+
     // Handle explicit verification of Codeforces submission status.
     // The optional `cfHandle` arg is now just a fallback for the no-extension
     // path; with the extension we use the handle it resolves from the live CF
@@ -198,6 +237,17 @@ export function useCodeforcesSubmission({
                 } = event.data;
 
                 if (!success) {
+                    // No table on a group's page: this account cannot see its own submissions there.
+                    if (groupId && error === 'NO_SUBMISSIONS_TABLE') {
+                        setJoined(groupId, false);
+                        setCfStatus({
+                            status: 'idle',
+                            joinGroup: groupId,
+                            onJoined: () => { setJoined(groupId, true); handleSubmitRef.current(); },
+                        });
+                        setSubmitting(false);
+                        return;
+                    }
                     const messages: Record<string, string> = {
                         CLOUDFLARE_CHALLENGE: 'Codeforces is asking the extension to verify it\'s human. Open codeforces.com once in another tab, then try again.',
                         NO_SUBMISSIONS_TABLE: 'Could not read your Codeforces submissions. Make sure you can open the contest on Codeforces.',
@@ -212,6 +262,7 @@ export function useCodeforcesSubmission({
                     return;
                 }
 
+                if (groupId && submissions.length > 0) setJoined(groupId, true);
                 if (!latest && (!Array.isArray(submissions) || submissions.length === 0)) {
                     setCfStatus({
                         status: 'error',

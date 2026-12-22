@@ -80,6 +80,10 @@ interface Options {
     spin: boolean;
     /** Turns freely in every direction under a finger, with momentum (used where the page does not scroll). */
     free?: boolean;
+    /** Every badge at one size, whatever the size of its model. */
+    fit?: boolean;
+    /** Moves only while spinning, so a shelf of badges costs nothing at rest. */
+    calm?: boolean;
     onReady: () => void;
     onError: () => void;
 }
@@ -100,6 +104,7 @@ class TileImpl implements Tile {
     spinY = 0;
     phase = Math.random() * 6;
     lastDraw = 0;
+    drawnWidth = 0;
     ctx: CanvasRenderingContext2D | null;
     private dragging = false;
     private last = { x: 0, y: 0 };
@@ -127,9 +132,12 @@ class TileImpl implements Tile {
             model.position.sub(center);
             const wrap = new THREE.Group();
             wrap.add(model);
-            wrap.scale.setScalar(o.scale * 1.45);
+            const size = box.getSize(new THREE.Vector3());
+            // 3.5 units fill the view with a little room for the sway
+            wrap.scale.setScalar(o.fit ? 3.5 / Math.max(size.x, size.y) : o.scale * 1.45);
             this.holder.add(wrap);
             this.ready = true;
+            if (this.visible) start();
             o.onReady();
         }).catch(() => { if (!this.disposed) o.onError(); });
 
@@ -171,6 +179,13 @@ class TileImpl implements Tile {
 
     setSpin(s: boolean) {
         this.o.spin = s;
+        if (s) start();
+    }
+
+    /** True once a calm badge has been drawn facing forward and has nothing left to do. */
+    get resting() {
+        return Boolean(this.o.calm) && !this.o.spin && !this.dragging && this.ctx !== null && this.o.canvas.width === this.drawnWidth
+            && Math.abs(Math.sin(this.spinY / 2)) < 0.002;
     }
 
     update(t: number, dt: number) {
@@ -191,11 +206,11 @@ class TileImpl implements Tile {
             const targetY = fullTurns * Math.PI * 2;
             this.spinY += (targetY - this.spinY) * Math.min(1, dt * 2.5);
         }
-        const sway = this.o.spin ? 0 : Math.sin(t * 0.5 + this.phase) * 0.2;
+        const sway = this.o.spin || this.o.calm ? 0 : Math.sin(t * 0.5 + this.phase) * 0.2;
         this.holder.rotation.y = this.spinY + sway + this.dragY;
         this.holder.rotation.x = this.dragX;
         // Gentle float, like the old scene.
-        this.sway.position.y = Math.sin(t * 2 + this.phase) * 0.05;
+        if (!this.o.calm) this.sway.position.y = Math.sin(t * 2 + this.phase) * 0.05;
     }
 
     dispose() {
@@ -209,7 +224,7 @@ let lastT = 0;
 function frame(now: number) {
     rafId = 0;
     const s = getShared();
-    const active = [...tiles].filter(t => t.visible && t.ready && !t.disposed);
+    const active = [...tiles].filter(t => t.visible && t.ready && !t.disposed && !t.resting);
     if (!s || active.length === 0) return;
     const dt = Math.min(0.1, (now - lastT) / 1000 || 0.016);
     lastT = now;
@@ -240,6 +255,7 @@ function frame(now: number) {
         // Viewport origin is the bottom-left of the shared canvas.
         t.ctx?.clearRect(0, 0, w, h);
         t.ctx?.drawImage(s.renderer.domElement, 0, s.size - h, w, h, 0, 0, w, h);
+        t.drawnWidth = w;
         drawn++;
     }
     rafId = requestAnimationFrame(frame);

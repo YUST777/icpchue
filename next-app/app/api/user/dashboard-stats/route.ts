@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
 
                 // Query 2: Read pre-computed streak from user_streaks
                 query(`
-                    SELECT COALESCE(MAX(current_streak) FILTER (WHERE last_solve_date >= (now() AT TIME ZONE 'Africa/Cairo')::date - 1), 0)::int AS current_streak,
+                    SELECT COALESCE(MAX(current_streak) FILTER (WHERE public.is_streak_alive(last_solve_date)), 0)::int AS current_streak,
                            COALESCE(MAX(max_streak), 0)::int AS max_streak
                     FROM user_streaks WHERE user_id = $1
                 `, [user.id]),

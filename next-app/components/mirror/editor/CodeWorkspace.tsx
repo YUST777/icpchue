@@ -1,4 +1,5 @@
 import { CheckCircle2, Play, XCircle, Loader2, ChevronUp, ChevronDown } from 'lucide-react';
+import { siteTheme } from '@/lib/editor-theme';
 import { Editor, OnMount } from '@monaco-editor/react';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { SubmissionResult, Example, CFSubmissionStatus } from '../shared/types';
@@ -371,7 +372,7 @@ export default function CodeWorkspace({
             ref={editorContainerRef}
             id="onboarding-code-workspace"
             data-clarity-unmask="true"
-            className={`flex-1 flex flex-col bg-[#1e1e1e] min-w-0 min-h-0 ${mobileView === 'problem' ? 'hidden md:flex' : 'flex'}`}
+            className={`flex-1 flex flex-col bg-[var(--color-raised)] min-w-0 min-h-0 ${mobileView === 'problem' ? 'hidden md:flex' : 'flex'}`}
             style={{
                 cursor: isResizingVertical ? 'row-resize' : 'auto',
             }}
@@ -403,7 +404,8 @@ export default function CodeWorkspace({
                         height="100%"
                         defaultLanguage="cpp"
                         language={SUPPORTED_LANGUAGES.find(l => l.id === language)?.monaco || 'cpp'}
-                        theme="vs-dark"
+                        theme="icpchue"
+                        beforeMount={siteTheme}
                         value={code}
                         onChange={(value) => {
                             setCode(value || '');
@@ -449,7 +451,7 @@ export default function CodeWorkspace({
                             },
                         }}
                         loading={
-                            <div className="h-full bg-[#1e1e1e]" />
+                            <div className="h-full bg-[var(--color-raised)]" />
                         }
                     />
                 </div>
@@ -459,7 +461,7 @@ export default function CodeWorkspace({
             <div
                 id="onboarding-test-panel"
                 data-clarity-unmask="true"
-                className="shrink-0 flex flex-col bg-[#1a1a1a]"
+                className="shrink-0 flex flex-col bg-[var(--color-raised)]"
                 style={{
                     height: isCollapsed 
                         ? `${PANEL_TAB_BAR_HEIGHT}px` 
@@ -484,13 +486,13 @@ export default function CodeWorkspace({
                     </div>
 
                     {/* Full-height tabs keep the active underline on the header's bottom edge. */}
-                    <div className="flex h-full items-center justify-between px-1 bg-[#1a1a1a] relative">
+                    <div className="flex h-full items-center justify-between px-1 bg-[var(--color-raised)] relative">
                         <div className="flex h-full items-stretch overflow-x-auto scrollbar-hide min-w-0">
                             <button
                                 onClick={() => handleTabClick('testcase')}
                                 className={`flex items-center gap-1.5 md:gap-2 px-2.5 sm:px-3 md:px-4 py-0 h-full min-h-0 border-b-2 text-[12px] sm:text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${testPanelTab === 'testcase'
                                     ? 'border-[#E8C15A] text-white'
-                                    : 'border-transparent text-[#808080] hover:text-[#b0b0b0]'
+                                    : 'border-transparent text-[var(--color-text-muted)] hover:text-[#b0b0b0]'
                                     }`}
                             >
                                 <CheckCircle2 size={14} />
@@ -500,7 +502,7 @@ export default function CodeWorkspace({
                                 onClick={() => handleTabClick('result')}
                                 className={`flex items-center gap-1.5 md:gap-2 px-2.5 sm:px-3 md:px-4 py-0 h-full min-h-0 border-b-2 text-[12px] sm:text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${testPanelTab === 'result'
                                     ? 'border-[#E8C15A] text-white'
-                                    : 'border-transparent text-[#808080] hover:text-[#b0b0b0]'
+                                    : 'border-transparent text-[var(--color-text-muted)] hover:text-[#b0b0b0]'
                                     }`}
                             >
                                 {isRunningTests ? (
@@ -514,7 +516,7 @@ export default function CodeWorkspace({
                                 onClick={() => handleTabClick('codeforces')}
                                 className={`flex items-center gap-1.5 md:gap-2 px-2.5 sm:px-3 md:px-4 py-0 h-full min-h-0 border-b-2 text-[12px] sm:text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${testPanelTab === 'codeforces'
                                     ? 'border-[#E8C15A] text-white'
-                                    : 'border-transparent text-[#808080] hover:text-[#b0b0b0]'
+                                    : 'border-transparent text-[var(--color-text-muted)] hover:text-[#b0b0b0]'
                                     }`}
                             >
                                 {cfStatus && cfStatus.status !== 'idle' ? (
@@ -549,7 +551,7 @@ export default function CodeWorkspace({
                             aria-label={isCollapsed ? "Open test panel" : "Close test panel"}
                             aria-expanded={!isCollapsed}
                             aria-controls="test-panel-content"
-                            className="mr-1.5 ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] p-0 text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C15A] active:scale-95"
+                            className="mr-1.5 ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--color-line)] bg-white/[0.04] p-0 text-[var(--color-text-secondary)] transition-colors hover:bg-white/[0.12] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C15A] active:scale-95"
                         >
                             {isCollapsed ? <ChevronUp size={16} className="shrink-0" /> : <ChevronDown size={16} className="shrink-0" />}
                         </button>
@@ -559,13 +561,13 @@ export default function CodeWorkspace({
                 {/* Content area */}
                 <div
                     id="test-panel-content"
-                    className="flex-1 min-h-0 overflow-hidden border-t border-white/[0.06]"
+                    className="flex-1 min-h-0 overflow-hidden border-t border-[var(--color-line)]"
                     style={{
                         opacity: isCollapsed ? 0 : 1,
                     }}
                 >
                     {!isCollapsed && (
-                        <div className="h-full overflow-y-auto px-2.5 md:px-4 py-3 md:py-4 bg-[#1a1a1a] flex flex-col">
+                        <div className="h-full overflow-y-auto px-2.5 md:px-4 py-3 md:py-4 bg-[var(--color-raised)] flex flex-col">
                             {testPanelTab === 'testcase' && (
                                 <TestCaseTabInline
                                     testCases={testCases}

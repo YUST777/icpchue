@@ -106,9 +106,9 @@ export default function ExtensionGate({ children }: ExtensionGateProps) {
         <>
             {/* Optional: Show logged-in handle badge if detected */}
             {handle && (
-                <div className="fixed bottom-4 right-4 z-40 bg-[#1a1a1a] border border-white/10 rounded-lg px-3 py-2 flex items-center gap-2 text-sm shadow-lg pointer-events-none">
+                <div className="fixed bottom-4 right-4 z-40 bg-[#1B1B1B] border border-[var(--color-line)] rounded-lg px-3 py-2 flex items-center gap-2 text-sm shadow-lg pointer-events-none">
                     <div className="w-2 h-2 bg-[#E8C15A] rounded-full animate-pulse" />
-                    <span className="text-[#888]">Logged in as</span>
+                    <span className="text-[var(--color-text-secondary)]">Logged in as</span>
                     <span className="text-[#E8C15A] font-medium">{handle}</span>
                 </div>
             )}

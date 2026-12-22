@@ -30,7 +30,7 @@ function Toggle({
         <div
             onClick={() => onChange(!checked)}
             className={`relative flex items-center cursor-pointer transition-colors duration-200 ${
-                checked ? "bg-[#3B82F6]" : "bg-[#333333]"
+                checked ? "bg-[#5596FB]" : "bg-[#333333]"
             }`}
             style={{
                 width: "40px",
@@ -67,17 +67,17 @@ function Dropdown({
             <select
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
-                className="appearance-none bg-white/5 hover:bg-white/10 text-white/80 text-sm px-3 py-1.5 pr-8 rounded-md outline-none cursor-pointer transition-colors w-full min-w-[100px]"
+                className="appearance-none bg-white/[0.04] hover:bg-white/[0.12] text-white text-sm px-3 py-1.5 pr-8 rounded-md outline-none cursor-pointer transition-colors w-full min-w-[100px]"
             >
                 {options.map((opt) => (
-                    <option key={opt} value={opt} className="bg-[#2a2a2a]">
+                    <option key={opt} value={opt} className="bg-[var(--color-raised)]">
                         {opt}
                     </option>
                 ))}
             </select>
             <ChevronDown
                 size={14}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/50 pointer-events-none group-hover:text-white/80 transition-colors"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)] pointer-events-none group-hover:text-white transition-colors"
             />
         </div>
     );
@@ -127,14 +127,14 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 10 }}
                         transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                        className="relative w-[760px] h-[540px] max-w-[95vw] max-h-[90vh] bg-[#282828] rounded-2xl overflow-hidden flex flex-col sm:flex-row shadow-[0_32px_64px_-16px_rgba(0,0,0,0.6)] border border-white/10"
+                        className="relative w-[760px] h-[540px] max-w-[95vw] max-h-[90vh] bg-[#1B1B1B] rounded-[12px] overflow-hidden flex flex-col sm:flex-row shadow-[0_32px_64px_-16px_rgba(0,0,0,0.6)] border border-[var(--color-line)]"
                     >
                         {/* Sidebar */}
-                        <div className="w-full sm:w-[200px] md:w-[220px] bg-[#222222] border-b sm:border-b-0 sm:border-r border-white/5 flex flex-col shrink-0">
+                        <div className="w-full sm:w-[200px] md:w-[220px] bg-[var(--color-raised)] border-b sm:border-b-0 sm:border-r border-[var(--color-line)] flex flex-col shrink-0">
                             <div className="p-3 sm:p-6 sm:pb-2">
-                                <h2 className="text-xs sm:text-sm font-semibold text-white/40 uppercase tracking-wider flex items-center gap-2">
+                                <h2 className="text-xs sm:text-sm font-medium text-[var(--color-text-secondary)] uppercase tracking-wider flex items-center gap-2">
                                     Settings
-                                    <span className="hidden sm:inline-block px-1.5 py-0.5 bg-white/5 border border-white/10 rounded text-[9px] font-mono text-white/20">Alt + S</span>
+                                    <span className="hidden sm:inline-block px-1.5 py-0.5 bg-white/[0.04] border border-[var(--color-line)] rounded text-[9px] font-mono text-[var(--color-text-secondary)]">Alt + S</span>
                                 </h2>
                             </div>
                             <nav className="flex sm:flex-col px-3 py-2 sm:py-4 gap-1.5 sm:space-y-1 overflow-x-auto">
@@ -148,10 +148,10 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                                         <button
                                             key={tab.name}
                                             onClick={() => setActiveTab(tab.name as Tab)}
-                                            className={`flex-1 sm:w-full flex items-center justify-center sm:justify-start gap-2 sm:gap-3 px-3 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm transition-all duration-200 whitespace-nowrap ${
+                                            className={`flex-1 sm:w-full flex items-center justify-center sm:justify-start gap-2 sm:gap-3 px-3 py-2 sm:py-2.5 rounded-[9px] text-xs sm:text-sm transition-all duration-200 whitespace-nowrap ${
                                                 isActive
-                                                    ? "bg-white/10 text-white font-medium shadow-sm"
-                                                    : "text-white/50 hover:text-white hover:bg-white/5"
+                                                    ? "bg-white/[0.08] text-white font-medium shadow-sm"
+                                                    : "text-[var(--color-text-secondary)] hover:text-white hover:bg-white/[0.08]"
                                             }`}
                                         >
                                             <Icon size={16} strokeWidth={isActive ? 2.5 : 2} />
@@ -163,15 +163,15 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                         </div>
  
                         {/* Content Area */}
-                        <div className="flex-1 relative flex flex-col bg-[#282828]">
+                        <div className="flex-1 relative flex flex-col bg-[#1B1B1B]">
                             {/* Header / Close */}
-                            <div className="h-14 flex items-center justify-between px-8 border-b border-white/5">
-                                <h3 className="text-sm font-medium text-white/90">
+                            <div className="h-14 flex items-center justify-between px-8 border-b border-[var(--color-line)]">
+                                <h3 className="text-sm font-medium text-white">
                                     {activeTab}
                                 </h3>
                                 <button
                                     onClick={onClose}
-                                    className="p-1 px-2 text-white/30 hover:text-white hover:bg-white/10 rounded-md transition-colors"
+                                    className="p-1 px-2 text-[var(--color-text-secondary)] hover:text-white hover:bg-white/[0.12] rounded-md transition-colors"
                                 >
                                     <X size={18} />
                                 </button>
@@ -242,9 +242,9 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                                         ].map((item, idx) => (
                                             <div 
                                                 key={item.label}
-                                                className="flex items-center justify-between py-3 border-b border-white/5 last:border-0"
+                                                className="flex items-center justify-between py-3 border-b border-[var(--color-line)] last:border-0"
                                             >
-                                                <span className="text-sm text-white/80 font-medium">
+                                                <span className="text-sm text-white font-medium">
                                                     {item.label}
                                                 </span>
                                                 {item.type === "select" ? (
@@ -301,26 +301,26 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                                             }
                                         ].map((section) => (
                                             <div key={section.title} className="space-y-2">
-                                                <h4 className="text-[10px] font-bold text-white/30 uppercase tracking-[0.1em] mb-3">
+                                                <h4 className="text-[10px] font-medium text-[var(--color-text-secondary)] uppercase tracking-[0.1em] mb-3">
                                                     {section.title}
                                                 </h4>
                                                 <div className="space-y-1">
                                                     {section.items.map((item) => (
                                                         <div
                                                             key={item.label}
-                                                            className="flex items-center justify-between py-2 border-b border-white/5 last:border-0"
+                                                            className="flex items-center justify-between py-2 border-b border-[var(--color-line)] last:border-0"
                                                         >
-                                                            <span className="text-sm text-white/70">
+                                                            <span className="text-sm text-[var(--color-text-secondary)]">
                                                                 {item.label}
                                                             </span>
                                                             <div className="flex gap-1.5 flex-wrap justify-end">
                                                                 {item.key.split(" / ").map((variant, vIdx) => (
                                                                     <div key={vIdx} className="flex gap-1 items-center">
-                                                                        {vIdx > 0 && <span className="text-[10px] text-white/20">or</span>}
+                                                                        {vIdx > 0 && <span className="text-[10px] text-[var(--color-text-secondary)]">or</span>}
                                                                         {variant.split(" + ").map((k) => (
                                                                             <kbd
                                                                                 key={k}
-                                                                                className="px-2 py-0.5 bg-white/5 rounded border border-white/10 text-[10px] text-white/50 font-mono shadow-sm"
+                                                                                className="px-2 py-0.5 bg-white/[0.04] rounded border border-[var(--color-line)] text-[10px] text-[var(--color-text-secondary)] font-mono shadow-sm"
                                                                             >
                                                                                 {k}
                                                                             </kbd>

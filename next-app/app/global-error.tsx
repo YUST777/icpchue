@@ -15,7 +15,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
                 <div style={{ maxWidth: 360, padding: 24 }}>
                     <h1 style={{ fontSize: 20, margin: '0 0 8px' }}>Something went wrong</h1>
                     <p style={{ fontSize: 14, color: 'rgba(255,255,255,.55)', margin: '0 0 20px' }}>We logged the problem. Please try again.</p>
-                    <button type="button" onClick={() => reset()} style={{ border: 0, borderRadius: 12, padding: '10px 20px', background: '#E8C15A', color: '#000', fontWeight: 700, cursor: 'pointer' }}>
+                    <button type="button" onClick={() => reset()} style={{ border: 0, borderRadius: 12, padding: '10px 20px', background: '#ededed', color: '#000', fontWeight: 700, cursor: 'pointer' }}>
                         Try again
                     </button>
                 </div>

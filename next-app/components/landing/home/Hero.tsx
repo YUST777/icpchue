@@ -129,7 +129,7 @@ export default function Hero() {
                 <p className={styles.lede}>{t.lede}</p>
                 <div className={styles.actions}>
                     <Link href="/register" className={styles.primary}>{t.join}</Link>
-                    <a href="#log" className={styles.quiet}>{t.see}</a>
+                    <a href="#path" className={styles.quiet}>{t.see}</a>
                 </div>
             </div>
             <button

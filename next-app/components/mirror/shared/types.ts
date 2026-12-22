@@ -106,6 +106,8 @@ export interface CFProblemData {
     note: string;
     tags?: string[];
     codeforcesUrl?: string;
+    /** We have no text for it: the statement is at codeforcesUrl. */
+    readElsewhere?: boolean;
 }
 
 export interface CFSubmissionStatus {
@@ -131,5 +133,10 @@ export interface CFSubmissionStatus {
     /** The server needs this account's Codeforces handle linked (or it differs) before it can record solves. */
     needsCfLink?: boolean;
     captchaUrl?: string;
+    /** Only members of this Codeforces group can submit. */
+    joinGroup?: string;
+    onJoined?: () => void;
+    /** The problem is on Vjudge: the code is copied and submitted there. */
+    vjudgeUrl?: string;
 }
 

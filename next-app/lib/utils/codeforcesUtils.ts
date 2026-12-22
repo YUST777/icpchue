@@ -1,3 +1,5 @@
+import { parseCodeforcesUrl } from './parseCodeforcesUrl';
+
 export function mapLanguageToExtension(lang: string): string {
     const map: Record<string, string> = {
         'cpp': 'cpp20',
@@ -10,6 +12,15 @@ export function mapLanguageToExtension(lang: string): string {
         'rust': 'rust'
     };
     return map[lang] || lang;
+}
+
+/** Where a sheet's problem is really judged: problem D of a mixed sheet can be 216B on Codeforces. */
+export function judgeTarget(url: string | undefined, sheet: { contestId: string; problemId: string; groupId?: string }) {
+    const cf = /codeforces\.com/.test(url || '') ? parseCodeforcesUrl(url!) : null;
+    if (cf && !cf.isSheet && (cf.type === 'problemset' || cf.type === 'contest' || cf.type === 'gym')) {
+        return { contestId: cf.contestId, problemId: cf.problemId, groupId: undefined, urlType: cf.type === 'gym' ? 'gym' : 'contest' };
+    }
+    return { ...sheet, urlType: sheet.groupId ? 'group' : 'contest' };
 }
 
 export function getSubmitUrl(contestId: string, problemId: string, urlType: string, groupId?: string): string {

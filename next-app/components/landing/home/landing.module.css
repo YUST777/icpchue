@@ -21,6 +21,7 @@
 .page [id] { scroll-margin-top: 0; }
 
 .mono { font-family: var(--lp-mono), monospace; font-size: 13px; color: var(--mute); }
+.page :is(p, .row span) { text-wrap: pretty; }
 .ascii { display: block; width: 100%; font-family: var(--lp-mono), monospace; }
 
 .pill, .primary {
@@ -70,6 +71,7 @@
 .section { padding: clamp(56px, 7vw, 104px) var(--pad) 0; }
 .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 40px; margin-bottom: 22px; }
 .head h2, .campText h2 { font-size: clamp(24px, 2.3vw, 34px); font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; }
+.head > div > p { margin-top: 6px; }
 .head p { max-width: 54ch; color: var(--dim); }
 .years { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .years button { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 18px; border: 0; background: none; color: var(--mute); font: inherit; font-size: 14px; text-align: start; cursor: pointer; transition: background-color 160ms, color 160ms; }
@@ -124,10 +126,10 @@
 .teams { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--line); }
 .teams .photo { aspect-ratio: 9 / 4; }
 
-.platform { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
+.platform { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
 .judge { display: flex; flex-direction: column; border-inline-end: 1px solid var(--line); font-family: var(--lp-mono), monospace; }
 .judgeHead { display: flex; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--line); color: var(--mute); font-size: 13px; }
-.code { flex: 1; padding: 18px 0 !important; overflow-x: auto; color: #d8d8d8; font: 400 14px/1.75 var(--lp-mono), monospace; counter-reset: line; }
+.code { flex: 1; white-space: pre; padding: 18px 0 !important; overflow-x: auto; color: #d8d8d8; font: 400 14px/1.75 var(--lp-mono), monospace; counter-reset: line; }
 .code span { display: block; padding-inline-end: 18px; }
 .code span::before { counter-increment: line; content: counter(line); display: inline-block; width: 48px; padding-inline-end: 18px; color: #6b6b6b; text-align: right; }
 .verdict { padding: 18px; border-top: 1px solid var(--line); }
@@ -136,6 +138,8 @@
 .tests i[data-ok='true'] { background: var(--yellow); }
 .verdictRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; color: var(--dim); font-size: 14px; }
 .verdictRow b { color: var(--yellow); }
+.verdictRow b[data-bad] { color: #ff7a66; }
+.tests i[data-bad='true'] { background: #ff5a43; }
 .verdictRow .primary { font-family: var(--lp-sans), sans-serif; }
 .features { display: grid; grid-template-columns: 1fr 1fr; }
 .features li { padding: 20px 22px; border-bottom: 1px solid var(--line); }
@@ -176,11 +180,58 @@
 
 .sessions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--line); }
 .sessions li { display: flex; flex-direction: column; gap: 4px; padding-bottom: 18px; background: var(--bg); }
-.sessions li > :not(canvas) { padding-inline: 18px; }
-.sessions canvas { height: auto; aspect-ratio: 16 / 9; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.sessions li > :not(:first-child) { padding-inline: 18px; }
+.sessions li > :first-child { height: auto; aspect-ratio: 16 / 9; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
 .more { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; padding-block: 8px; }
 .page .more { color: var(--yellow); }
 .more:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* The way: the open corner above the climb explains the stop the person stands on */
+.climb { position: relative; }
+.climb canvas { position: absolute; inset: 0; height: 100%; }
+.climb .walker { inset: 0 auto auto 0; pointer-events: none; will-change: transform; }
+.climb button { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100% - 24px); width: 15%; padding: 56px 0 14px; border: 0; background: none; color: var(--dim); font: inherit; font-size: clamp(16px, 1.4vw, 22px); letter-spacing: -0.02em; white-space: nowrap; cursor: pointer; translate: -50% 0; transition: color 200ms; }
+.climb li[data-on='true'] > button { color: var(--yellow); }
+.climb li > div { position: absolute; top: clamp(8px, 3svh, 40px); left: 0; width: 54%; visibility: hidden; opacity: 0; translate: 0 10px; }
+.climb li[data-on='true'] > div { visibility: visible; opacity: 1; translate: none; transition: opacity 350ms, translate 350ms cubic-bezier(0.22, 1, 0.36, 1); }
+.climb h3 { font-size: clamp(36px, min(5vw, 9svh), 84px); font-weight: 500; line-height: 1; letter-spacing: -0.045em; }
+.climb p { max-width: 42ch; margin-top: clamp(10px, 2svh, 20px); color: var(--text); font-size: clamp(16px, min(1.4vw, 2.6svh), 22px); line-height: 1.45; }
+.climb li > div > a { position: static; width: auto; margin-top: clamp(14px, 2.6svh, 26px); padding: 0 20px; color: #14110a; font-size: 16px; letter-spacing: 0; translate: none; background: var(--yellow); }
+.climb li > button::before { content: ''; position: absolute; top: 24px; left: 50%; width: 64px; height: 64px; border: 2px solid transparent; border-radius: 50%; translate: -50% -50%; transition: border-color 160ms; }
+.climb li > button:hover { color: var(--text); }
+.climb li > button:hover::before { border-color: var(--text); }
+.climb li[data-next='true'] > button { color: var(--text); }
+.climb li[data-next='true'] > button::before { border-color: var(--yellow); animation: ping 1.5s ease-out infinite; }
+@keyframes ping { from { opacity: 1; scale: 0.5; } to { opacity: 0; scale: 1.5; } }
+
+/* Squares close over the panel, it changes behind them, and they open again */
+.wipe { position: absolute; inset: -1px; z-index: 2; display: grid; grid-template: repeat(9, 1fr) / repeat(24, 1fr); pointer-events: none; }
+.wipe i { margin: 0 -0.5px -0.5px 0; background: var(--tint, var(--bg)); opacity: 0; animation: square 460ms step-end var(--wait) both; }
+@keyframes square { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+.blank { display: flex !important; align-items: center; white-space: pre; }
+.blank input { flex: 0 1 230px; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--yellow); border-radius: 6px; background: #14110a; color: var(--yellow); font: inherit; }
+.blank input::placeholder { color: #8a6d22; }
+.problem { display: flex; flex-direction: column; padding: clamp(22px, 3vw, 44px); }
+.problem h3 { font-size: clamp(30px, 3.6vw, 56px); font-weight: 500; line-height: 1; letter-spacing: -0.04em; }
+.problem > p { max-width: 44ch; margin-top: 16px; font-size: 17px; }
+.problem table { width: min(100%, 300px); margin: 22px 0 0; border-collapse: collapse; font-family: var(--lp-mono), monospace; font-size: 15px; text-align: start; }
+.problem th, .problem td { padding: 8px 0; border-bottom: 1px solid var(--line); font-weight: 400; text-align: start; }
+.problem th { color: var(--mute); }
+.page .problem .after { margin-top: auto; padding-top: 24px; color: var(--dim); font-size: 15px; }
+.after b { color: var(--text); }
+.page .after a { display: inline-flex; align-items: center; gap: 6px; color: var(--yellow); }
+.after a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.questions { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(24px, 6vw, 100px); align-items: center; }
+.questions h2 { margin-bottom: 18px; color: var(--dim); font-size: clamp(18px, 1.5vw, 22px); font-weight: 400; }
+.questions details { border-top: 1px solid var(--line); }
+.questions details:last-child { border-bottom: 1px solid var(--line); }
+.questions summary { padding: clamp(10px, 2svh, 20px) 0; font-size: clamp(22px, min(2.7vw, 5svh), 42px); line-height: 1.15; letter-spacing: -0.03em; list-style: none; cursor: pointer; transition: color 160ms; }
+.questions summary::-webkit-details-marker { display: none; }
+.questions summary:hover, .questions details[open] summary { color: var(--yellow); }
+.questions details p { max-width: 52ch; padding-bottom: clamp(12px, 2.4svh, 24px); color: var(--text); font-size: 18px; }
+.questions canvas { height: min(62svh, 560px); }
 
 .camp { margin-top: clamp(64px, 8vw, 120px); border-block: 1px solid var(--line); }
 .snow { height: clamp(300px, 44vw, 620px); }
@@ -206,6 +257,49 @@
 .footer canvas { height: 0; min-height: 100%; }
 .legal { grid-column: 1 / -1; padding: 18px var(--pad); border-top: 1px solid var(--line); color: var(--mute); font-size: 13px; }
 
+/* globals.css cuts every animation short for reduced motion, which Linux reports whenever window effects are off.
+   The page has its own pause button, so these keep their time, like the drawings do. */
+@media (prefers-reduced-motion: reduce) {
+  .page .climb li[data-next='true'] > button::before { animation-duration: 1.5s !important; animation-iteration-count: infinite !important; }
+  .page .wipe i { animation-duration: 460ms !important; }
+  .page .climb li[data-on='true'] > div { transition-duration: 350ms !important; }
+}
+
+/* On desktop a section's content is a bit smaller than the screen, with empty space around it. A small scroll
+   either way still shows all of it and nothing of its neighbours. */
+@media (min-width: 1101px) {
+  .page { --fit: 80svh; --tall: 118svh; --edge: calc((var(--tall) - var(--fit)) / 2); }
+  .screen, .live { scroll-margin-top: calc((100svh - var(--tall)) / 2); }
+  .screen { display: flex; flex-direction: column; justify-content: center; min-height: var(--tall); padding-block: var(--edge); }
+  .live { height: var(--tall); max-height: none; margin-top: 0; padding-block: var(--edge); }
+  .screen:has(.grow) { height: var(--tall); min-height: 0; }
+  .grow { flex: 0 1 820px; min-height: 0; }
+  .log .row { padding-block: clamp(7px, 1.6svh, 18px); }
+  .years button { padding-block: clamp(10px, 1.8svh, 18px); }
+  .teams { grid-template-rows: repeat(4, minmax(0, 1fr)); }
+  .teams .photo { height: 100%; aspect-ratio: auto; }
+  .sessions { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .sessions li { min-height: 0; padding-bottom: clamp(8px, 1.6svh, 18px); }
+  .sessions li > :first-child { flex: 1; height: 0; min-height: 0; aspect-ratio: auto; }
+  .platform > * { min-height: 0; }
+  .code { padding-block: clamp(8px, 1.6svh, 18px) !important; font-size: clamp(12px, 1.75svh, 15px); line-height: 1.6; }
+  .side { display: flex; flex-direction: column; }
+  .badges { display: flex; flex: 1; flex-direction: column; padding-block: clamp(12px, 2.4svh, 22px); }
+  .badges ul { grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(5, minmax(0, 1fr)); flex: 1; min-height: 0; margin-top: 8px; }
+  .badges li { position: relative; min-height: 0; aspect-ratio: auto; }
+  .badges img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4px; object-fit: contain; }
+  .features li { padding-block: clamp(10px, 2svh, 20px); }
+  .slide { min-height: min(620px, 66svh); }
+  .camp { display: flex; flex-direction: column; height: 100svh; margin-block: 9svh; }
+  .snow { flex: 1; height: 0; min-height: 0; }
+}
+@media (min-width: 1101px) and (max-height: 700px) {
+  .page { --fit: 92svh; }
+}
+@media (min-width: 1101px) and (max-height: 640px) {
+  .log .row { padding-block: 5px; }
+  .code { font-size: 11px; line-height: 1.45; }
+}
 @media (max-width: 1100px) {
   .footer { grid-template-columns: minmax(0, 1fr); }
   .footer canvas { order: -1; height: 320px; min-height: 0; }
@@ -218,6 +312,17 @@
 }
 @media (max-width: 860px) {
   .links { display: none; }
+  .wideOnly, .walker, .climb li > button::before { display: none !important; }
+  .wipe { grid-template: repeat(27, 1fr) / repeat(8, 1fr); }
+  .problem { order: -1; border-bottom: 1px solid var(--line); }
+  .climb { height: 1120px; margin-top: 28px; }
+  .climb button { left: 17%; top: calc(var(--ty) * 100% - 12px); width: auto; padding: 0; color: var(--yellow); font-size: 14px; letter-spacing: 0; translate: none; pointer-events: none; }
+  .climb li[data-next='true'] > button { color: var(--yellow); }
+  .climb li > div { top: calc(var(--ty) * 100% + 10px); left: 17%; width: 83%; visibility: visible; opacity: 1; translate: none; }
+  .climb h3 { font-size: 23px; line-height: 1.25; letter-spacing: -0.03em; }
+  .climb p { margin-top: 4px; color: var(--dim); font-size: 15px; line-height: 1.4; }
+  .questions { grid-template-columns: minmax(0, 1fr); }
+  .questions canvas { display: none; }
   .pitch { align-self: end; width: 100%; padding: 0 var(--pad) 40px; }
   .pitch h1 { font-size: clamp(34px, min(10.4vw, 6.4svh), 64px); }
   .pause { top: 76px; bottom: auto; }
@@ -254,6 +359,6 @@
   /* Stacked for every number, so the page does not jump when the view changes */
   .count { flex-direction: column; align-items: start; gap: 14px; }
   .sessions li { padding-bottom: 14px; }
-  .sessions li > :not(canvas) { padding-inline: 12px; }
+  .sessions li > :not(:first-child) { padding-inline: 12px; }
   .code { font-size: 12.5px; }
 }

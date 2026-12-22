@@ -44,7 +44,7 @@ function PrivacyToggle({
                         aria-label={label}
                         className="sr-only peer"
                     />
-                    <span className="relative block h-6 w-11 rounded-full border border-white/10 bg-white/[0.12] transition-colors peer-checked:border-[#E8C15A]/50 peer-checked:bg-[#E8C15A] peer-focus-visible:ring-2 peer-focus-visible:ring-[#E8C15A]/60 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--color-surface)] peer-disabled:opacity-50 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform after:content-[''] peer-checked:after:translate-x-5" />
+                    <span className="relative block h-6 w-11 rounded-full border border-[var(--color-line)] bg-white/[0.08] transition-colors peer-checked:border-[#E8C15A]/50 peer-checked:bg-[#E8C15A] peer-focus-visible:ring-2 peer-focus-visible:ring-[#E8C15A]/60 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--color-surface)] peer-disabled:opacity-50 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform after:content-[''] peer-checked:after:translate-x-5" />
                 </label>
             </div>
         </div>

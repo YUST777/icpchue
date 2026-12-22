@@ -34,7 +34,7 @@ export default function GoogleAnalytics() {
 
   return (
     <>
-      <Script id="google-analytics-init" strategy="afterInteractive">
+      <Script id="google-analytics-init" strategy="lazyOnload">
         {`window.dataLayer = window.dataLayer || [];
 function gtag(){window.dataLayer.push(arguments);}
 window.gtag = gtag;
@@ -44,7 +44,7 @@ gtag('config', ${JSON.stringify(measurementId)}, { send_page_view: false });`}
       <Script
         id="google-analytics"
         src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`}
-        strategy="afterInteractive"
+        strategy="lazyOnload"
       />
     </>
   );

@@ -28,7 +28,7 @@ export default function WordBanner({ words, effect }: { words: string[]; effect:
             const mask = document.createElement('canvas');
             mask.width = cols;
             mask.height = rows;
-            const g = mask.getContext('2d')!;
+            const g = mask.getContext('2d', { willReadFrequently: true })!;
             g.scale(1 / cw, 1 / ch);
             g.textAlign = 'center';
             g.textBaseline = 'middle';

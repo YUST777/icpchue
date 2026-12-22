@@ -1,6 +1,6 @@
-import type { Look } from './Board';
+import type { Look } from './person';
 import type { featureArt } from './featureArt';
-import type { Picture } from './SessionArt';
+import type { Picture } from '@/components/ui/Art';
 
 export interface LogEntry {
     date: string;
@@ -138,6 +138,24 @@ export const mentors: typeof board = [
     { name: 'Mohamed Gabr', role: 'Mentor', look: 'plain' },
 ];
 
+/** What the contest is, then the way of one member to it, first step to last. */
+export const path = [
+    { name: 'The contest', title: 'What is the ICPC?', what: 'The biggest programming contest for university students in the world. Three teammates share one computer for five hours. The team that solves the most problems wins.' },
+    { name: 'Hello World', title: 'You start from zero', what: 'You write your first program in C++. Nobody expects you to know anything.' },
+    { name: 'Level 0', title: 'You learn the language', what: 'Conditions, loops, arrays, strings and functions. Live sessions, a sheet to practise on, and a contest to test yourself.' },
+    { name: 'Level 1', title: 'You learn the tools', what: 'The STL and the algorithms that turn a slow answer into a fast one.' },
+    { name: 'Level 2', title: 'You solve the hard ones', what: 'Graphs, trees and dynamic programming: the problems that decide who wins.' },
+    { name: 'ECPC', title: 'You compete for Horus', what: 'The ECPC is the ICPC of Egypt. Your team sits against universities from all over the country, and the best go on to the Arab and African championship.' },
+];
+
+export const questions = [
+    { ask: 'Do I need experience?', answer: 'No. Level 0 starts at your first line of C++, and a mentor follows you from there.' },
+    { ask: 'Is it free?', answer: 'Yes. The training and the platform are free.' },
+    { ask: 'Can other faculties join?', answer: 'Yes. Any Horus University student can join, from any faculty.' },
+    { ask: 'What if I miss a session?', answer: 'It is recorded. Every session stays in the library, split into chapters.' },
+    { ask: 'How do I start?', answer: 'Press Join ICPC HUE, confirm your university email, and fill in one form.' },
+];
+
 /** What another community gets with the platform, one slide each. */
 export const features: { name: string; what: string; art: keyof typeof featureArt }[] = [
     { name: 'Online judge', what: 'Members write code in the browser, submit, and get a verdict next to the problem.', art: 'judge' },
@@ -172,12 +190,26 @@ export const badges = [
 ];
 
 export const copy = {
-    nav: { log: 'What we did', platform: 'Platform', communities: 'For communities', login: 'Sign in', dashboard: 'Dashboard' },
+    nav: { path: 'The path', platform: 'Platform', log: 'What we did', questions: 'Questions', login: 'Sign in', dashboard: 'Dashboard' },
     eye: 'The Eye of Horus drawn in blue code characters. It looks where you point.',
     pause: 'Pause animation', play: 'Play animation',
     h1: 'Competitive programming at Horus University.',
-    lede: 'From your first line of C++ to the ECPC.',
-    join: 'Join ICPC HUE', see: 'See what we did',
+    lede: 'We are students who teach students to solve problems with code, from the first line of C++ to the ECPC, the national university contest.',
+    join: 'Join ICPC HUE', see: 'See how it works',
+    pathTitle: 'From zero to the ECPC', pathNote: 'Click a stop to walk there.',
+    questionsTitle: 'Before you join',
+    solve: {
+        open: 'Solve one now', back: 'Back to the demo',
+        title: 'Handshakes', story: 'There are n people in a room. Everyone shakes hands with everyone else exactly once. How many handshakes is that?',
+        output: 'Answer', examples: [['2', '1'], ['4', '6'], ['5', '10']],
+        hint: 'Write one line of C++ that uses n. We run it on 24 tests, up to a billion people.',
+        placeholder: 'your answer', input: 'Your answer, a C++ expression that uses n',
+        ready: 'Finish line 7, then submit.',
+        compile: 'Compilation error.', compileHint: 'Use n, numbers, + - * / % and brackets.',
+        wrong: 'Wrong answer on test', crash: 'Runtime error on test', expected: 'expected', got: 'got',
+        won: 'Solved.',
+        more: (problems?: number) => (problems ? `${problems} more are waiting` : 'More are waiting'),
+    },
     logTitle: 'What we did', logHint: 'Move over the photo to see through it.',
     season: 'Season',
     live: {
@@ -188,13 +220,13 @@ export const copy = {
         submissions: { tab: 'Submissions', label: 'submissions since we launched.', note: 'How it grew over the last 90 days, day by day.' },
         practice: { tab: 'Hours of practice', label: 'hours spent solving on the site.', note: 'Each mark below is one hour.' },
     },
-    teamsTitle: '16 teams at ECPC 2026', teamsNote: 'Horus University had never sent one before.', teamAlt: 'ECPC 2026 team',
-    platformTitle: 'We built the judge, too', platformNote: 'icpchue.com is written and run by students. Read a problem, write the code, get a verdict, all on one page.',
+    teamsTitle: '16 teams at ECPC 2026', teamsNote: 'In our first year. Horus University had never sent one before.', teamAlt: 'ECPC 2026 team',
+    platformTitle: 'You practise on our own judge', platformNote: 'Students built it. Read a problem, write the code, get a verdict, all on one page.',
     submit: 'Submit', running: 'Running test', accepted: 'Accepted', tests: 'tests passed', again: 'Submit again', demo: 'Try it. This one is a demo.',
-    features: { problems: 'problems across three levels', members: 'members on the site', trainees: 'trainees with a mentor', submissions: 'submissions since we launched' },
+    features: { problems: 'problems across three levels', trainees: 'trainees with a mentor' },
     badgesTitle: '45 badges to earn', badgesNote: 'For solving, streaks, finishing sheets and climbing on Codeforces.',
-    sessionsTitle: 'Level 0, this season', sessionsNote: 'Eight sessions, live, then recorded. No experience needed.', sessionsAll: 'Session library',
-    boardTitle: 'Meet our team', boardNote: 'Point at someone to meet them.', boardAll: 'One family',
+    sessionsTitle: 'You learn it live, with us', sessionsNote: 'Level 0 this season: eight sessions, all recorded.', sessionsAll: 'Session library',
+    boardTitle: 'Meet our team', boardNote: 'Pick someone to meet them.', boardAll: 'One family',
     communityTitle: 'Have a community? Bring it here.',
     communityButton: 'Talk to us', communitySubject: 'Our community on ICPC HUE',
     communityList: 'Features', next: 'Next',
@@ -202,7 +234,7 @@ export const copy = {
     announcement: 'Announcement',
     keys: 'Three keyboard keys marked C++, ICPC and </>, drawn in code characters and turning over water.',
     footer: [
-        { name: 'Site', links: [['What we did', '#log'], ['Platform', '#platform'], ['Sessions', '/sessions'], ['Devlog', '/devlog']] },
+        { name: 'Site', links: [['The path', '#path'], ['Platform', '#platform'], ['What we did', '#log'], ['Sessions', '/sessions'], ['Devlog', '/devlog']] },
         { name: 'Join', links: [['Create an account', '/register'], ['Apply', '/apply'], ['For communities', '#communities'], ['Sign in', '/login']] },
         { name: 'Legal', links: [['Privacy', '/privacy'], ['Terms', '/terms'], ['Security', '/security.txt']] },
     ],

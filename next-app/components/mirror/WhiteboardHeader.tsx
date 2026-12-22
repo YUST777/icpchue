@@ -24,8 +24,8 @@ export default function WhiteboardHeader({
         <div className="flex h-11 items-center justify-between gap-2 border-b border-white/10 bg-[#1c1c1f] px-2 sm:px-3">
             <div className="flex min-w-0 items-center gap-2">
                 <PenTool size={15} className="shrink-0 text-[#E8C15A]" />
-                <span className="truncate text-xs font-semibold text-white sm:text-sm">Whiteboard</span>
-                {variant === 'page' && <span className="hidden text-[10px] text-white/40 sm:inline">{boardId}</span>}
+                <span className="truncate text-xs font-medium text-white sm:text-sm">Whiteboard</span>
+                {variant === 'page' && <span className="hidden text-[10px] text-white/55 sm:inline">{boardId}</span>}
             </div>
             <div className="flex shrink-0 items-center gap-0.5">
                 <button type="button" onClick={onFit} className={controlClass} title="Fit drawing to view" aria-label="Fit drawing to view"><Scan size={16} /></button>

@@ -136,10 +136,10 @@ export default function SolutionView({ contestId, problemId, sheetSlug, levelSlu
 
     if (loading) {
         return (
-            <div className="flex-1 bg-[#0B0B0C] p-3 sm:p-4 md:p-5 flex flex-col items-center justify-center" role="status" aria-label="Loading solution video">
+            <div className="flex-1 bg-[var(--color-page)] p-3 sm:p-4 md:p-5 flex flex-col items-center justify-center" role="status" aria-label="Loading solution video">
                 <div className="w-full max-w-4xl space-y-6">
-                    <div className="aspect-video w-full rounded-xl bg-[#121214] border border-white/10 relative overflow-hidden flex items-center justify-center">
-                        <div className="w-14 h-14 rounded-full bg-white/5 border border-white/10 flex items-center justify-center">
+                    <div className="aspect-video w-full rounded-[9px] bg-[var(--color-surface)] border border-[var(--color-line)] relative overflow-hidden flex items-center justify-center">
+                        <div className="w-14 h-14 rounded-full bg-white/[0.04] border border-[var(--color-line)] flex items-center justify-center">
                             <Skeleton className="w-5 h-5 rounded-md" />
                         </div>
                     </div>
@@ -148,7 +148,7 @@ export default function SolutionView({ contestId, problemId, sheetSlug, levelSlu
                             <Skeleton className="h-3.5 w-48 rounded" />
                             <Skeleton className="h-3 w-32 rounded" />
                         </div>
-                        <Skeleton className="h-10 w-40 rounded-xl" />
+                        <Skeleton className="h-10 w-40 rounded-[9px]" />
                     </div>
                 </div>
             </div>
@@ -158,9 +158,9 @@ export default function SolutionView({ contestId, problemId, sheetSlug, levelSlu
     if (error || !solutionUrl) {
         return (
             <div className="flex flex-col items-center justify-center p-12 text-center h-full">
-                <AlertCircle className="w-12 h-12 text-[#666] mb-4" />
-                <h3 className="text-xl font-bold text-white mb-2">No Solution Available</h3>
-                <p className="text-[#888] text-sm max-w-md">
+                <AlertCircle className="w-12 h-12 text-[var(--color-text-muted)] mb-4" />
+                <h3 className="text-xl font-medium text-white mb-2">No Solution Available</h3>
+                <p className="text-[var(--color-text-muted)] text-sm max-w-md">
                     {error || 'The solution video for this problem is not available yet. Check back later!'}
                 </p>
             </div>
@@ -168,13 +168,13 @@ export default function SolutionView({ contestId, problemId, sheetSlug, levelSlu
     }
 
     return (
-        <div className="flex flex-col h-full bg-[#121212]">
+        <div className="flex flex-col h-full bg-[var(--color-surface)]">
             {/* Video Player Area */}
-            <div className="flex-1 bg-[#0B0B0C] p-3 sm:p-4 md:p-5 overflow-y-auto custom-scrollbar">
+            <div className="flex-1 bg-[var(--color-page)] p-3 sm:p-4 md:p-5 overflow-y-auto custom-scrollbar">
                 <div className="min-h-full w-full flex flex-col items-center justify-center py-6">
                     <div className="w-full max-w-4xl space-y-6">
                         {/* Player Frame */}
-                        <div className="relative w-full overflow-hidden rounded-xl border border-white/10 bg-black shadow-[0_18px_50px_rgba(0,0,0,0.45)]">
+                        <div className="relative w-full overflow-hidden rounded-[9px] border border-[var(--color-line)] bg-black shadow-[0_18px_50px_rgba(0,0,0,0.45)]">
                             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.06),_transparent_55%)] pointer-events-none" />
                             <div className="aspect-video w-full">
                                 <iframe
@@ -190,39 +190,39 @@ export default function SolutionView({ contestId, problemId, sheetSlug, levelSlu
                         {/* Controls & Feedback Row */}
                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-1">
                             {/* Tips */}
-                            <div className="flex flex-col gap-1 text-[11px] text-white/40">
+                            <div className="flex flex-col gap-1 text-[11px] text-[var(--color-text-secondary)]">
                                 <span>Best viewed in full screen for clarity.</span>
                                 <span>Quality adapts automatically to your connection.</span>
                             </div>
 
                             {/* Like / Dislike Buttons */}
-                            <div className="flex items-center gap-2 bg-white/5 p-1 rounded-xl border border-white/5">
+                            <div className="flex items-center gap-2 bg-white/[0.04] p-1 rounded-[9px] border border-[var(--color-line)]">
                                 <button
                                     onClick={() => handleRate(1)}
                                     disabled={ratingLoading}
                                     className={`group flex items-center gap-2 px-4 py-2 rounded-lg transition-all active:scale-95 ${
                                         stats.userRating === 1 
-                                            ? 'bg-[#2cbb5d]/20 text-[#2cbb5d] border border-[#2cbb5d]/30' 
-                                            : 'hover:bg-white/5 text-[#888] hover:text-white'
+                                            ? 'bg-[#4ADE80]/20 text-[#4ADE80] border border-[#4ADE80]/30' 
+                                            : 'hover:bg-white/[0.08] text-[var(--color-text-muted)] hover:text-white'
                                     }`}
                                 >
-                                    <ThumbsUp size={16} className={stats.userRating === 1 ? 'fill-[#2cbb5d]' : 'group-hover:scale-110 transition-transform'} />
-                                    <span className="text-sm font-bold tabular-nums">{stats.likes}</span>
+                                    <ThumbsUp size={16} className={stats.userRating === 1 ? 'fill-[#4ADE80]' : 'group-hover:scale-110 transition-transform'} />
+                                    <span className="text-sm font-medium tabular-nums">{stats.likes}</span>
                                 </button>
 
-                                <div className="w-px h-6 bg-white/10" />
+                                <div className="w-px h-6 bg-white/[0.08]" />
 
                                 <button
                                     onClick={() => handleRate(-1)}
                                     disabled={ratingLoading}
                                     className={`group flex items-center gap-2 px-4 py-2 rounded-lg transition-all active:scale-95 ${
                                         stats.userRating === -1 
-                                            ? 'bg-[#ef4743]/20 text-[#ef4743] border border-[#ef4743]/30' 
-                                            : 'hover:bg-white/5 text-[#888] hover:text-white'
+                                            ? 'bg-[#FF7A66]/20 text-[#FF7A66] border border-[#FF7A66]/30' 
+                                            : 'hover:bg-white/[0.08] text-[var(--color-text-muted)] hover:text-white'
                                     }`}
                                 >
-                                    <ThumbsDown size={16} className={stats.userRating === -1 ? 'fill-[#ef4743]' : 'group-hover:scale-110 transition-transform'} />
-                                    <span className="text-sm font-bold tabular-nums">{stats.dislikes}</span>
+                                    <ThumbsDown size={16} className={stats.userRating === -1 ? 'fill-[#FF7A66]' : 'group-hover:scale-110 transition-transform'} />
+                                    <span className="text-sm font-medium tabular-nums">{stats.dislikes}</span>
                                 </button>
 
                                 {ratingLoading && (

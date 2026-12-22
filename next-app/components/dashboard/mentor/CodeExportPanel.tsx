@@ -36,7 +36,7 @@ const FORMATS: { id: ExportFormat; title: string; sub: string; icon: React.React
     { id: 'single', title: 'Single file', sub: 'All code with headers, easy to diff', icon: <FileCode2 size={18} /> },
 ];
 
-const RING = 'peer-focus-visible:ring-2 peer-focus-visible:ring-[#E8C15A]/70 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[#0F0F11]';
+const RING = 'peer-focus-visible:ring-2 peer-focus-visible:ring-[#E8C15A]/70 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--color-surface)]';
 
 function CheckBox({
     checked,
@@ -87,7 +87,7 @@ function CheckBox({
 function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
     return (
         <label className={`relative flex items-center justify-between gap-3 select-none ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer group'}`}>
-            <span className={`text-[13px] ${disabled ? 'text-white/50' : 'text-white/75 group-hover:text-white'} transition-colors`}>{label}</span>
+            <span className={`text-[13px] ${disabled ? 'text-[var(--color-text-secondary)]' : 'text-[var(--color-text-secondary)] group-hover:text-white'} transition-colors`}>{label}</span>
             <input
                 type="checkbox"
                 role="switch"
@@ -105,7 +105,7 @@ function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (v: 
 
 function verdictTone(e: ExportCodeEntry) {
     if (e.status === 'SOLVED') return 'text-[#E8C15A] bg-[#E8C15A]/10 border-[#E8C15A]/25';
-    if (e.status === 'DRAFT') return 'text-white/45 bg-white/5 border-white/10';
+    if (e.status === 'DRAFT') return 'text-[var(--color-text-secondary)] bg-white/[0.04] border-[var(--color-line)]';
     if (e.status === 'WRONG_ANSWER') return 'text-red-300 bg-red-500/10 border-red-500/25';
     return 'text-amber-300 bg-amber-500/10 border-amber-500/25';
 }
@@ -228,24 +228,24 @@ export function CodeExportPanel({ trainee, catalog }: Props) {
                     aria-modal="true"
                     aria-label="Export trainee code"
                 >
-                    <div className="w-full sm:max-w-5xl max-h-[94dvh] sm:max-h-[86dvh] flex flex-col bg-[#0F0F11] border border-white/[0.09] rounded-t-3xl sm:rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.8)] overflow-hidden">
+                    <div className="w-full sm:max-w-5xl max-h-[94dvh] sm:max-h-[86dvh] flex flex-col bg-[var(--color-surface)] border border-[var(--color-line)] rounded-t-[12px] sm:rounded-[12px] shadow-[0_24px_80px_rgba(0,0,0,0.8)] overflow-hidden">
                         {/* Header */}
-                        <div className="flex items-center gap-3 px-5 py-4 border-b border-white/[0.06] shrink-0">
-                            <div className="w-10 h-10 rounded-xl border text-white/60 flex items-center justify-center shrink-0">
+                        <div className="flex items-center gap-3 px-5 py-4 border-b border-[var(--color-line)] shrink-0">
+                            <div className="w-10 h-10 rounded-[9px] border text-[var(--color-text-secondary)] flex items-center justify-center shrink-0">
                                 <Download size={18} />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <h2 className="text-base font-semibold text-white leading-tight">Export code</h2>
-                                <p className="text-xs text-white/50 truncate">
-                                    {trainee.name} <span className="text-white/25">/</span> {trainee.studentId}
-                                    {trainee.handle ? <span className="text-white/35"> / {trainee.handle}</span> : null}
+                                <h2 className="text-base font-medium text-white leading-tight">Export code</h2>
+                                <p className="text-xs text-[var(--color-text-secondary)] truncate">
+                                    {trainee.name} <span className="text-[var(--color-text-secondary)]">/</span> {trainee.studentId}
+                                    {trainee.handle ? <span className="text-[var(--color-text-secondary)]"> / {trainee.handle}</span> : null}
                                 </p>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setOpen(false)}
                                 aria-label="Close"
-                                className={`${SMALL_BTN} w-11 h-11 sm:w-9 sm:h-9 shrink-0 flex items-center justify-center rounded-xl hover:bg-white/[0.07] active:scale-95 text-white/55 hover:text-white transition-[color,background-color,border-color,opacity,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70`}
+                                className={`${SMALL_BTN} w-11 h-11 sm:w-9 sm:h-9 shrink-0 flex items-center justify-center rounded-[9px] hover:bg-white/[0.08] active:scale-95 text-[var(--color-text-secondary)] hover:text-white transition-[color,background-color,border-color,opacity,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70`}
                             >
                                 <X size={16} />
                             </button>
@@ -254,9 +254,9 @@ export function CodeExportPanel({ trainee, catalog }: Props) {
                         {/* Body: single column on mobile, two panes from lg */}
                         <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)]">
                             {/* Left: format, options, summary */}
-                            <div className="p-5 space-y-6 lg:overflow-y-auto lg:border-r border-white/[0.06] [scrollbar-width:thin]">
+                            <div className="p-5 space-y-6 lg:overflow-y-auto lg:border-r border-[var(--color-line)] [scrollbar-width:thin]">
                                 <section>
-                                    <h3 className="text-[11px] font-mono text-white/40 mb-2.5">Format</h3>
+                                    <h3 className="text-[11px] font-mono text-[var(--color-text-secondary)] mb-2.5">Format</h3>
                                     <div role="radiogroup" aria-label="Export format" className="space-y-2">
                                         {FORMATS.map((f) => (
                                             <label key={f.id} className="relative block cursor-pointer group">
@@ -271,12 +271,12 @@ export function CodeExportPanel({ trainee, catalog }: Props) {
                                                     className="peer sr-only !min-h-0 !min-w-0"
                                                 />
                                                 <div
-                                                    className={`flex items-center gap-3 p-3 rounded-2xl border border-white/[0.08] bg-white/[0.02] transition-[color,background-color,border-color,opacity,transform] group-hover:bg-white/[0.05] group-active:scale-[0.99] peer-focus-visible:ring-2 peer-focus-visible:ring-[#E8C15A]/70 peer-checked:border-[#E8C15A]/60 peer-checked:bg-[#E8C15A]/[0.08] ${format === f.id ? 'text-[#E8C15A]' : 'text-white/55'}`}
+                                                    className={`flex items-center gap-3 p-3 rounded-[12px] border border-[var(--color-line)] bg-white/[0.04] transition-[color,background-color,border-color,opacity,transform] group-hover:bg-white/[0.08] group-active:scale-[0.99] peer-focus-visible:ring-2 peer-focus-visible:ring-[#E8C15A]/70 peer-checked:border-[#E8C15A]/60 peer-checked:bg-[#E8C15A]/[0.08] ${format === f.id ? 'text-[#E8C15A]' : 'text-[var(--color-text-secondary)]'}`}
                                                 >
                                                     <span className="shrink-0">{f.icon}</span>
                                                     <span className="min-w-0 flex-1">
-                                                        <span className={`block text-[13px] font-semibold ${format === f.id ? 'text-white' : 'text-white/85'}`}>{f.title}</span>
-                                                        <span className="block text-[11px] text-white/45 leading-snug">{f.sub}</span>
+                                                        <span className={`block text-[13px] font-medium ${format === f.id ? 'text-white' : 'text-white'}`}>{f.title}</span>
+                                                        <span className="block text-[11px] text-[var(--color-text-secondary)] leading-snug">{f.sub}</span>
                                                     </span>
                                                     {f.tag && <span className="text-[9px] font-mono text-[#E8C15A]/80 shrink-0">{f.tag}</span>}
                                                     <span aria-hidden className={`w-4 h-4 rounded-full border-[1.5px] flex items-center justify-center shrink-0 ${format === f.id ? 'border-[#E8C15A]' : 'border-white/30'}`}>
@@ -289,21 +289,21 @@ export function CodeExportPanel({ trainee, catalog }: Props) {
                                 </section>
 
                                 <section className="space-y-3.5">
-                                    <h3 className="text-[11px] font-mono text-white/40">Options</h3>
+                                    <h3 className="text-[11px] font-mono text-[var(--color-text-secondary)]">Options</h3>
                                     <Switch on={includeMeta} onChange={setIncludeMeta} label="Verdict, attempts and date" />
                                     <Switch on={format === 'markdown' && lineNumbers} onChange={setLineNumbers} label="Line numbers (Markdown)" disabled={format !== 'markdown'} />
                                 </section>
 
                                 {/* Lead figure */}
-                                <section className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
+                                <section className="rounded-[12px] border border-[var(--color-line)] bg-white/[0.04] p-4">
                                     <div className="flex items-baseline gap-2">
-                                        <span className="text-5xl font-semibold tracking-tight text-white tabular-nums leading-none">{chosen.length}</span>
-                                        <span className="text-sm text-white/45">of {catalog.length} selected</span>
+                                        <span className="text-5xl font-medium tracking-tight text-white tabular-nums leading-none">{chosen.length}</span>
+                                        <span className="text-sm text-[var(--color-text-secondary)]">of {catalog.length} selected</span>
                                     </div>
-                                    <div className="flex gap-4 mt-3 text-[11px] text-white/50">
-                                        <span><span className="text-[#E8C15A] font-semibold">{chosenAc}</span> accepted</span>
-                                        <span><span className="text-amber-300 font-semibold">{chosen.length - chosenAc - chosenDrafts}</span> attempted</span>
-                                        <span><span className="text-white/70 font-semibold">{chosenDrafts}</span> drafts</span>
+                                    <div className="flex gap-4 mt-3 text-[11px] text-[var(--color-text-secondary)]">
+                                        <span><span className="text-[#E8C15A] font-medium">{chosenAc}</span> accepted</span>
+                                        <span><span className="text-amber-300 font-medium">{chosen.length - chosenAc - chosenDrafts}</span> attempted</span>
+                                        <span><span className="text-[var(--color-text-secondary)] font-medium">{chosenDrafts}</span> drafts</span>
                                     </div>
                                 </section>
                             </div>
@@ -311,14 +311,14 @@ export function CodeExportPanel({ trainee, catalog }: Props) {
                             {/* Right: problems fill the full height */}
                             <div className="p-5 flex flex-col min-h-0 min-w-0">
                                 <div className="flex items-center justify-between mb-3 shrink-0">
-                                    <h3 className="text-[11px] font-mono text-white/40">Problems</h3>
+                                    <h3 className="text-[11px] font-mono text-[var(--color-text-secondary)]">Problems</h3>
                                     <button
                                         type="button"
                                         onClick={() => {
                                             setSelected(new Set());
                                             setDone('');
                                         }}
-                                        className={`${SMALL_BTN} text-xs text-white/50 hover:text-white px-2 py-1 rounded-md hover:bg-white/[0.06] active:scale-95 transition-[color,background-color,border-color,opacity,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70`}
+                                        className={`${SMALL_BTN} text-xs text-[var(--color-text-secondary)] hover:text-white px-2 py-1 rounded-md hover:bg-white/[0.08] active:scale-95 transition-[color,background-color,border-color,opacity,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70`}
                                     >
                                         Clear
                                     </button>
@@ -329,31 +329,31 @@ export function CodeExportPanel({ trainee, catalog }: Props) {
                                             key={q}
                                             type="button"
                                             onClick={() => quickPick(q)}
-                                            className={`${SMALL_BTN} px-3 py-1.5 rounded-full text-xs text-white/65 hover:text-white bg-white/[0.04] hover:bg-white/[0.09] active:scale-95 border border-white/[0.08] transition-[color,background-color,border-color,opacity,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70`}
+                                            className={`${SMALL_BTN} px-3 py-1.5 rounded-full text-xs text-[var(--color-text-secondary)] hover:text-white bg-white/[0.04] hover:bg-white/[0.12] active:scale-95 border border-[var(--color-line)] transition-[color,background-color,border-color,opacity,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70`}
                                         >
-                                            {label} <span className="text-white/35 ml-1 tabular-nums">{counts[q]}</span>
+                                            {label} <span className="text-[var(--color-text-secondary)] ml-1 tabular-nums">{counts[q]}</span>
                                         </button>
                                     ))}
                                 </div>
 
-                                <div className="rounded-2xl border border-white/[0.07] bg-black/30 overflow-y-auto max-h-72 lg:max-h-none lg:flex-1 min-h-0 [scrollbar-width:thin]">
+                                <div className="rounded-[12px] border border-[var(--color-line)] bg-black/30 overflow-y-auto max-h-72 lg:max-h-none lg:flex-1 min-h-0 [scrollbar-width:thin]">
                                     {groups.map(([g, list], gi) => {
                                         const n = list.filter((e) => selected.has(e.key)).length;
                                         const all = n === list.length;
                                         const isCollapsed = collapsed.has(g);
                                         return (
-                                            <div key={g} className={gi > 0 ? 'border-t border-white/[0.06]' : ''}>
-                                                <div className="flex items-center gap-2 px-3 py-2.5 bg-[#141416] sticky top-0 z-10">
+                                            <div key={g} className={gi > 0 ? 'border-t border-[var(--color-line)]' : ''}>
+                                                <div className="flex items-center gap-2 px-3 py-2.5 bg-[var(--color-surface)] sticky top-0 z-10">
                                                     <CheckBox checked={all} indeterminate={!all && n > 0} onChange={() => toggleGroup(list)} label={`Select all in ${g}`} className="flex-1 min-w-0">
-                                                        <span className="text-[13px] font-semibold text-white/90 truncate">{g}</span>
-                                                        <span className="text-[11px] font-mono text-white/35 tabular-nums">{n}/{list.length}</span>
+                                                        <span className="text-[13px] font-medium text-white truncate">{g}</span>
+                                                        <span className="text-[11px] font-mono text-[var(--color-text-secondary)] tabular-nums">{n}/{list.length}</span>
                                                     </CheckBox>
                                                     <button
                                                         type="button"
                                                         onClick={() => toggleCollapse(g)}
                                                         aria-expanded={!isCollapsed}
                                                         aria-label={isCollapsed ? `Expand ${g}` : `Collapse ${g}`}
-                                                        className={`${SMALL_BTN} p-1.5 rounded-md text-white/40 hover:text-white hover:bg-white/[0.07] active:scale-90 transition-[color,background-color,border-color,opacity,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70`}
+                                                        className={`${SMALL_BTN} p-1.5 rounded-md text-[var(--color-text-secondary)] hover:text-white hover:bg-white/[0.08] active:scale-90 transition-[color,background-color,border-color,opacity,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70`}
                                                     >
                                                         <ChevronDown size={15} className={`transition-transform ${isCollapsed ? '-rotate-90' : ''}`} />
                                                     </button>
@@ -367,10 +367,10 @@ export function CodeExportPanel({ trainee, catalog }: Props) {
                                                                 checked={on}
                                                                 onChange={() => toggle(e.key)}
                                                                 label={entryTitle(e)}
-                                                                className={`pl-6 pr-3 py-2 hover:bg-white/[0.04] active:bg-white/[0.06] transition-colors ${on ? 'bg-[#E8C15A]/[0.04]' : ''}`}
+                                                                className={`pl-6 pr-3 py-2 hover:bg-white/[0.08] active:bg-white/[0.08] transition-colors ${on ? 'bg-[#E8C15A]/[0.04]' : ''}`}
                                                             >
-                                                                <span className={`text-[13px] truncate flex-1 min-w-0 ${on ? 'text-white/90' : 'text-white/50'}`}>
-                                                                    <span className="font-mono text-white/40 mr-2">{e.problem_id}</span>
+                                                                <span className={`text-[13px] truncate flex-1 min-w-0 ${on ? 'text-white' : 'text-[var(--color-text-secondary)]'}`}>
+                                                                    <span className="font-mono text-[var(--color-text-secondary)] mr-2">{e.problem_id}</span>
                                                                     {e.problem_title || e.display_label}
                                                                 </span>
                                                                 <span className={`text-[11px] font-medium px-2 py-0.5 rounded-md border shrink-0 ${verdictTone(e)}`}>{verdictLabel(e)}</span>
@@ -385,14 +385,14 @@ export function CodeExportPanel({ trainee, catalog }: Props) {
                         </div>
 
                         {/* Footer */}
-                        <div className="flex flex-col items-stretch gap-3 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4 border-t border-white/[0.06] bg-black/30 shrink-0">
+                        <div className="flex flex-col items-stretch gap-3 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4 border-t border-[var(--color-line)] bg-black/30 shrink-0">
                             <span className="text-xs truncate" aria-live="polite">
                                 {done ? (
                                     <span className="inline-flex items-center gap-1.5 text-[#E8C15A]">
                                         <Check size={13} /> Saved {done}
                                     </span>
                                 ) : (
-                                    <span className="text-white/50">
+                                    <span className="text-[var(--color-text-secondary)]">
                                         {chosen.length} problem{chosen.length === 1 ? '' : 's'} as {FORMATS.find((f) => f.id === format)?.title}
                                     </span>
                                 )}
@@ -401,7 +401,7 @@ export function CodeExportPanel({ trainee, catalog }: Props) {
                                 type="button"
                                 disabled={chosen.length === 0}
                                 onClick={doExport}
-                                className="min-h-11 w-full px-6 py-2.5 rounded-xl text-sm font-semibold bg-[#E8C15A] text-black hover:brightness-110 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none transition-[color,background-color,border-color,opacity,transform] flex items-center justify-center gap-2 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F0F11] sm:w-auto"
+                                className="min-h-11 w-full px-6 py-2.5 rounded-[9px] text-sm font-medium bg-[var(--color-action)] text-black hover:brightness-110 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none transition-[color,background-color,border-color,opacity,transform] flex items-center justify-center gap-2 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)] sm:w-auto"
                             >
                                 <Download size={15} />
                                 Export

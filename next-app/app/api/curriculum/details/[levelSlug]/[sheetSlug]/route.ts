@@ -48,6 +48,10 @@ export async function GET(
                             SELECT cf.problem_index AS problem_letter, cf.user_id AS solver_id
                             FROM cf_submissions cf
                             WHERE cf.contest_id = $2 AND cf.verdict = 'Accepted'
+                            UNION
+                            SELECT split_part(up.problem_id, ':', 2), up.user_id
+                            FROM user_progress up
+                            WHERE up.sheet_id = $3 AND up.problem_id LIKE $2 || ':%' AND up.status = 'SOLVED'
                         ) AS all_solvers
                         GROUP BY problem_letter
                     )

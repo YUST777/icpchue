@@ -37,11 +37,11 @@ const IconNode = memo(({ data }: { data: { label: string; title?: string; sublin
         <div className="flex flex-col items-center justify-center w-full h-full px-2 text-center">
             <Handle type="target" position={Position.Top} className="!bg-white/20 !w-1 !h-1" />
 
-            <div className="mb-1.5 text-xl text-white/90">
+            <div className="mb-1.5 text-xl text-white">
                 {data.icon}
             </div>
 
-            <div className="text-[9px] font-bold text-white/90 uppercase tracking-wider mb-0.5">
+            <div className="text-[9px] font-medium text-white uppercase tracking-wider mb-0.5">
                 {data.title || data.label}
             </div>
 
@@ -65,21 +65,21 @@ const nodeTypes = {
 // --- Graph Data ---
 const initialNodes = [
     { id: 'Browser', type: 'iconNode', data: { title: 'Browser', subline: 'Client', icon: <LuGlobe /> } },
-    { id: 'Cloudflare', type: 'iconNode', data: { title: 'Cloudflare', subline: 'CDN • WAF', icon: <SiCloudflare className="text-orange-500" /> } },
-    { id: 'NGINX', type: 'iconNode', data: { title: 'NGINX', subline: 'Proxy', icon: <SiNginx className="text-green-500" /> } },
-    { id: 'Frontend', type: 'iconNode', data: { title: 'Next.js 16', subline: 'React 19', icon: <SiNextdotjs /> } },
-    { id: 'Backend', type: 'iconNode', data: { title: 'Express', subline: 'Node API', icon: <SiExpress /> } },
+    { id: 'Cloudflare', type: 'iconNode', data: { title: 'Cloudflare', subline: 'CDN • WAF', icon: <SiCloudflare aria-hidden className="text-orange-500" /> } },
+    { id: 'NGINX', type: 'iconNode', data: { title: 'NGINX', subline: 'Proxy', icon: <SiNginx aria-hidden className="text-green-500" /> } },
+    { id: 'Frontend', type: 'iconNode', data: { title: 'Next.js 16', subline: 'React 19', icon: <SiNextdotjs aria-hidden /> } },
+    { id: 'Backend', type: 'iconNode', data: { title: 'Express', subline: 'Node API', icon: <SiExpress aria-hidden /> } },
     { id: 'External', type: 'iconNode', data: { title: 'External APIs', subline: 'Scrapers', icon: <LuGlobe className="text-purple-500" /> } },
-    { id: 'Framer', type: 'iconNode', data: { title: 'Framer', subline: 'Motion', icon: <SiFramer /> } },
-    { id: 'Three', type: 'iconNode', data: { title: 'Three.js', subline: 'R3F', icon: <SiThreedotjs /> } },
-    { id: 'Tailwind', type: 'iconNode', data: { title: 'Tailwind', subline: 'CSS 4', icon: <SiTailwindcss className="text-cyan-400" /> } },
-    { id: 'Security', type: 'iconNode', data: { title: 'Security', subline: 'JWT • AES', icon: <SiJsonwebtokens className="text-pink-500" /> } },
-    { id: 'MainDB', type: 'iconNode', data: { title: 'PostgreSQL', subline: 'Primary DB', icon: <SiPostgresql className="text-blue-400" /> } },
-    { id: 'Redis', type: 'iconNode', data: { title: 'Redis', subline: 'Cache', icon: <SiRedis className="text-red-500" /> } },
+    { id: 'Framer', type: 'iconNode', data: { title: 'Framer', subline: 'Motion', icon: <SiFramer aria-hidden /> } },
+    { id: 'Three', type: 'iconNode', data: { title: 'Three.js', subline: 'R3F', icon: <SiThreedotjs aria-hidden /> } },
+    { id: 'Tailwind', type: 'iconNode', data: { title: 'Tailwind', subline: 'CSS 4', icon: <SiTailwindcss aria-hidden className="text-cyan-400" /> } },
+    { id: 'Security', type: 'iconNode', data: { title: 'Security', subline: 'JWT • AES', icon: <SiJsonwebtokens aria-hidden className="text-pink-500" /> } },
+    { id: 'MainDB', type: 'iconNode', data: { title: 'PostgreSQL', subline: 'Primary DB', icon: <SiPostgresql aria-hidden className="text-blue-400" /> } },
+    { id: 'Redis', type: 'iconNode', data: { title: 'Redis', subline: 'Cache', icon: <SiRedis aria-hidden className="text-red-500" /> } },
     { id: 'Email', type: 'iconNode', data: { title: 'Email Service', subline: 'SMTP', icon: <LuMail /> } },
     { id: 'Judge0', type: 'iconNode', data: { title: 'Judge0', subline: 'Engine', icon: <LuGavel /> } },
-    { id: 'Worker', type: 'iconNode', data: { title: 'Worker', subline: 'Isolated', icon: <SiDocker className="text-blue-500" /> } },
-    { id: 'JudgeDB', type: 'iconNode', data: { title: 'Judge DB', subline: 'PostgreSQL', icon: <SiPostgresql className="text-blue-400" /> } },
+    { id: 'Worker', type: 'iconNode', data: { title: 'Worker', subline: 'Isolated', icon: <SiDocker aria-hidden className="text-blue-500" /> } },
+    { id: 'JudgeDB', type: 'iconNode', data: { title: 'Judge DB', subline: 'PostgreSQL', icon: <SiPostgresql aria-hidden className="text-blue-400" /> } },
 ]
 
 const initialEdges = [
@@ -90,13 +90,13 @@ const initialEdges = [
     { id: 'e-f1', source: 'Frontend', target: 'Framer', type: 'smoothstep' },
     { id: 'e-f2', source: 'Frontend', target: 'Three', type: 'smoothstep' },
     { id: 'e-f3', source: 'Frontend', target: 'Tailwind', type: 'smoothstep' },
-    { id: 'e-f4', source: 'Frontend', target: 'MainDB', animated: true, style: { stroke: '#3b82f6' } }, // Next.js server actions/API
+    { id: 'e-f4', source: 'Frontend', target: 'MainDB', animated: true, style: { stroke: '#5596FB' } }, // Next.js server actions/API
     { id: 'e-f5', source: 'Frontend', target: 'Security', type: 'smoothstep' },
     { id: 'e-b1', source: 'Backend', target: 'Security', type: 'smoothstep' },
     { id: 'e-b2', source: 'Backend', target: 'MainDB', animated: true },
     { id: 'e-b3', source: 'Backend', target: 'Redis', animated: true },
     { id: 'e-b4', source: 'Backend', target: 'Email', type: 'smoothstep' },
-    { id: 'e-b5', source: 'Backend', target: 'Judge0', animated: true, style: { stroke: '#ef4444' } },
+    { id: 'e-b5', source: 'Backend', target: 'Judge0', animated: true, style: { stroke: '#FF7A66' } },
     { id: 'e-b6', source: 'Backend', target: 'External', animated: true, style: { strokeDasharray: '5,5' } },
     { id: 'e-j1', source: 'Judge0', target: 'Worker', animated: true },
     { id: 'e-j2', source: 'Judge0', target: 'Redis' },
@@ -139,7 +139,7 @@ const computeLayout = () => {
             style: {
                 width: nodeWidth,
                 height: nodeHeight,
-                background: isHighlighted ? '#111' : '#0a0a0a',
+                background: isHighlighted ? '#111' : '#080808',
                 border: isHighlighted ? '1px solid rgba(255,255,255,0.2)' : '1px solid rgba(255,255,255,0.1)',
                 borderRadius: '12px',
                 boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.5)',
@@ -183,7 +183,7 @@ const ArchitectureMapContent = memo(({ interactive }: { interactive: boolean }) 
             panOnScroll={interactive}
             preventScrolling={!interactive}
             proOptions={{ hideAttribution: true }}
-            className="bg-[#050505]"
+            className="bg-[#080808]"
         >
             <Background color="#222" gap={24} size={1} />
             {interactive && <Controls style={{ background: '#111', border: '1px solid #333', color: '#fff' }} />}
@@ -215,7 +215,7 @@ export default function BuildingPublicly() {
     }, [setExpandedId])
 
     return (
-        <section className="w-full bg-black py-20 md:py-32 px-4 md:px-6 border-t border-white/5 relative z-10 overflow-hidden">
+        <section className="w-full bg-black py-20 md:py-32 px-4 md:px-6 border-t border-[var(--color-line)] relative z-10 overflow-hidden">
             <div className="max-w-7xl mx-auto">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
 
@@ -227,8 +227,8 @@ export default function BuildingPublicly() {
                         transition={{ duration: 0.8 }}
                         className="text-left"
                     >
-                        <h2 className="text-3xl md:text-6xl font-display font-bold text-white mb-6 tracking-tighter">
-                            <span className="bg-gradient-to-r from-[#f29d37] to-[#f5c75d] bg-clip-text text-transparent">System Architecture</span>
+                        <h2 className="text-3xl md:text-6xl font-display font-medium text-white mb-6 tracking-tighter">
+                            <span className="bg-gradient-to-r from-[#E8C15A] to-[#E8C15A] bg-clip-text text-transparent">System Architecture</span>
                         </h2>
 
                         <p className="text-gray-400 text-base md:text-lg leading-relaxed mb-6 max-w-md">
@@ -236,7 +236,7 @@ export default function BuildingPublicly() {
                             Powered by Next.js 16, Express, PostgreSQL, Redis, and Judge0.
                         </p>
 
-                        <p className="text-gray-500 text-sm font-mono flex items-center gap-2 mt-12">
+                        <p className="text-gray-400 text-sm font-mono flex items-center gap-2 mt-12">
                             <span className="animate-bounce">↓</span>
                             Scroll down to read the development log
                         </p>
@@ -244,7 +244,7 @@ export default function BuildingPublicly() {
 
                     {/* RIGHT: Mini Map Preview */}
                     <motion.div
-                        className="relative w-full aspect-video rounded-3xl overflow-hidden border border-white/10 group cursor-pointer"
+                        className="relative w-full aspect-video rounded-[12px] overflow-hidden border border-[var(--color-line)] group cursor-pointer"
                         onClick={() => setExpandedId('main-architecture')}
                         initial={{ opacity: 0, scale: 0.9 }}
                         whileInView={{ opacity: 1, scale: 1 }}
@@ -252,7 +252,7 @@ export default function BuildingPublicly() {
                         transition={{ duration: 0.8 }}
                     >
                         <div className="absolute inset-0 z-10 bg-black/0 group-hover:bg-black/10 transition-colors pointer-events-none" />
-                        <div className="absolute top-4 right-4 z-20 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 flex items-center gap-2 text-xs text-white/70 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="absolute top-4 right-4 z-20 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-[var(--color-line)] flex items-center gap-2 text-xs text-[var(--color-text-secondary)] opacity-0 group-hover:opacity-100 transition-opacity">
                             <LuMaximize2 className="w-3 h-3" />
                             <span>Click to Explore</span>
                         </div>
@@ -267,7 +267,7 @@ export default function BuildingPublicly() {
             <AnimatePresence>
                 {isExpanded && (
                     <motion.div
-                        className="fixed inset-0 z-[9999] bg-[#050505] flex flex-col"
+                        className="fixed inset-0 z-[9999] bg-[#080808] flex flex-col"
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
@@ -276,12 +276,12 @@ export default function BuildingPublicly() {
                         {/* Header / Controls */}
                         <div className="absolute top-0 left-0 right-0 z-50 p-6 flex justify-between items-start pointer-events-none">
                             <div>
-                                <h3 className="text-2xl font-display font-bold text-white uppercase tracking-tight">ICPC HUE ARCHITECTURE</h3>
+                                <h3 className="text-2xl font-display font-medium text-white uppercase tracking-tight">ICPC HUE ARCHITECTURE</h3>
                                 <p className="text-gray-400 text-xs font-mono">Interactive Mode • Scroll to Zoom</p>
                             </div>
                             <button
                                 onClick={(e) => { e.stopPropagation(); setExpandedId(null); }}
-                                className="pointer-events-auto bg-white/10 hover:bg-white/20 text-white p-3 rounded-full backdrop-blur-md transition-colors"
+                                className="pointer-events-auto bg-white/[0.08] hover:bg-white/20 text-white p-3 rounded-full backdrop-blur-md transition-colors"
                             >
                                 <LuX className="w-6 h-6" />
                             </button>

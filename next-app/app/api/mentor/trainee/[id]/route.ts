@@ -227,7 +227,7 @@ export async function GET(
                     (SELECT MAX(submitted_at) FROM submissions WHERE user_id = $1 AND verdict IN ('Accepted', 'OK')) AS last_solve_at,
                     (SELECT COUNT(*) FROM submissions WHERE user_id = $1 AND submitted_at > now() - interval '7 days') AS subs_7d
             `, [userId]) : Promise.resolve({ rows: [] }),
-            userId ? query(`SELECT MAX(CASE WHEN last_solve_date >= (now() AT TIME ZONE 'Africa/Cairo')::date - 1 THEN current_streak ELSE 0 END) AS current_streak,
+            userId ? query(`SELECT MAX(CASE WHEN public.is_streak_alive(last_solve_date) THEN current_streak ELSE 0 END) AS current_streak,
                                   MAX(max_streak) AS max_streak, MAX(last_solve_date) AS last_solve_date
                              FROM user_streaks WHERE user_id = $1`, [userId]) : Promise.resolve({ rows: [] }),
             Promise.resolve({ rows: [] }),
@@ -389,17 +389,19 @@ export async function GET(
             if (!problemsBySheetId.has(sheetIdStr)) problemsBySheetId.set(sheetIdStr, []);
 
             const letter = (prob.problem_letter || '').toUpperCase().trim();
-            const canonicalContestId = parseCodeforcesUrl(prob.codeforces_url)?.contestId ||
+            const onCodeforces = parseCodeforcesUrl(prob.codeforces_url);
+            const index = onCodeforces?.problemIndex || letter;
+            const canonicalContestId = onCodeforces?.contestId ||
                 (prob.contest_id ? String(prob.contest_id) : canonicalContestBySheetId.get(sheetIdStr) || '');
             const sheetInfo = sheetIdToSheetMap.get(sheetIdStr);
             if (canonicalContestId && sheetInfo && !contestToSheetMap.has(canonicalContestId)) {
                 contestToSheetMap.set(canonicalContestId, sheetInfo);
             }
             if (canonicalContestId && letter) {
-                problemTitleMap.set(`${canonicalContestId}_${letter}`, prob.title);
+                problemTitleMap.set(`${canonicalContestId}_${index}`, prob.title);
             }
 
-            const subKey = `${canonicalContestId}_${letter}`;
+            const subKey = `${canonicalContestId}_${index}`;
             const subData = probSubMap.get(subKey);
 
             let status: ProblemStatus = 'NOT_STARTED';

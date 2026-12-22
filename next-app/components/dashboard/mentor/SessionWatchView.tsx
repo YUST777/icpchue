@@ -25,12 +25,12 @@ function formatWhen(iso: string): string {
 
 function Card({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: string; value: string; hint?: string }) {
     return (
-        <div className="min-w-0 bg-[#121214] border border-white/[0.08] rounded-2xl p-3 sm:p-4">
-            <div className="flex items-center gap-2 text-[10px] text-white/40 font-mono">
+        <div className="min-w-0 bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] p-3 sm:p-4">
+            <div className="flex items-center gap-2 text-[10px] text-[var(--color-text-secondary)] font-mono">
                 <Icon size={12} className="shrink-0 text-[#E8C15A]" /> {label}
             </div>
-            <div className="mt-1.5 text-xl font-semibold text-white tabular-nums">{value}</div>
-            {hint && <div className="text-[11px] text-white/40 mt-0.5">{hint}</div>}
+            <div className="mt-1.5 text-xl font-medium text-white tabular-nums">{value}</div>
+            {hint && <div className="text-[11px] text-[var(--color-text-secondary)] mt-0.5">{hint}</div>}
         </div>
     );
 }
@@ -57,7 +57,7 @@ export function SessionWatchView({ rows }: { rows: SessionWatchRow[] }) {
     const avgCoverage = coverages.length ? Math.round(coverages.reduce((a, b) => a + b, 0) / coverages.length) : 0;
 
     if (list.length === 0) {
-        return <p className="text-xs text-white/40 p-4">No recorded sessions for Season {CURRENT_SEASON} yet.</p>;
+        return <p className="text-xs text-[var(--color-text-secondary)] p-4">No recorded sessions for Season {CURRENT_SEASON} yet.</p>;
     }
 
     return (
@@ -71,28 +71,28 @@ export function SessionWatchView({ rows }: { rows: SessionWatchRow[] }) {
 
             <div className="space-y-3 sm:hidden">
                 {list.map(({ key, camp, number, title, hasVideo, row }) => (
-                    <article key={key} className="min-w-0 rounded-2xl border border-white/[0.08] bg-[#121214] p-4">
-                        <h3 className="break-words text-xs font-semibold text-white/90">{number}. {title}</h3>
-                        <p className="mt-1 text-[10px] text-white/40">{camp}</p>
+                    <article key={key} className="min-w-0 rounded-[12px] border border-[var(--color-line)] bg-[var(--color-surface)] p-4">
+                        <h3 className="break-words text-xs font-medium text-white">{number}. {title}</h3>
+                        <p className="mt-1 text-[10px] text-[var(--color-text-secondary)]">{camp}</p>
                         {!row ? (
                             <p className="mt-3 text-xs font-medium text-red-400/80">Not opened</p>
                         ) : (
                             <>
                                 <div className="mt-3 flex items-center justify-between gap-2 text-[11px]">
-                                    <span className="text-white/45">Video coverage</span>
-                                    <span className="font-mono text-white/80">{hasVideo && row.coverage_pct !== null ? `${row.coverage_pct}%` : hasVideo ? 'Not played' : 'No video'}</span>
+                                    <span className="text-[var(--color-text-secondary)]">Video coverage</span>
+                                    <span className="font-mono text-white">{hasVideo && row.coverage_pct !== null ? `${row.coverage_pct}%` : hasVideo ? 'Not played' : 'No video'}</span>
                                 </div>
                                 {hasVideo && row.coverage_pct !== null && (
-                                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+                                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
                                         <div className={`h-full ${row.coverage_pct >= 80 ? 'bg-green-500' : row.coverage_pct >= 40 ? 'bg-[#E8C15A]' : 'bg-red-500'}`} style={{ width: `${row.coverage_pct}%` }} />
                                     </div>
                                 )}
                                 <dl className="mt-3 grid grid-cols-2 gap-3 text-[11px]">
-                                    <div><dt className="text-white/40">Watched</dt><dd className="mt-1 text-white/80">{formatDuration(row.watched_seconds)}</dd></div>
-                                    <div><dt className="text-white/40">Furthest point</dt><dd className="mt-1 text-white/80">{row.duration_seconds ? `${formatDuration(row.max_position_seconds)} / ${formatDuration(row.duration_seconds)}` : '—'}</dd></div>
-                                    <div><dt className="text-white/40">Slides</dt><dd className="mt-1 text-white/80">{row.slides_seen || '—'}</dd></div>
-                                    <div><dt className="text-white/40">Plays</dt><dd className="mt-1 text-white/80">{row.plays}</dd></div>
-                                    <div className="col-span-2"><dt className="text-white/40">Last watched</dt><dd className="mt-1 text-white/80">{formatWhen(row.last_seen_at)}</dd></div>
+                                    <div><dt className="text-[var(--color-text-secondary)]">Watched</dt><dd className="mt-1 text-white">{formatDuration(row.watched_seconds)}</dd></div>
+                                    <div><dt className="text-[var(--color-text-secondary)]">Furthest point</dt><dd className="mt-1 text-white">{row.duration_seconds ? `${formatDuration(row.max_position_seconds)} / ${formatDuration(row.duration_seconds)}` : '—'}</dd></div>
+                                    <div><dt className="text-[var(--color-text-secondary)]">Slides</dt><dd className="mt-1 text-white">{row.slides_seen || '—'}</dd></div>
+                                    <div><dt className="text-[var(--color-text-secondary)]">Plays</dt><dd className="mt-1 text-white">{row.plays}</dd></div>
+                                    <div className="col-span-2"><dt className="text-[var(--color-text-secondary)]">Last watched</dt><dd className="mt-1 text-white">{formatWhen(row.last_seen_at)}</dd></div>
                                 </dl>
                             </>
                         )}
@@ -100,11 +100,11 @@ export function SessionWatchView({ rows }: { rows: SessionWatchRow[] }) {
                 ))}
             </div>
 
-            <div className="hidden min-w-0 bg-[#121214] border border-white/[0.08] rounded-2xl overflow-hidden sm:block">
+            <div className="hidden min-w-0 bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] overflow-hidden sm:block">
                 <div className="overflow-x-auto">
                     <table className="w-full text-xs">
                         <thead>
-                            <tr className="text-left text-[10px] text-white/40 font-mono border-b border-white/[0.06]">
+                            <tr className="text-left text-[10px] text-[var(--color-text-secondary)] font-mono border-b border-[var(--color-line)]">
                                 <th className="px-4 py-3 min-w-[220px]">Session</th>
                                 <th className="px-4 py-3">Watched</th>
                                 <th className="px-4 py-3 min-w-[140px]">Coverage</th>
@@ -116,32 +116,32 @@ export function SessionWatchView({ rows }: { rows: SessionWatchRow[] }) {
                         </thead>
                         <tbody>
                             {list.map(({ key, camp, number, title, hasVideo, row }) => (
-                                <tr key={key} className="border-b border-white/[0.04] last:border-0">
+                                <tr key={key} className="border-b border-[var(--color-line-subtle)] last:border-0">
                                     <td className="px-4 py-3">
-                                        <div className="font-semibold text-white/90">{number}. {title}</div>
-                                        <div className="text-[10px] text-white/35">{camp}</div>
+                                        <div className="font-medium text-white">{number}. {title}</div>
+                                        <div className="text-[10px] text-[var(--color-text-secondary)]">{camp}</div>
                                     </td>
                                     {!row ? (
                                         <td colSpan={6} className="px-4 py-3 text-red-400/80 font-medium">Not opened</td>
                                     ) : (
                                         <>
-                                            <td className="px-4 py-3 tabular-nums text-white/80">{formatDuration(row.watched_seconds)}</td>
+                                            <td className="px-4 py-3 tabular-nums text-white">{formatDuration(row.watched_seconds)}</td>
                                             <td className="px-4 py-3">
                                                 {hasVideo && row.coverage_pct !== null ? (
                                                     <div className="flex items-center gap-2">
-                                                        <div className="flex-1 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                                                        <div className="flex-1 h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
                                                             <div className={`h-full ${row.coverage_pct >= 80 ? 'bg-green-500' : row.coverage_pct >= 40 ? 'bg-[#E8C15A]' : 'bg-red-500'}`} style={{ width: `${row.coverage_pct}%` }} />
                                                         </div>
-                                                        <span className="tabular-nums text-white/70 w-9 text-right">{row.coverage_pct}%</span>
+                                                        <span className="tabular-nums text-[var(--color-text-secondary)] w-9 text-right">{row.coverage_pct}%</span>
                                                     </div>
-                                                ) : <span className="text-white/30">{hasVideo ? 'Not played' : 'No video'}</span>}
+                                                ) : <span className="text-[var(--color-text-secondary)]">{hasVideo ? 'Not played' : 'No video'}</span>}
                                             </td>
-                                            <td className="px-4 py-3 tabular-nums text-white/60">
+                                            <td className="px-4 py-3 tabular-nums text-[var(--color-text-secondary)]">
                                                 {row.duration_seconds ? `${formatDuration(row.max_position_seconds)} / ${formatDuration(row.duration_seconds)}` : '—'}
                                             </td>
-                                            <td className="px-4 py-3 tabular-nums text-white/60">{row.slides_seen || '—'}</td>
-                                            <td className="px-4 py-3 tabular-nums text-white/60">{row.plays}</td>
-                                            <td className="px-4 py-3 text-white/50 whitespace-nowrap">{formatWhen(row.last_seen_at)}</td>
+                                            <td className="px-4 py-3 tabular-nums text-[var(--color-text-secondary)]">{row.slides_seen || '—'}</td>
+                                            <td className="px-4 py-3 tabular-nums text-[var(--color-text-secondary)]">{row.plays}</td>
+                                            <td className="px-4 py-3 text-[var(--color-text-secondary)] whitespace-nowrap">{formatWhen(row.last_seen_at)}</td>
                                         </>
                                     )}
                                 </tr>
@@ -150,7 +150,7 @@ export function SessionWatchView({ rows }: { rows: SessionWatchRow[] }) {
                     </table>
                 </div>
             </div>
-            <p className="text-[11px] text-white/35">
+            <p className="text-[11px] text-[var(--color-text-secondary)]">
                 Watched counts only while the video is playing with the tab visible. Coverage is the share of 10-second parts actually played, so skipping ahead does not raise it.
             </p>
         </div>

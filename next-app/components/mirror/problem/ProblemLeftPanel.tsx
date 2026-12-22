@@ -38,7 +38,7 @@ interface ProblemLeftPanelProps {
     onViewCode: (id: number) => void;
     sheetSlug?: string;
     levelSlug?: string;
-    urlType: 'contest' | 'group';
+    urlType: string;
     groupId?: string;
     stats?: any | null;
     statsLoading?: boolean;
@@ -95,7 +95,7 @@ function ProblemLeftPanel({
         <div
             ref={leftPanelRef}
             id="onboarding-left-panel"
-            className={`problem-panel flex flex-col bg-[#0B0B0C] border-r border-white/5 relative ${mobileView === 'code' ? 'hidden md:flex md:w-0 md:flex-none' : 'flex w-full md:w-[var(--panel-width)] md:flex-none'} min-w-0 h-full overflow-hidden`}
+            className={`problem-panel flex flex-col bg-[var(--color-page)] border-r border-[var(--color-line)] relative ${mobileView === 'code' ? 'hidden md:flex md:w-0 md:flex-none' : 'flex w-full md:w-[var(--panel-width)] md:flex-none'} min-w-0 h-full overflow-hidden`}
             data-lenis-prevent="true"
             style={{
                 '--panel-width': `${lastWidth.current}%`,
@@ -110,7 +110,7 @@ function ProblemLeftPanel({
                 setIsWhiteboardExpanded={setIsWhiteboardExpanded}
             />
 
-            <div className="flex-1 min-h-0 relative bg-[#0B0B0C]">
+            <div className="flex-1 min-h-0 relative bg-[var(--color-page)]">
                 {/* Content Area with Tabs */}
                 {activeTab === 'description' && (
                     <div
@@ -165,7 +165,7 @@ function ProblemLeftPanel({
                 {/* Notes Overlay — Covers EVERYTHING in the content area when open */}
                 {showNotes && (
                     <div
-                        className="absolute inset-0 z-50 overflow-hidden flex flex-col animate-in fade-in slide-in-from-left-2 duration-300 bg-[#121212]"
+                        className="absolute inset-0 z-50 overflow-hidden flex flex-col animate-in fade-in slide-in-from-left-2 duration-300 bg-[var(--color-surface)]"
                         data-lenis-prevent="true"
                     >
                         <ProblemNotes 

@@ -41,7 +41,7 @@ export function TestCasesLoader() {
                     key={activeIndex < caseCount ? "running" : "done"}
                     initial={{ opacity: 0, y: 5 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="text-xl font-mono text-[#888] uppercase tracking-widest font-bold"
+                    className="text-xl font-mono text-[var(--color-text-muted)] uppercase tracking-widest font-medium"
                 >
                     {activeIndex < caseCount ? `Running Test ${activeIndex + 1}...` : 'Accepted'}
                 </motion.span>

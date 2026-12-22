@@ -88,9 +88,9 @@ function getVerdictType(v: string): VerdictType {
 }
 
 const verdictColors: Record<VerdictType, { text: string; bg: string; border: string }> = {
-    accepted: { text: 'text-[#2cbb5d]', bg: 'bg-[#2cbb5d]/10', border: 'border-[#2cbb5d]/30' },
-    error: { text: 'text-[#ef4743]', bg: 'bg-[#ef4743]/10', border: 'border-[#ef4743]/30' },
-    pending: { text: 'text-[#ffa116]', bg: 'bg-[#ffa116]/10', border: 'border-[#ffa116]/30' },
+    accepted: { text: 'text-[#4ADE80]', bg: 'bg-[#4ADE80]/10', border: 'border-[#4ADE80]/30' },
+    error: { text: 'text-[#FF7A66]', bg: 'bg-[#FF7A66]/10', border: 'border-[#FF7A66]/30' },
+    pending: { text: 'text-[#E8C15A]', bg: 'bg-[#E8C15A]/10', border: 'border-[#E8C15A]/30' },
 };
 
 /* ── Components ── */
@@ -122,12 +122,12 @@ function NotesModal({ isOpen, onClose, note, color, onSave, isSaving }: any) {
                     initial={{ opacity: 0, scale: 0.9, y: 20 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                    className="relative w-full max-w-lg bg-[#1a1a1a] rounded-2xl border border-white/10 shadow-2xl overflow-hidden"
+                    className="relative w-full max-w-lg bg-[var(--color-raised)] rounded-[12px] border border-[var(--color-line)] shadow-2xl overflow-hidden"
                 >
-                    <div className="flex items-center justify-between p-4 border-b border-white/5 bg-white/[0.02]">
-                        <h3 className="text-sm font-bold text-white uppercase tracking-wider ml-2">Notes</h3>
-                        <button onClick={onClose} className="p-1 hover:bg-white/5 rounded-lg transition-colors">
-                            <X size={18} className="text-white/40" />
+                    <div className="flex items-center justify-between p-4 border-b border-[var(--color-line)] bg-white/[0.04]">
+                        <h3 className="text-sm font-medium text-white uppercase tracking-wider ml-2">Notes</h3>
+                        <button onClick={onClose} className="p-1 hover:bg-white/[0.08] rounded-lg transition-colors">
+                            <X size={18} className="text-[var(--color-text-secondary)]" />
                         </button>
                     </div>
 
@@ -137,7 +137,7 @@ function NotesModal({ isOpen, onClose, note, color, onSave, isSaving }: any) {
                             value={currentNote}
                             onChange={(e) => setCurrentNote(e.target.value)}
                             placeholder="Add your notes here..."
-                            className="w-full h-40 bg-[#0B0B0C] border border-white/5 rounded-xl p-4 text-sm text-white/80 outline-none focus:border-[#E8C15A]/30 transition-colors resize-none"
+                            className="w-full h-40 bg-[var(--color-page)] border border-[var(--color-line)] rounded-[9px] p-4 text-sm text-white outline-none focus:border-[#E8C15A]/30 transition-colors resize-none"
                         />
 
                         <div className="flex items-center justify-between">
@@ -161,14 +161,14 @@ function NotesModal({ isOpen, onClose, note, color, onSave, isSaving }: any) {
                             <div className="flex items-center gap-3">
                                 <button
                                     onClick={onClose}
-                                    className="px-4 py-2 text-xs font-bold text-white/40 hover:text-white transition-colors"
+                                    className="px-4 py-2 text-xs font-medium text-[var(--color-text-secondary)] hover:text-white transition-colors"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     onClick={() => onSave(currentNote, currentColor)}
                                     disabled={isSaving}
-                                    className="px-6 py-2 bg-white text-black rounded-xl text-xs font-bold hover:bg-white/90 disabled:opacity-50 transition-all shadow-lg active:scale-95"
+                                    className="px-6 py-2 bg-white text-black rounded-[9px] text-xs font-medium hover:bg-white/90 disabled:opacity-50 transition-all shadow-lg active:scale-95"
                                 >
                                     {isSaving ? 'Saving...' : 'Save'}
                                 </button>
@@ -217,12 +217,12 @@ export default function SubmissionsList({
 
     return (
         <div className="flex flex-col h-full">
-            <div className="flex items-center gap-0 border-b border-white/[0.06] mb-1">
-                <button onClick={() => setMode('local')} className={`relative px-4 py-2.5 text-xs font-medium transition-colors ${mode === 'local' ? 'text-white' : 'text-[#666] hover:text-[#999]'}`}>
+            <div className="flex items-center gap-0 border-b border-[var(--color-line)] mb-1">
+                <button onClick={() => setMode('local')} className={`relative px-4 py-2.5 text-xs font-medium transition-colors ${mode === 'local' ? 'text-white' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'}`}>
                     Your Submissions
                     {mode === 'local' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#E8C15A]" />}
                 </button>
-                <button onClick={() => setMode('global')} className={`relative px-4 py-2.5 text-xs font-medium transition-colors ${mode === 'global' ? 'text-white' : 'text-[#666] hover:text-[#999]'}`}>
+                <button onClick={() => setMode('global')} className={`relative px-4 py-2.5 text-xs font-medium transition-colors ${mode === 'global' ? 'text-white' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'}`}>
                     Global Feed
                     {mode === 'global' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#E8C15A]" />}
                 </button>
@@ -270,7 +270,7 @@ function LocalSubmissions({ submissions, loading, onViewCode, hoveredId, setHove
     if (loading) {
         return (
             <div className="flex flex-col space-y-1 p-1">
-                <div className="grid grid-cols-[minmax(0,1fr)_56px_64px_16px] md:grid-cols-[1fr_80px_80px_72px_120px_28px] gap-2 px-3 md:px-4 py-2 border-b border-white/[0.03]">
+                <div className="grid grid-cols-[minmax(0,1fr)_56px_64px_16px] md:grid-cols-[1fr_80px_80px_72px_120px_28px] gap-2 px-3 md:px-4 py-2 border-b border-[var(--color-line-subtle)]">
                     <Skeleton className="h-3 w-16" />
                     <Skeleton className="h-3 w-12 ml-auto" />
                     <Skeleton className="h-3 w-12 ml-auto" />
@@ -278,7 +278,7 @@ function LocalSubmissions({ submissions, loading, onViewCode, hoveredId, setHove
                     <Skeleton className="hidden md:block h-3 w-12 ml-auto" />
                 </div>
                 {Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="grid grid-cols-[minmax(0,1fr)_56px_64px_16px] md:grid-cols-[1fr_80px_80px_72px_120px_28px] gap-2 px-3 md:px-4 py-2.5 items-center border-b border-white/[0.02]">
+                    <div key={i} className="grid grid-cols-[minmax(0,1fr)_56px_64px_16px] md:grid-cols-[1fr_80px_80px_72px_120px_28px] gap-2 px-3 md:px-4 py-2.5 items-center border-b border-[var(--color-line-subtle)]">
                         <div className="flex flex-col gap-1 min-w-0">
                             <div className="flex items-center gap-2">
                                 <Skeleton className="h-3.5 w-3.5 rounded-full shrink-0" />
@@ -301,14 +301,14 @@ function LocalSubmissions({ submissions, loading, onViewCode, hoveredId, setHove
         return (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
                 <History className="text-[#333]" size={24} />
-                <span className="text-xs text-[#555]">No submissions yet</span>
+                <span className="text-xs text-[var(--color-text-muted)]">No submissions yet</span>
             </div>
         );
     }
 
     return (
         <div className="flex flex-col">
-            <div className="grid grid-cols-[minmax(0,1fr)_56px_64px_16px] md:grid-cols-[1fr_80px_80px_72px_120px_28px] gap-2 px-3 md:px-4 py-2 text-[10px] font-bold text-[#444] uppercase tracking-wider border-b border-white/[0.03]">
+            <div className="grid grid-cols-[minmax(0,1fr)_56px_64px_16px] md:grid-cols-[1fr_80px_80px_72px_120px_28px] gap-2 px-3 md:px-4 py-2 text-[10px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider border-b border-[var(--color-line-subtle)]">
                 <span>Status</span>
                 <span className="text-right">Runtime</span>
                 <span className="text-right">Memory</span>
@@ -329,38 +329,38 @@ function LocalSubmissions({ submissions, loading, onViewCode, hoveredId, setHove
                         onMouseEnter={() => setHoveredId(sub.id)}
                         onMouseLeave={() => setHoveredId(null)}
                         className={`group grid grid-cols-[minmax(0,1fr)_56px_64px_16px] md:grid-cols-[1fr_80px_80px_72px_120px_28px] gap-2 items-center px-3 md:px-4 py-2.5 cursor-pointer transition-colors ${
-                            isHovered ? 'bg-white/[0.03]' : idx % 2 === 0 ? 'bg-transparent' : 'bg-white/[0.015]'
+                            isHovered ? 'bg-white/[0.04]' : idx % 2 === 0 ? 'bg-transparent' : 'bg-white/[0.04]'
                         }`}
                     >
                         <div className="flex flex-col gap-0.5 min-w-0">
                             <div className="flex items-center gap-2">
-                                {vType === 'accepted' ? <CheckCircle2 size={14} className="text-[#2cbb5d]" /> : vType === 'pending' ? <Timer size={14} className="text-[#ffa116]" /> : <XCircle size={14} className="text-[#ef4743]" />}
+                                {vType === 'accepted' ? <CheckCircle2 size={14} className="text-[#4ADE80]" /> : vType === 'pending' ? <Timer size={14} className="text-[#E8C15A]" /> : <XCircle size={14} className="text-[#FF7A66]" />}
                                 <span className={`text-sm font-medium truncate ${colors.text}`}>{formatVerdict(sub.verdict)}</span>
                             </div>
-                            <span className="text-[10px] text-[#555] pl-[22px]">{timeAgo(sub.submittedAt)}</span>
+                            <span className="text-[10px] text-[var(--color-text-muted)] pl-[22px]">{timeAgo(sub.submittedAt)}</span>
                             {/* Phones have no Notes column: show a saved note here. */}
                             {getNote(sub).notes && (
-                                <span className="md:hidden text-[10px] italic text-white/60 pl-[22px] truncate">{getNote(sub).notes}</span>
+                                <span className="md:hidden text-[10px] italic text-[var(--color-text-secondary)] pl-[22px] truncate">{getNote(sub).notes}</span>
                             )}
                         </div>
 
-                        <span className="text-xs text-[#999] text-right">{formatTime(sub.timeMs)}</span>
-                        <span className="text-xs text-[#999] text-right">{formatMemory(sub.memoryKb)}</span>
+                        <span className="text-xs text-[var(--color-text-secondary)] text-right">{formatTime(sub.timeMs)}</span>
+                        <span className="text-xs text-[var(--color-text-secondary)] text-right">{formatMemory(sub.memoryKb)}</span>
                         
                         <span className="hidden md:block text-xs text-right tabular-nums">
                             {sub.testCasesPassed == null || sub.totalTestCases == null ? (
-                                <span className="text-[#555]" title="Codeforces does not expose test totals in submission history">—</span>
+                                <span className="text-[var(--color-text-muted)]" title="Codeforces does not expose test totals in submission history">—</span>
                             ) : (
                                 <>
-                                    <span className={vType === 'accepted' ? 'text-[#2cbb5d]' : 'text-[#999]'}>{sub.testCasesPassed}</span>
-                                    <span className="text-[#444]">/{sub.totalTestCases}</span>
+                                    <span className={vType === 'accepted' ? 'text-[#4ADE80]' : 'text-[var(--color-text-secondary)]'}>{sub.testCasesPassed}</span>
+                                    <span className="text-[var(--color-text-muted)]">/{sub.totalTestCases}</span>
                                 </>
                             )}
                         </span>
 
                         <div className="hidden md:block pl-4 min-w-0" onClick={(e) => { e.stopPropagation(); setNoteModalData(sub); }}>
                             <div className="flex items-center gap-2 group/note cursor-text">
-                                <span className={`text-[11px] truncate italic flex-1 ${getNote(sub).notes ? 'text-white/80' : 'text-[#444]'}`}>
+                                <span className={`text-[11px] truncate italic flex-1 ${getNote(sub).notes ? 'text-white' : 'text-[var(--color-text-muted)]'}`}>
                                     {getNote(sub).notes ? (
                                         <span className="flex items-center gap-2">
                                             <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: NOTE_COLORS.find(c => c.name === getNote(sub).noteColor)?.hex || '#444' }} />
@@ -368,11 +368,11 @@ function LocalSubmissions({ submissions, loading, onViewCode, hoveredId, setHove
                                         </span>
                                     ) : 'Add note...'}
                                 </span>
-                                <Pencil size={10} className="text-[#444] opacity-0 group-hover/note:opacity-100 transition-opacity" />
+                                <Pencil size={10} className="text-[var(--color-text-muted)] opacity-0 group-hover/note:opacity-100 transition-opacity" />
                             </div>
                         </div>
 
-                        <ChevronRight size={14} className={`transition-all ${isHovered ? 'text-[#999] translate-x-0.5' : 'text-[#333]'}`} />
+                        <ChevronRight size={14} className={`transition-all ${isHovered ? 'text-[var(--color-text-secondary)] translate-x-0.5' : 'text-[#333]'}`} />
                     </div>
                 );
             })}
@@ -390,12 +390,12 @@ function LocalSubmissions({ submissions, loading, onViewCode, hoveredId, setHove
 }
 
 function GlobalSubmissions({ submissions, loading, error, onRefresh }: any) {
-    if (loading) return <div className="p-4"><Skeleton className="h-64 w-full rounded-xl bg-white/[0.02]" /></div>;
-    if (error) return <div className="flex flex-col items-center justify-center py-16 gap-4"><AlertCircle className="text-[#ef4743]" size={24} /><p className="text-xs text-[#888]">Failed to load</p><button onClick={onRefresh} className="px-4 py-2 bg-white/5 rounded-lg text-xs"><RefreshCw size={14} /></button></div>;
+    if (loading) return <div className="p-4"><Skeleton className="h-64 w-full rounded-[9px] bg-white/[0.04]" /></div>;
+    if (error) return <div className="flex flex-col items-center justify-center py-16 gap-4"><AlertCircle className="text-[#FF7A66]" size={24} /><p className="text-xs text-[var(--color-text-muted)]">Failed to load</p><button onClick={onRefresh} className="px-4 py-2 bg-white/[0.04] rounded-lg text-xs"><RefreshCw size={14} /></button></div>;
     
     return (
         <div className="flex flex-col">
-            <div className="grid grid-cols-[1fr_90px_72px_72px] gap-2 px-4 py-2 text-[10px] font-bold text-[#444] uppercase tracking-wider border-b border-white/[0.03]">
+            <div className="grid grid-cols-[1fr_90px_72px_72px] gap-2 px-4 py-2 text-[10px] font-medium text-[var(--color-text-muted)] uppercase tracking-wider border-b border-[var(--color-line-subtle)]">
                 <span>Author</span>
                 <span className="text-right">Time</span>
                 <span className="text-right">Memory</span>
@@ -404,14 +404,14 @@ function GlobalSubmissions({ submissions, loading, error, onRefresh }: any) {
             {submissions.map((sub: any, idx: number) => {
                 const colors = verdictColors[getVerdictType(sub.verdict)];
                 return (
-                    <div key={sub.id} className={`grid grid-cols-[1fr_90px_72px_72px] gap-2 items-center px-4 py-2.5 ${idx % 2 === 0 ? 'bg-transparent' : 'bg-white/[0.015]'}`}>
+                    <div key={sub.id} className={`grid grid-cols-[1fr_90px_72px_72px] gap-2 items-center px-4 py-2.5 ${idx % 2 === 0 ? 'bg-transparent' : 'bg-white/[0.04]'}`}>
                         <div className="flex flex-col min-w-0">
-                            <span className="text-xs font-bold text-[#E8C15A] truncate">{sub.author}</span>
+                            <span className="text-xs font-medium text-[#E8C15A] truncate">{sub.author}</span>
                             <span className={`text-[10px] font-medium ${colors.text}`}>{formatVerdict(sub.verdict)}</span>
                         </div>
-                        <span className="text-[10px] text-[#888] text-right">{formatTime(sub.timeConsumedMillis)}</span>
-                        <span className="text-[10px] text-[#888] text-right">{formatMemory(sub.memoryConsumedBytes / 1024)}</span>
-                        <span className="text-[10px] text-[#666] text-right truncate">{sub.language}</span>
+                        <span className="text-[10px] text-[var(--color-text-muted)] text-right">{formatTime(sub.timeConsumedMillis)}</span>
+                        <span className="text-[10px] text-[var(--color-text-muted)] text-right">{formatMemory(sub.memoryConsumedBytes / 1024)}</span>
+                        <span className="text-[10px] text-[var(--color-text-muted)] text-right truncate">{sub.language}</span>
                     </div>
                 );
             })}

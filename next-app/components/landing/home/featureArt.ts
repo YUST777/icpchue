@@ -1,4 +1,4 @@
-import { person } from './Board';
+import { person } from './person';
 import { hash } from './ascii';
 import type { Draw } from './sketch';
 

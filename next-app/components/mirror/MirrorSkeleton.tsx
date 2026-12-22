@@ -26,20 +26,20 @@ export default function MirrorSkeleton() {
 
     return (
         <div
-            className="mirror-ui fixed inset-0 bg-[#0B0B0C] text-[#DCDCDC] z-50 flex flex-col overflow-hidden"
+            className="mirror-ui fixed inset-0 bg-[var(--color-page)] text-[var(--color-text)] z-50 flex flex-col overflow-hidden"
             style={{ zoom: fitZoom }}
             role="status"
             aria-label="Loading problem"
         >
             {/* ProblemHeader: px-4 py-2 wrapper, h-12 sm:h-14 row */}
-            <div className="border-b border-white/10 bg-[#121212] px-4 py-2 shrink-0">
+            <div className="border-b border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-2 shrink-0">
                 <div className="h-12 sm:h-14 flex items-center justify-between px-3 sm:px-4 relative">
                     <div className="flex items-center gap-2">
                         <Skeleton className="h-9 w-9 rounded-lg" />
                         <Skeleton className="h-8 w-8 lg:w-32 rounded-md ml-2" />
                         <Skeleton className="h-8 w-20 rounded-md" />
                     </div>
-                    <div className="hidden md:flex items-center gap-1.5 p-1 rounded-xl border border-white/5 lg:absolute lg:left-1/2 lg:-translate-x-1/2">
+                    <div className="hidden md:flex items-center gap-1.5 p-1 rounded-[9px] border border-[var(--color-line)] lg:absolute lg:left-1/2 lg:-translate-x-1/2">
                         <Skeleton className="hidden lg:block h-10 w-10 rounded-lg" />
                         <Skeleton className="h-10 w-10 rounded-lg" />
                         <Skeleton className="h-10 w-24 lg:w-[120px] rounded-lg" />
@@ -56,8 +56,8 @@ export default function MirrorSkeleton() {
 
             <div className="flex-1 flex overflow-hidden">
                 {/* Left panel: tabs + description, at the saved width */}
-                <div className="hidden md:flex flex-col shrink-0 border-r border-white/5 bg-[#0B0B0C] min-w-0" style={{ width: `${panelWidth}%` }}>
-                    <div className="flex border-b border-white/10 bg-[#1a1a1a] shrink-0 overflow-hidden">
+                <div className="hidden md:flex flex-col shrink-0 border-r border-[var(--color-line)] bg-[var(--color-page)] min-w-0" style={{ width: `${panelWidth}%` }}>
+                    <div className="flex border-b border-[var(--color-line)] bg-[var(--color-raised)] shrink-0 overflow-hidden">
                         {TAB_WIDTHS.map((w, i) => (
                             <div key={i} className="min-h-[44px] px-3 sm:px-6 flex items-center shrink-0">
                                 <Skeleton className="h-3.5 rounded" style={{ width: w }} />
@@ -70,7 +70,7 @@ export default function MirrorSkeleton() {
                             <Skeleton className="h-5 w-24 rounded" />
                             <Skeleton className="h-5 w-24 rounded" />
                         </div>
-                        <div className="h-px bg-white/5" />
+                        <div className="h-px bg-white/[0.04]" />
                         <div className="space-y-3">
                             <Skeleton className="h-4 w-full rounded" />
                             <Skeleton className="h-4 w-11/12 rounded" />
@@ -81,15 +81,15 @@ export default function MirrorSkeleton() {
                             <Skeleton className="h-4 w-2/5 rounded" />
                             <Skeleton className="h-4 w-1/2 rounded" />
                         </div>
-                        <Skeleton className="h-20 w-full rounded-xl" />
+                        <Skeleton className="h-20 w-full rounded-[9px]" />
                     </div>
                 </div>
 
-                <div className="hidden md:block w-1 bg-white/5 shrink-0" />
+                <div className="hidden md:block w-1 bg-white/[0.04] shrink-0" />
 
                 {/* Editor: toolbar, code, collapsed test panel */}
-                <div className="flex-1 flex flex-col bg-[#1e1e1e] min-w-0">
-                    <div className="h-10 px-3 flex items-center justify-between bg-[#1a1a1a] border-b border-white/10 shrink-0">
+                <div className="flex-1 flex flex-col bg-[var(--color-raised)] min-w-0">
+                    <div className="h-10 px-3 flex items-center justify-between bg-[var(--color-raised)] border-b border-[var(--color-line)] shrink-0">
                         <Skeleton className="h-4 w-12 rounded" />
                         <div className="flex items-center gap-4">
                             {[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-4 w-4 rounded" />)}
@@ -103,7 +103,7 @@ export default function MirrorSkeleton() {
                             </div>
                         ))}
                     </div>
-                    <div className="h-[42px] shrink-0 bg-[#1a1a1a] flex items-center gap-6 px-5 border-t border-white/10">
+                    <div className="h-[42px] shrink-0 bg-[var(--color-raised)] flex items-center gap-6 px-5 border-t border-[var(--color-line)]">
                         <Skeleton className="h-4 w-20 rounded" />
                         <Skeleton className="h-4 w-24 rounded" />
                         <Skeleton className="h-4 w-24 rounded" />

@@ -1,14 +1,14 @@
-import { BLUE_MAX, RAMP, YELLOW, blueTint, goldTint, hash, makeGrid, runScene } from './ascii';
+import { BLUE_MAX, RAMP, YELLOW, blueTint, hash, makeGrid, metalTint, runScene } from './ascii';
 import { CODE } from './eye';
 
-/** Draws on a sheet of fixed size. The blue channel becomes brightness, and any strong red turns the character yellow. */
-export type Draw = (g: CanvasRenderingContext2D, t: number, family: string) => void;
+/** Draws on a sheet of fixed size. The blue channel becomes brightness, and strong red turns the character yellow, strong green silver, and both together bronze. Returning false keeps the last frame. */
+export type Draw = (g: CanvasRenderingContext2D, t: number, family: string) => void | false;
 
 /** `floor` is the height where water starts, like the hero's. Without it the empty space gets a grid of dots. */
 export interface Sheet { width: number; height: number; floor?: number }
 
 /** Plays a drawing in code characters like the eye, fitted into the canvas. Returns the stop function. */
-export function runSketch(canvas: HTMLCanvasElement, getSheet: Sheet | (() => Sheet), draw: Draw, small = 220) {
+export function runSketch(canvas: HTMLCanvasElement, getSheet: Sheet | (() => Sheet), draw: Draw, small = 220, fps = 14) {
     return runScene(canvas, () => {
         const tiny = canvas.clientWidth < small;
         const grid = makeGrid(canvas, RAMP + CODE, tiny ? 3.2 : 4.4, tiny ? 5 : 7);
@@ -30,7 +30,7 @@ export function runSketch(canvas: HTMLCanvasElement, getSheet: Sheet | (() => Sh
             g.setTransform(fit / cw, 0, 0, fit / ch, (width - sheet.width * fit) / 2 / cw, (height - sheet.height * fit) / 2 / ch);
             g.textAlign = 'center';
             g.textBaseline = 'middle';
-            draw(g, time, face);
+            if (draw(g, time, face) === false) return;
             const px = g.getImageData(0, 0, cols, rows).data;
             for (let r = 0; r < rows; r++) {
                 for (let c = 0; c < cols; c++) {
@@ -44,11 +44,12 @@ export function runSketch(canvas: HTMLCanvasElement, getSheet: Sheet | (() => Sh
                         } else if (sheet.floor === undefined && (c + r * 3) % 7 === 0) grid.put(c, r, '.', 2);
                         continue;
                     }
-                    const gold = px[i] > 110;
-                    grid.put(c, r, CODE[(c + r * 29) % CODE.length], gold ? YELLOW + Math.min(2, Math.floor(v * 3.4)) : Math.max(2, Math.round(v * (BLUE_MAX - 1))), gold ? goldTint(v * 0.5) : blueTint(0.08 + v * v * 0.5));
+                    const red = px[i] > 110, green = px[i + 1] > 110;
+                    const metal = green ? (red ? 2 : 1) : red ? 0 : -1;
+                    grid.put(c, r, CODE[(c + r * 29) % CODE.length], metal >= 0 ? YELLOW + metal * 3 + Math.min(2, Math.floor(v * 3.4)) : Math.max(2, Math.round(v * (BLUE_MAX - 1))), metal >= 0 ? metalTint(metal, v * 0.5) : blueTint(0.08 + v * v * 0.5));
                 }
             }
             grid.flush();
         };
-    }, 14);
+    }, fps);
 }

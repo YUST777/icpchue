@@ -1,25 +1,283 @@
 @import "tailwindcss";
 @import "./excalidraw.css";
 
-/* ICPC HUE: focused, technical, welcoming. Shared chrome stays charcoal;
-   learning content carries the color. Unslop by @heydamir, CC BY 4.0. */
+/* One palette for the whole site. Tailwind's own colour names all lead to it, so no page can bring its own yellow or grey:
+   yellow is yours or the main action, blue is everything drawn, green and coral only say solved and wrong. */
+@theme inline {
+  --color-black: var(--color-page);
+  --color-white: var(--color-text);
+  --color-amber-50: var(--color-accent);
+  --color-amber-100: var(--color-accent);
+  --color-amber-200: var(--color-accent);
+  --color-amber-300: var(--color-accent);
+  --color-amber-400: var(--color-accent);
+  --color-amber-500: var(--color-accent);
+  --color-amber-600: #8a6d22;
+  --color-amber-700: #8a6d22;
+  --color-amber-800: #8a6d22;
+  --color-amber-900: #8a6d22;
+  --color-amber-950: #8a6d22;
+  --color-yellow-50: var(--color-accent);
+  --color-yellow-100: var(--color-accent);
+  --color-yellow-200: var(--color-accent);
+  --color-yellow-300: var(--color-accent);
+  --color-yellow-400: var(--color-accent);
+  --color-yellow-500: var(--color-accent);
+  --color-yellow-600: #8a6d22;
+  --color-yellow-700: #8a6d22;
+  --color-yellow-800: #8a6d22;
+  --color-yellow-900: #8a6d22;
+  --color-yellow-950: #8a6d22;
+  --color-orange-50: var(--color-accent);
+  --color-orange-100: var(--color-accent);
+  --color-orange-200: var(--color-accent);
+  --color-orange-300: var(--color-accent);
+  --color-orange-400: var(--color-accent);
+  --color-orange-500: var(--color-accent);
+  --color-orange-600: #8a6d22;
+  --color-orange-700: #8a6d22;
+  --color-orange-800: #8a6d22;
+  --color-orange-900: #8a6d22;
+  --color-orange-950: #8a6d22;
+  --color-red-50: var(--color-bad);
+  --color-red-100: var(--color-bad);
+  --color-red-200: var(--color-bad);
+  --color-red-300: var(--color-bad);
+  --color-red-400: var(--color-bad);
+  --color-red-500: var(--color-bad);
+  --color-red-600: #b83f2d;
+  --color-red-700: #b83f2d;
+  --color-red-800: #b83f2d;
+  --color-red-900: #b83f2d;
+  --color-red-950: #b83f2d;
+  --color-rose-50: var(--color-bad);
+  --color-rose-100: var(--color-bad);
+  --color-rose-200: var(--color-bad);
+  --color-rose-300: var(--color-bad);
+  --color-rose-400: var(--color-bad);
+  --color-rose-500: var(--color-bad);
+  --color-rose-600: #b83f2d;
+  --color-rose-700: #b83f2d;
+  --color-rose-800: #b83f2d;
+  --color-rose-900: #b83f2d;
+  --color-rose-950: #b83f2d;
+  --color-green-50: var(--color-good);
+  --color-green-100: var(--color-good);
+  --color-green-200: var(--color-good);
+  --color-green-300: var(--color-good);
+  --color-green-400: var(--color-good);
+  --color-green-500: var(--color-good);
+  --color-green-600: #23804a;
+  --color-green-700: #23804a;
+  --color-green-800: #23804a;
+  --color-green-900: #23804a;
+  --color-green-950: #23804a;
+  --color-emerald-50: var(--color-good);
+  --color-emerald-100: var(--color-good);
+  --color-emerald-200: var(--color-good);
+  --color-emerald-300: var(--color-good);
+  --color-emerald-400: var(--color-good);
+  --color-emerald-500: var(--color-good);
+  --color-emerald-600: #23804a;
+  --color-emerald-700: #23804a;
+  --color-emerald-800: #23804a;
+  --color-emerald-900: #23804a;
+  --color-emerald-950: #23804a;
+  --color-lime-50: var(--color-good);
+  --color-lime-100: var(--color-good);
+  --color-lime-200: var(--color-good);
+  --color-lime-300: var(--color-good);
+  --color-lime-400: var(--color-good);
+  --color-lime-500: var(--color-good);
+  --color-lime-600: #23804a;
+  --color-lime-700: #23804a;
+  --color-lime-800: #23804a;
+  --color-lime-900: #23804a;
+  --color-lime-950: #23804a;
+  --color-blue-50: var(--color-blue);
+  --color-blue-100: var(--color-blue);
+  --color-blue-200: var(--color-blue);
+  --color-blue-300: var(--color-blue);
+  --color-blue-400: var(--color-blue);
+  --color-blue-500: var(--color-blue);
+  --color-blue-600: #1a5cd6;
+  --color-blue-700: #1a5cd6;
+  --color-blue-800: #1a5cd6;
+  --color-blue-900: #1a5cd6;
+  --color-blue-950: #1a5cd6;
+  --color-sky-50: var(--color-blue);
+  --color-sky-100: var(--color-blue);
+  --color-sky-200: var(--color-blue);
+  --color-sky-300: var(--color-blue);
+  --color-sky-400: var(--color-blue);
+  --color-sky-500: var(--color-blue);
+  --color-sky-600: #1a5cd6;
+  --color-sky-700: #1a5cd6;
+  --color-sky-800: #1a5cd6;
+  --color-sky-900: #1a5cd6;
+  --color-sky-950: #1a5cd6;
+  --color-cyan-50: var(--color-blue);
+  --color-cyan-100: var(--color-blue);
+  --color-cyan-200: var(--color-blue);
+  --color-cyan-300: var(--color-blue);
+  --color-cyan-400: var(--color-blue);
+  --color-cyan-500: var(--color-blue);
+  --color-cyan-600: #1a5cd6;
+  --color-cyan-700: #1a5cd6;
+  --color-cyan-800: #1a5cd6;
+  --color-cyan-900: #1a5cd6;
+  --color-cyan-950: #1a5cd6;
+  --color-teal-50: var(--color-blue);
+  --color-teal-100: var(--color-blue);
+  --color-teal-200: var(--color-blue);
+  --color-teal-300: var(--color-blue);
+  --color-teal-400: var(--color-blue);
+  --color-teal-500: var(--color-blue);
+  --color-teal-600: #1a5cd6;
+  --color-teal-700: #1a5cd6;
+  --color-teal-800: #1a5cd6;
+  --color-teal-900: #1a5cd6;
+  --color-teal-950: #1a5cd6;
+  --color-indigo-50: var(--color-blue);
+  --color-indigo-100: var(--color-blue);
+  --color-indigo-200: var(--color-blue);
+  --color-indigo-300: var(--color-blue);
+  --color-indigo-400: var(--color-blue);
+  --color-indigo-500: var(--color-blue);
+  --color-indigo-600: #1a5cd6;
+  --color-indigo-700: #1a5cd6;
+  --color-indigo-800: #1a5cd6;
+  --color-indigo-900: #1a5cd6;
+  --color-indigo-950: #1a5cd6;
+  --color-violet-50: var(--color-blue);
+  --color-violet-100: var(--color-blue);
+  --color-violet-200: var(--color-blue);
+  --color-violet-300: var(--color-blue);
+  --color-violet-400: var(--color-blue);
+  --color-violet-500: var(--color-blue);
+  --color-violet-600: #1a5cd6;
+  --color-violet-700: #1a5cd6;
+  --color-violet-800: #1a5cd6;
+  --color-violet-900: #1a5cd6;
+  --color-violet-950: #1a5cd6;
+  --color-purple-50: var(--color-blue);
+  --color-purple-100: var(--color-blue);
+  --color-purple-200: var(--color-blue);
+  --color-purple-300: var(--color-blue);
+  --color-purple-400: var(--color-blue);
+  --color-purple-500: var(--color-blue);
+  --color-purple-600: #1a5cd6;
+  --color-purple-700: #1a5cd6;
+  --color-purple-800: #1a5cd6;
+  --color-purple-900: #1a5cd6;
+  --color-purple-950: #1a5cd6;
+  --color-fuchsia-50: var(--color-blue);
+  --color-fuchsia-100: var(--color-blue);
+  --color-fuchsia-200: var(--color-blue);
+  --color-fuchsia-300: var(--color-blue);
+  --color-fuchsia-400: var(--color-blue);
+  --color-fuchsia-500: var(--color-blue);
+  --color-fuchsia-600: #1a5cd6;
+  --color-fuchsia-700: #1a5cd6;
+  --color-fuchsia-800: #1a5cd6;
+  --color-fuchsia-900: #1a5cd6;
+  --color-fuchsia-950: #1a5cd6;
+  --color-pink-50: var(--color-blue);
+  --color-pink-100: var(--color-blue);
+  --color-pink-200: var(--color-blue);
+  --color-pink-300: var(--color-blue);
+  --color-pink-400: var(--color-blue);
+  --color-pink-500: var(--color-blue);
+  --color-pink-600: #1a5cd6;
+  --color-pink-700: #1a5cd6;
+  --color-pink-800: #1a5cd6;
+  --color-pink-900: #1a5cd6;
+  --color-pink-950: #1a5cd6;
+  --color-zinc-50: var(--color-text);
+  --color-zinc-100: var(--color-text);
+  --color-zinc-200: var(--color-text);
+  --color-zinc-300: var(--color-text-secondary);
+  --color-zinc-400: var(--color-text-secondary);
+  --color-zinc-500: var(--color-text-muted);
+  --color-zinc-600: var(--color-text-muted);
+  --color-zinc-700: var(--color-raised);
+  --color-zinc-800: var(--color-raised);
+  --color-zinc-900: var(--color-surface);
+  --color-zinc-950: var(--color-page);
+  --color-gray-1000: var(--color-text);
+  --color-gray-50: var(--color-text);
+  --color-gray-100: var(--color-text);
+  --color-gray-200: var(--color-text);
+  --color-gray-300: var(--color-text-secondary);
+  --color-gray-400: var(--color-text-secondary);
+  --color-gray-500: var(--color-text-muted);
+  --color-gray-600: var(--color-text-muted);
+  --color-gray-700: var(--color-raised);
+  --color-gray-800: var(--color-raised);
+  --color-gray-900: var(--color-surface);
+  --color-gray-950: var(--color-page);
+  --color-neutral-50: var(--color-text);
+  --color-neutral-100: var(--color-text);
+  --color-neutral-200: var(--color-text);
+  --color-neutral-300: var(--color-text-secondary);
+  --color-neutral-400: var(--color-text-secondary);
+  --color-neutral-500: var(--color-text-muted);
+  --color-neutral-600: var(--color-text-muted);
+  --color-neutral-700: var(--color-raised);
+  --color-neutral-800: var(--color-raised);
+  --color-neutral-900: var(--color-surface);
+  --color-neutral-950: var(--color-page);
+  --color-slate-50: var(--color-text);
+  --color-slate-100: var(--color-text);
+  --color-slate-200: var(--color-text);
+  --color-slate-300: var(--color-text-secondary);
+  --color-slate-400: var(--color-text-secondary);
+  --color-slate-500: var(--color-text-muted);
+  --color-slate-600: var(--color-text-muted);
+  --color-slate-700: var(--color-raised);
+  --color-slate-800: var(--color-raised);
+  --color-slate-900: var(--color-surface);
+  --color-slate-950: var(--color-page);
+  --color-stone-50: var(--color-text);
+  --color-stone-100: var(--color-text);
+  --color-stone-200: var(--color-text);
+  --color-stone-300: var(--color-text-secondary);
+  --color-stone-400: var(--color-text-secondary);
+  --color-stone-500: var(--color-text-muted);
+  --color-stone-600: var(--color-text-muted);
+  --color-stone-700: var(--color-raised);
+  --color-stone-800: var(--color-raised);
+  --color-stone-900: var(--color-surface);
+  --color-stone-950: var(--color-page);
+}
+/* The site is always dark, also for people whose system is light */
+@custom-variant dark (&);
+
+/* The identity: black, one yellow, and blue only as characters. Rules in vault/Identity.md */
 :root {
-  --font-sans: var(--font-inter), Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
-  --color-page: #0b0b0c;
-  --color-sidebar: #0f1012;
-  --color-surface: #16181b;
-  --color-raised: #202327;
+  --font-sans: var(--lp-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--lp-mono), "JetBrains Mono", ui-monospace, monospace;
+  --color-page: #080808;
+  --color-sidebar: #080808;
+  --color-surface: #111111;
+  --color-raised: #1b1b1b;
   --color-line: rgb(255 255 255 / 0.1);
   --color-line-subtle: rgb(255 255 255 / 0.06);
-  --color-text: #f0f0ed;
-  --color-text-secondary: #b2b2ae;
-  --color-text-muted: #85868a;
+  --color-text: #f5f5f5;
+  --color-text-secondary: #a6a6a6;
+  --color-text-muted: #808080;
   --color-accent: #e8c15a;
-  --color-accent-hover: #f0ce76;
-  --radius-control: 10px;
-  --radius-card: 14px;
-  --radius-panel: 18px;
+  --color-accent-hover: #f3cd68;
+  /* The main button. Yellow stays for what is yours and for the drawings */
+  --color-action: #ededed;
+  --color-action-hover: #ffffff;
+  --color-bad: #ff7a66;
+  --color-good: #4ade80;
+  --color-blue: #5596fb;
+  --color-blue-dim: #1d2c4d;
+  --radius-control: 9px;
+  --radius-card: 12px;
+  --radius-panel: 12px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-drawer: cubic-bezier(0.22, 1, 0.36, 1);
@@ -57,12 +315,43 @@ body {
 /* Use named surfaces and controls rather than selectors that match arbitrary
    Tailwind classes. Editors, canvases and charts retain their own layout. */
 @layer components {
+  /* One set of sizes for the four rooms: profile, sheets, sessions and leaderboard. A bar on top, ten rows in a list, and the
+     words under the picture always start at the same height, so the main button waits in the same place on every page. */
+  .room { --bar: 76px; --words: 256px; --row: 64px; }
+  .room-bar { display: flex; min-height: var(--bar); flex-shrink: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; border-bottom: 1px solid var(--color-line); padding-block: 12px; }
+  .room-row { display: flex; height: var(--row); flex-shrink: 0; align-items: center; gap: 20px; border-bottom: 1px solid var(--color-line); }
+  .room-words { display: flex; flex-shrink: 0; flex-direction: column; justify-content: space-between; gap: 16px; border-top: 1px solid var(--color-line); padding-block: 14px 22px; }
+  .room-title { display: block; font-size: 28px; line-height: 36px; font-weight: 500; }
+  .room-go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+  .room-go .ui-button-primary { min-height: 52px; width: 100%; flex-shrink: 0; font-size: 16px; }
+  .ui-tabs { display: flex; border-radius: var(--radius-control); background: var(--color-surface); padding: 4px; }
+  .ui-tab { display: flex; min-height: 40px; align-items: center; justify-content: center; border-radius: 8px; padding-inline: 14px; color: var(--color-text-secondary); font-size: 15px; white-space: nowrap; }
+  .ui-tab:hover { color: var(--color-text); }
+  .ui-tab:is([aria-pressed="true"], [aria-selected="true"], [aria-current="page"]) { background: rgb(255 255 255 / 0.12); color: var(--color-text); font-weight: 500; }
+  @media (width < 40rem) {
+    .ui-tabs { width: 100%; }
+    .ui-tab { min-height: 44px; flex: 1; padding-inline: 6px; }
+  }
+  @media (width >= 64rem) {
+    .room { --zoom: 0.8; --room: max(608px, calc((100dvh - 4rem) / var(--zoom))); --row: max(64px, calc((var(--room) - var(--bar) - 45px) / 10)); height: var(--room); overflow: hidden; zoom: var(--zoom); }
+    .room-words { height: var(--words); }
+    .room-title { overflow: hidden; font-size: 32px; }
+    .room-go { flex-wrap: nowrap; }
+    .room-go .ui-button-primary { width: 208px; }
+  }
+  @media (width >= 100rem) { .room { --zoom: 1; } }
+  /* The dashboard's side panel before the page runs. The root says if it was left small */
+  :root:not([data-side="small"]) .side-small, :root[data-side="small"] .side-wide { display: none !important; }
+  @media (width >= 48rem) { :root[data-side="small"] .side-main { margin-left: 80px !important; } }
   .ui-container { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 32px); }
   .ui-section { padding-block: clamp(48px, 6vw, 80px); }
+  /* The frame of a picture drawn in code characters: components/ui/Art.tsx */
+  .ui-art { position: relative; display: block; overflow: hidden; background: var(--color-page); }
+  .ui-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; font-family: var(--font-mono); }
   .ui-card { border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-surface); }
   .ui-panel { border: 1px solid var(--color-line); border-radius: var(--radius-panel); background: var(--color-sidebar); }
   .ui-eyebrow { color: var(--color-text-muted); font-size: 12px; line-height: 20px; font-weight: 500; letter-spacing: 0.02em; }
-  .ui-page-title { color: var(--color-text); font-size: clamp(28px, 4vw, 40px); line-height: 1.15; font-weight: 500; letter-spacing: -0.025em; text-wrap: balance; }
+  .ui-page-title { color: var(--color-text); font-size: clamp(28px, 4vw, 40px); line-height: 1.15; font-weight: 500; letter-spacing: -0.03em; text-wrap: balance; }
   .ui-section-title { color: var(--color-text); font-size: clamp(28px, 3.5vw, 40px); line-height: 1.2; font-weight: 500; letter-spacing: -0.025em; text-wrap: balance; }
   .ui-button-primary, .ui-button-secondary {
     display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px;
@@ -70,8 +359,8 @@ body {
     font-size: 14px; line-height: 20px; font-weight: 500;
     transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
   }
-  .ui-button-primary { background: var(--color-accent); color: #17140c; }
-  .ui-button-primary:hover { background: var(--color-accent-hover); }
+  .ui-button-primary { background: var(--color-action); color: var(--color-page); }
+  .ui-button-primary:hover { background: var(--color-action-hover); }
   .ui-button-secondary { border-color: var(--color-line); background: var(--color-surface); color: var(--color-text); }
   .ui-button-secondary:hover { background: var(--color-raised); border-color: rgb(255 255 255 / 0.18); }
   .ui-field { width: 100%; min-height: 48px; padding: 12px 16px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-sidebar); color: var(--color-text); font-size: 14px; line-height: 20px; transition: border-color var(--duration-fast) var(--ease-out); }
@@ -252,3 +541,32 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .achievement-toast-in, .achievement-badge-pop, .achievement-badge-glow { animation: none; }
 }
+
+/* Recap: the words come in after the picture starts to change */
+.recap-in > * { animation: recap-in 0.5s var(--ease-out) 0.15s both; }
+.recap-in > :nth-child(2) { animation-delay: 0.22s; }
+.recap-in > :nth-child(n+3) { animation-delay: 0.3s; }
+/* The first watch: the sentence waits for the number (REVEAL in Recap.tsx), and Next fills up until it opens (HOLD) */
+.recap-slow > :nth-child(3) { animation-delay: 3.7s; }
+.recap-wait.recap-wait { position: relative; isolation: isolate; overflow: hidden; cursor: default; }
+.recap-wait::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(232 193 90 / 0.32); transform-origin: left; animation: recap-wait 6.5s linear both !important; }
+@keyframes recap-wait { from { transform: scaleX(0); } }
+/* The words of the new year update, once the year has changed */
+.welcome-in > * { animation: recap-in 0.6s var(--ease-out) 1s both; }
+.welcome-in > :nth-child(2) { animation-delay: 1.15s; }
+.welcome-in > :nth-child(3) { animation-delay: 1.4s; }
+.welcome-in > :nth-child(4) { animation-delay: 1.7s; }
+@keyframes recap-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* The guided tours (driver.js) in the colours of the site. Doubled classes win over its own stylesheet, which loads later. */
+.driver-popover.driver-popover { background-color: var(--color-raised); color: var(--color-text); border: 1px solid var(--color-line); border-radius: 12px; }
+.driver-popover .driver-popover-description.driver-popover-description,
+.driver-popover .driver-popover-progress-text.driver-popover-progress-text,
+.driver-popover .driver-popover-close-btn.driver-popover-close-btn { color: var(--color-text-secondary); }
+.driver-popover .driver-popover-footer button.driver-popover-prev-btn { background: transparent; color: var(--color-text); border: 1px solid var(--color-line); border-radius: 8px; text-shadow: none; }
+.driver-popover .driver-popover-footer button.driver-popover-next-btn { background: var(--color-action); color: var(--color-page); border: 1px solid var(--color-action); border-radius: 8px; text-shadow: none; }
+.driver-popover .driver-popover-arrow-side-left.driver-popover-arrow { border-left-color: var(--color-raised); }
+.driver-popover .driver-popover-arrow-side-right.driver-popover-arrow { border-right-color: var(--color-raised); }
+.driver-popover .driver-popover-arrow-side-top.driver-popover-arrow { border-top-color: var(--color-raised); }
+.driver-popover .driver-popover-arrow-side-bottom.driver-popover-arrow { border-bottom-color: var(--color-raised); }
+.driver-popover .driver-popover-arrow:not([class*="-side-"]) { border-color: var(--color-raised); }

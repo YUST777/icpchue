@@ -10,7 +10,7 @@ export default function Loading() {
             </div>
 
             {/* Featured News Skeleton (Hero) */}
-            <div className="relative bg-[#1a1a1a] rounded-2xl border border-white/5 overflow-hidden h-[400px] md:h-[320px]">
+            <div className="relative bg-[var(--color-raised)] rounded-[12px] border border-[var(--color-line)] overflow-hidden h-[400px] md:h-[320px]">
                 <div className="grid md:grid-cols-2 gap-0 h-full">
                     <Skeleton className="h-56 md:h-full w-full rounded-none" />
                     <div className="p-6 md:p-8 flex flex-col justify-center space-y-4">
@@ -33,7 +33,7 @@ export default function Loading() {
             {/* Other News Grid Skeleton */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {[1, 2, 3, 4, 5, 6].map((i) => (
-                    <div key={i} className="bg-[#121212] p-5 rounded-xl border border-white/5 space-y-4">
+                    <div key={i} className="bg-[var(--color-surface)] p-5 rounded-[9px] border border-[var(--color-line)] space-y-4">
                         <div className="flex justify-between items-center">
                             <Skeleton className="h-6 w-20 rounded-full" />
                             <Skeleton className="h-4 w-24" />

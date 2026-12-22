@@ -42,7 +42,7 @@ function playVictoryChime() {
 
 async function fireConfetti() {
     const { default: confetti } = await import('canvas-confetti');
-    const colors = ['#E8C15A', '#22c55e', '#ffffff', '#f5d77a'];
+    const colors = ['#E8C15A', '#4ADE80', '#ffffff', '#E8C15A'];
     // Not gated on prefers-reduced-motion: it is a one-second burst, Windows
     // turns that preference on whenever animations are off, and students can
     // disable it in editor settings.

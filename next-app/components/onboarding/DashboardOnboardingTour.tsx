@@ -1,154 +1,73 @@
 'use client';
 
-import { useEffect, useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { driver, type DriveStep } from 'driver.js';
 import 'driver.js/dist/driver.css';
 import { renderToString } from 'react-dom/server';
-import { LayoutDashboard, User, ListOrdered, Play, BookOpen } from 'lucide-react';
+import { ArrowRight, BookOpen, ListOrdered, Play, Shirt, Sparkles, Trophy, type LucideIcon } from 'lucide-react';
+import { fetchWithCache } from '@/lib/cache/api-cache';
+import { markSeen, seen, START_TOUR, TOUR_KEY, welcomeWaits } from '@/lib/welcome';
 
-// ============================================================================
-// DASHBOARD ONBOARDING TOUR — جولة تعريفية للداشبورد
-// ============================================================================
+const renderIcon = (Icon: LucideIcon) => renderToString(
+    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-[var(--color-line)] bg-white/[0.08] text-[var(--color-accent)]">
+        <Icon size={20} strokeWidth={2} className="block" />
+    </span>
+);
+/** Latin words keep their own direction inside the Arabic text. */
+const en = (text: string) => `<bdi dir="ltr">${text}</bdi>`;
 
-const ONBOARDING_STORAGE_KEY = 'icpchue-dashboard-onboarding-completed';
-
-interface DashboardOnboardingTourProps {
-    delay?: number;
-    forceShow?: boolean;
-    onComplete?: () => void;
-}
-
-const renderIcon = (IconComponent: React.ElementType) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const Icon = IconComponent as any;
-    return renderToString(
-        <span className="inline-flex items-center justify-center bg-white/10 rounded-lg p-1.5 ml-2 -mt-1 shadow-sm border border-white/5 text-[#E8C15A]">
-            <Icon size={20} strokeWidth={2} />
-        </span>
-    );
-};
-
-export default function DashboardOnboardingTour({
-    delay = 1500,
-    forceShow = false,
-    onComplete,
-}: DashboardOnboardingTourProps) {
-    const [ready, setReady] = useState(false);
-
-    useEffect(() => {
-        const hasSeen = localStorage.getItem(ONBOARDING_STORAGE_KEY);
-        if (hasSeen && !forceShow) return;
-
-        const timer = setTimeout(() => setReady(true), delay);
-        return () => clearTimeout(timer);
-    }, [delay, forceShow]);
-
-    const markCompleted = useCallback(() => {
-        localStorage.setItem(ONBOARDING_STORAGE_KEY, 'true');
-        onComplete?.();
-    }, [onComplete]);
-
-    const startTour = useCallback(() => {
-        const isMobile = window.innerWidth < 768;
-        const steps: DriveStep[] = [
-            // Step 1: Welcome — Dashboard area with video option
-            {
-                element: isMobile ? '#mobile-nav-dashboard' : '#onboarding-nav-dashboard',
-                popover: {
-                    title: `<span class="align-middle">أهلاً بيك في <bdi dir="ltr">ICPC HUE</bdi>!</span>${renderIcon(LayoutDashboard)}`,
-                    description: `
-                        <p style="margin-bottom:12px; direction:rtl;">الداشبورد بتاعك فيه كل حاجة — تقدمك، الإحصائيات، وأكتر. يلا أعرّفك على المكان.</p>
-                        <div style="display:flex;gap:8px;margin-top:8px;direction:rtl;">
-                            <a href="https://www.youtube.com/watch?v=tH--wuGCMuM" target="_blank" rel="noopener noreferrer"
-                               style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:8px;color:#ccc;font-size:12px;text-decoration:none;transition:all 0.2s;"
-                               onmouseover="this.style.background='rgba(255,255,255,0.15)';this.style.color='#fff'"
-                               onmouseout="this.style.background='rgba(255,255,255,0.08)';this.style.color='#ccc'">
-                                🎬 شوف فيديو الشرح
-                            </a>
-                        </div>
-                    `,
-                    side: (isMobile ? 'top' : 'right') as 'top' | 'right',
-                    align: 'center' as const,
-                },
-            },
-            // Step 2: Profile
-            {
-                element: isMobile ? '#mobile-nav-profile' : '#onboarding-nav-profile',
-                popover: {
-                    title: `<span class="align-middle">البروفايل والأشيفمنتس</span>${renderIcon(User)}`,
-                    description: '<p dir="rtl">هنا البروفايل بتاعك. خش هنا عشان تشوف إنجازاتك والـ <bdi dir="ltr">Achievements</bdi> اللي كسبتها طول ما إنت بتحل.</p>',
-                    side: (isMobile ? 'top' : 'right') as 'top' | 'right',
-                    align: 'center' as const,
-                },
-            },
-            // Step 3: Sessions
-            {
-                element: isMobile ? '#mobile-nav-sessions' : '#onboarding-nav-sessions',
-                popover: {
-                    title: `<span class="align-middle">السيشنز المسجلة</span>${renderIcon(Play)}`,
-                    description: '<p dir="rtl">أكتر من <bdi dir="ltr">+17</bdi> ساعة شرح معمولة مخصوص عشانك! من أول <bdi dir="ltr">cin</bdi> و <bdi dir="ltr">cout</bdi> في الـ <bdi dir="ltr">C++</bdi> لحد الـ <bdi dir="ltr">Data Structures</bdi>. كل حاجة متسجلة هنا.</p>',
-                    side: (isMobile ? 'top' : 'right') as 'top' | 'right',
-                    align: 'center' as const,
-                },
-            },
-            // Step 4: Sheets
-            {
-                element: isMobile ? '#mobile-nav-sheets' : '#onboarding-nav-sheets',
-                popover: {
-                    title: `<span class="align-middle">الشيتات والتدريب</span>${renderIcon(BookOpen)}`,
-                    description: `
-                        <p style="margin-bottom:8px; direction:rtl;">هنا الشغل بجد! متقسمين ٣ ليفلات:</p>
-                        <ul style="list-style:none;padding:0;margin:0 0 8px 0;font-size:13px;line-height:1.9;direction:rtl;">
-                            <li>🟢 <strong><bdi dir="ltr">Level 0</bdi></strong> — أساسيات اللغة والسينتاكس.</li>
-                            <li>🟡 <strong><bdi dir="ltr">Level 1</bdi></strong> — بداية الـ <bdi dir="ltr">Problem Solving</bdi> الحقيقي.</li>
-                            <li>🔴 <strong><bdi dir="ltr">Level 2</bdi></strong> — المسائل المتقدمة والداتا ستراكتشرز.</li>
-                        </ul>
-                        <p style="font-size:12px;color:#aaa;direction:rtl;">كل شيت بيمسك توبيك معين، وكل شيت جواه ٢٦ مسألة من <bdi dir="ltr">A</bdi> لـ <bdi dir="ltr">Z</bdi>.</p>
-                    `,
-                    side: (isMobile ? 'top' : 'right') as 'top' | 'right',
-                    align: 'center' as const,
-                },
-            },
-            // Step 5: Leaderboard
-            {
-                element: isMobile ? '#mobile-nav-leaderboard' : '#onboarding-nav-leaderboard',
-                popover: {
-                    title: `<span class="align-middle">الروماب والمنافسة</span>${renderIcon(ListOrdered)}`,
-                    description: '<p dir="rtl">من هنا تقدر تتابع الرودماب وتتنافس مع باقي طلاب حورس! شوف مين الأول وحاول تسبقهم.</p>',
-                    side: (isMobile ? 'top' : 'right') as 'top' | 'right',
-                    align: 'center' as const,
-                },
-            },
+/** The guided tour of the dashboard. It starts by itself on the profile the first time, or when the welcome asks for it. */
+export default function DashboardOnboardingTour({ delay = 1500 }: { delay?: number }) {
+    const running = useRef<ReturnType<typeof driver>>(undefined);
+    const here = useRef(false);
+    const startTour = useCallback(async () => {
+        const phone = window.innerWidth < 768;
+        const recap = await fetchWithCache<{ recap: unknown }>('/api/recap?v=3', { credentials: 'include' }, 300).then((data) => !!data.recap).catch(() => false);
+        if (!here.current || running.current?.isActive()) return;
+        const side = phone ? 'top' as const : 'right' as const;
+        const step = (element: string | undefined, title: string, icon: LucideIcon, text: string, place: 'top' | 'right' | 'left' = side): DriveStep => ({
+            element,
+            popover: { title: `${renderIcon(icon)}<span>${title}</span>`, description: `<p dir="rtl">${text}</p>`, side: place, align: 'center' },
+        });
+        const nav = (name: string) => (phone ? `#mobile-nav-${name}` : `#onboarding-nav-${name}`);
+        const steps = [
+            step('[data-tour="room"]', 'دي أوضتك', Shirt, `ده الشكل الجديد لصفحتك. دوس على ${en('Customize')} وغيّر اللون والشعر والأوضة زي ما تحب.`, phone ? 'top' : 'right'),
+            step('[data-tour="go"]', 'الزرار الأبيض', ArrowRight, 'في كل صفحة هتلاقيه في نفس المكان، وبيوديك على الخطوة الجاية على طول.', 'top'),
+            step('[data-tour="mine"]', 'كل حاجتك هنا', Trophy, `الشيت اللي واقف عنده، الـ ${en('Streak')}، الـ ${en('Badges')}، وآخر سيشن نزلت.`, phone ? 'top' : 'left'),
+            step(nav('sessions'), 'السيشنز المسجلة', Play, 'كل الشرح متسجل هنا، من أول سيشن لآخر واحدة، ومعاه السلايدز والملاحظات.'),
+            step(nav('sheets'), 'الشيتات والتدريب', BookOpen, `هنا الشغل بجد. ٣ ليفلات: ${en('Level 0')} للأساسيات، ${en('Level 1')} للـ ${en('Problem Solving')}، و ${en('Level 2')} للمسائل المتقدمة.`),
+            step(nav('leaderboard'), 'الترتيب والمنافسة', ListOrdered, 'شوف ترتيبك وسط طلاب حورس، ومين اللي قدامك، ومحتاج كام مسألة عشان تعدّيه.'),
+            ...(recap ? [step(undefined, `الـ ${en('2026')} بتاعتك جاهزة`, Sparkles, `كام مسألة حليت؟ وكام ساعة قضيت؟ وكام مرة اترفض الحل؟<br/><a href="/recap" class="ui-button-primary mt-4 w-full">شوف سنتك</a>`)] : []),
         ];
 
         const driverInstance = driver({
             showProgress: true,
-            animate: true,
+            // Its own movement ignores clicks while it runs, for seconds on a slow computer
+            animate: false,
             overlayColor: 'rgba(0, 0, 0, 0.75)',
             stagePadding: 10,
             stageRadius: 10,
             allowClose: true,
             doneBtnText: 'يلا نبدأ!',
-            nextBtnText: '&larr; التالي',
-            prevBtnText: 'السابق &rarr;',
+            nextBtnText: 'التالي &larr;',
+            prevBtnText: '&rarr; السابق',
             progressText: '{{current}} من {{total}}',
             popoverClass: 'icpchue-dashboard-tour-popover',
             steps,
-            onDestroyed: () => {
-                markCompleted();
-            },
+            onDestroyed: () => markSeen(TOUR_KEY),
         });
 
-        requestAnimationFrame(() => {
-            driverInstance.drive();
-        });
-    }, [onComplete, markCompleted]);
+        running.current = driverInstance;
+        driverInstance.drive();
+    }, []);
 
     useEffect(() => {
-        if (ready) {
-            startTour();
-        }
-    }, [ready, startTour]);
+        here.current = true;
+        window.addEventListener(START_TOUR, startTour);
+        // While the welcome is on screen, the tour waits for its button
+        const timer = seen(TOUR_KEY) || welcomeWaits() ? undefined : setTimeout(startTour, delay);
+        return () => { window.removeEventListener(START_TOUR, startTour); clearTimeout(timer); here.current = false; running.current?.destroy(); };
+    }, [delay, startTour]);
 
     return (
         <style jsx global>{`
@@ -161,10 +80,28 @@ export default function DashboardOnboardingTour({
                 direction: rtl !important;
                 text-align: right !important;
                 display: flex !important;
-                flex-direction: row-reverse !important;
                 align-items: center !important;
-                justify-content: flex-end !important;
-                gap: 4px !important;
+                gap: 10px !important;
+                padding-left: 36px !important;
+                line-height: 1.4 !important;
+            }
+            /* The words start on the right, so the X goes to the left corner */
+            .icpchue-dashboard-tour-popover .driver-popover-close-btn {
+                top: 17px !important;
+                right: auto !important;
+                left: 10px !important;
+                display: flex !important;
+                width: 32px !important;
+                height: 32px !important;
+                align-items: center !important;
+                justify-content: center !important;
+                border-radius: 8px !important;
+                font-size: 22px !important;
+                line-height: 1 !important;
+            }
+            .icpchue-dashboard-tour-popover .driver-popover-close-btn:hover {
+                background: rgb(255 255 255 / 0.08) !important;
+                color: var(--color-text) !important;
             }
             .icpchue-dashboard-tour-popover .driver-popover-description {
                 direction: rtl !important;
@@ -181,6 +118,7 @@ export default function DashboardOnboardingTour({
             }
             .icpchue-dashboard-tour-popover .driver-popover-navigation-btns {
                 direction: rtl !important;
+                gap: 8px !important;
             }
         `}</style>
     );

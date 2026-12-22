@@ -2,12 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuth } from '@/lib/auth/auth';
 import { query } from '@/lib/db/db';
 import { rateLimit } from '@/lib/cache/rate-limit';
+import { createAdminClient } from '@/lib/supabase/admin';
 import sharp from 'sharp';
 import { randomUUID } from 'crypto';
-import fs from 'fs';
-import path from 'path';
 
-const PFPS_DIR = path.join(process.cwd(), 'public', 'pfps');
+const PFPS_BUCKET = 'pfps';
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
 
@@ -26,9 +25,12 @@ function validateMagicBytes(buffer: Buffer, mimeType: string): boolean {
     );
 }
 
-// Ensure pfps directory exists
-if (!fs.existsSync(PFPS_DIR)) {
-    fs.mkdirSync(PFPS_DIR, { recursive: true });
+function extractBucketObjectPath(pfp: string | null | undefined): string | null {
+    if (!pfp) return null;
+    const marker = `/storage/v1/object/public/${PFPS_BUCKET}/`;
+    const idx = pfp.indexOf(marker);
+    if (idx !== -1) return pfp.slice(idx + marker.length);
+    return null;
 }
 
 export async function POST(request: NextRequest) {
@@ -83,59 +85,51 @@ export async function POST(request: NextRequest) {
             'SELECT profile_picture FROM users WHERE id = $1',
             [userId]
         );
-        const oldPfp = currentPfpResult.rows[0]?.profile_picture;
+        const oldPfp = currentPfpResult.rows[0]?.profile_picture as string | null | undefined;
 
-        const uuid = randomUUID();
-        const finalFilename = `${uuid}.webp`;
-        const webpPath = path.join(PFPS_DIR, finalFilename);
-
+        let webpBuffer: Buffer;
         try {
-            await sharp(buffer)
+            webpBuffer = await sharp(buffer)
                 .webp({ quality: 85 })
                 .resize(512, 512, { fit: 'cover', position: 'center' })
-                .toFile(webpPath);
-
-            // Set file permissions so nginx can read it
-            fs.chmodSync(webpPath, 0o644);
-
-        } catch (sharpError) {
-            void sharpError;
+                .toBuffer();
+        } catch {
             return NextResponse.json({ error: 'Failed to process image' }, { status: 500 });
         }
 
-        // Update database with new profile picture filename
+        const objectName = `${userId}/${randomUUID()}.webp`;
+        const admin = createAdminClient();
+        const { error: uploadError } = await admin.storage
+            .from(PFPS_BUCKET)
+            .upload(objectName, webpBuffer, { contentType: 'image/webp', upsert: false });
+
+        if (uploadError) {
+            return NextResponse.json({ error: 'Failed to store profile picture' }, { status: 500 });
+        }
+
+        const { data: publicUrlData } = admin.storage.from(PFPS_BUCKET).getPublicUrl(objectName);
+        const publicUrl = publicUrlData.publicUrl;
+
         try {
             await query(
                 'UPDATE users SET profile_picture = $1 WHERE id = $2',
-                [finalFilename, userId]
+                [publicUrl, userId]
             );
-        } catch (dbError) {
-            void dbError;
-            try {
-                fs.unlinkSync(webpPath);
-            } catch { /* ignore cleanup errors */ }
+        } catch {
+            await admin.storage.from(PFPS_BUCKET).remove([objectName]).catch(() => {});
             return NextResponse.json({ error: 'Failed to save profile picture' }, { status: 500 });
         }
 
-        // Delete old profile picture if exists (with path traversal protection)
-        if (oldPfp && oldPfp !== finalFilename) {
-            const oldFilename = path.basename(oldPfp);
-            const oldPath = path.join(PFPS_DIR, oldFilename);
-            if (oldPath.startsWith(PFPS_DIR)) {
-                try {
-                    if (fs.existsSync(oldPath)) {
-                        fs.unlinkSync(oldPath);
-                    }
-                } catch {
-                }
-            }
+        const oldObjectPath = extractBucketObjectPath(oldPfp);
+        if (oldObjectPath && oldObjectPath !== objectName) {
+            await admin.storage.from(PFPS_BUCKET).remove([oldObjectPath]).catch(() => {});
         }
 
         return NextResponse.json({
             success: true,
             message: 'Profile picture uploaded successfully',
-            profile_picture: finalFilename,
-            url: `/pfps/${finalFilename}`
+            profile_picture: publicUrl,
+            url: publicUrl,
         });
 
     } catch {

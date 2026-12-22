@@ -16,14 +16,14 @@ export default function ProblemTabs({
 }: ProblemTabsProps) {
     return (
         <div
-            className="flex border-b border-white/10 bg-[#1a1a1a] overflow-x-auto overflow-y-hidden scrollbar-hide shrink-0"
+            className="flex border-b border-[var(--color-line)] bg-[var(--color-raised)] overflow-x-auto overflow-y-hidden scrollbar-hide shrink-0"
             data-lenis-prevent
             style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}
         >
             <button
                 id="onboarding-tab-description"
                 onClick={() => setActiveTab('description')}
-                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-xs font-medium transition-colors touch-manipulation shrink-0 min-h-[44px] ${activeTab === 'description' ? 'text-white border-b-2 border-[#E8C15A] bg-[#121212]' : 'text-[#666] active:text-[#A0A0A0]'}`}
+                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-xs font-medium transition-colors touch-manipulation shrink-0 min-h-[44px] ${activeTab === 'description' ? 'text-white border-b-2 border-[#E8C15A] bg-[var(--color-surface)]' : 'text-[var(--color-text-secondary)] active:text-white'}`}
             >
                 <Tooltip content="Problem Description" position="bottom">
                     <div className="flex items-center gap-1.5 sm:gap-2">
@@ -36,7 +36,7 @@ export default function ProblemTabs({
             <button
                 id="onboarding-tab-submissions"
                 onClick={() => setActiveTab('submissions')}
-                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-xs font-medium transition-colors touch-manipulation shrink-0 min-h-[44px] ${activeTab === 'submissions' ? 'text-white border-b-2 border-[#E8C15A] bg-[#121212]' : 'text-[#666] active:text-[#A0A0A0]'}`}
+                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-xs font-medium transition-colors touch-manipulation shrink-0 min-h-[44px] ${activeTab === 'submissions' ? 'text-white border-b-2 border-[#E8C15A] bg-[var(--color-surface)]' : 'text-[var(--color-text-secondary)] active:text-white'}`}
             >
                 <Tooltip content="View Submissions" position="bottom">
                     <div className="flex items-center gap-1.5 sm:gap-2">
@@ -49,7 +49,7 @@ export default function ProblemTabs({
             <button
                 id="onboarding-tab-analytics"
                 onClick={() => setActiveTab('analytics')}
-                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-xs font-medium transition-colors touch-manipulation shrink-0 min-h-[44px] ${activeTab === 'analytics' ? 'text-white border-b-2 border-[#E8C15A] bg-[#121212]' : 'text-[#666] active:text-[#A0A0A0]'}`}
+                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-xs font-medium transition-colors touch-manipulation shrink-0 min-h-[44px] ${activeTab === 'analytics' ? 'text-white border-b-2 border-[#E8C15A] bg-[var(--color-surface)]' : 'text-[var(--color-text-secondary)] active:text-white'}`}
             >
                 <Tooltip content="Problem Analytics" position="bottom">
                     <div className="flex items-center gap-1.5 sm:gap-2">
@@ -62,7 +62,7 @@ export default function ProblemTabs({
             <button
                 id="onboarding-tab-solution"
                 onClick={() => setActiveTab('solution')}
-                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-xs font-medium transition-colors touch-manipulation shrink-0 min-h-[44px] ${activeTab === 'solution' ? 'text-white border-b-2 border-[#E8C15A] bg-[#121212]' : 'text-[#666] active:text-[#A0A0A0]'}`}
+                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-xs font-medium transition-colors touch-manipulation shrink-0 min-h-[44px] ${activeTab === 'solution' ? 'text-white border-b-2 border-[#E8C15A] bg-[var(--color-surface)]' : 'text-[var(--color-text-secondary)] active:text-white'}`}
             >
                 <Tooltip content="View Solution" position="bottom">
                     <div className="flex items-center gap-1.5 sm:gap-2">
@@ -74,7 +74,7 @@ export default function ProblemTabs({
 
             <button
                 onClick={() => setIsWhiteboardExpanded(!isWhiteboardExpanded)}
-                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-xs font-medium transition-colors border-l border-white/5 shrink-0 min-h-[44px] touch-manipulation ${isWhiteboardExpanded ? 'text-[#E8C15A] bg-[#1e1e1e]' : 'text-[#666] active:text-[#A0A0A0]'}`}
+                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 text-[10px] sm:text-xs font-medium transition-colors border-l border-[var(--color-line)] shrink-0 min-h-[44px] touch-manipulation ${isWhiteboardExpanded ? 'text-[#E8C15A] bg-[var(--color-raised)]' : 'text-[var(--color-text-secondary)] active:text-white'}`}
             >
                 <Tooltip content="Toggle Whiteboard" position="bottom">
                     <div className="flex items-center gap-1.5 sm:gap-2">

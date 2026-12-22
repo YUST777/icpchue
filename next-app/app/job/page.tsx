@@ -155,7 +155,7 @@ export default function JobApplicationPage() {
 
     // Shared controls retain readable text and comfortable touch targets at every width.
     const iB = 'ui-field text-base sm:text-sm';
-    const iN = 'border-white/10 focus:ring-[#E8C15A]/60 focus:border-[#E8C15A]/50';
+    const iN = 'border-[var(--color-line)] focus:ring-[#E8C15A]/60 focus:border-[#E8C15A]/50';
     const iE = 'border-red-500/70 focus:ring-red-500/60';
     const labelStyle = 'ui-label mb-1.5 ml-0.5 uppercase tracking-wider';
 
@@ -327,13 +327,13 @@ export default function JobApplicationPage() {
     };
 
     if (!JOB_APPLICATIONS_OPEN) return (
-        <div className="min-h-screen w-full bg-[var(--color-page)] flex items-center justify-center px-4 sm:px-6">
+        <main className="min-h-screen w-full bg-[var(--color-page)] flex items-center justify-center px-4 sm:px-6">
             <div dir="rtl" className="ui-card text-center max-w-md w-full p-6 sm:p-8">
                 <div className="w-14 h-14 mx-auto mb-4 bg-[#E8C15A]/10 border border-[#E8C15A]/20 rounded-[var(--radius-control)] flex items-center justify-center">
                     <Lock className="w-7 h-7 text-[#E8C15A]" />
                 </div>
 
-                <h1 className="text-xl sm:text-2xl font-black text-white mb-2 tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-medium text-white mb-2 tracking-tight">
                     التقديم مقفول حالياً
                 </h1>
 
@@ -348,18 +348,18 @@ export default function JobApplicationPage() {
                     العودة للصفحة الرئيسية
                 </Link>
             </div>
-        </div>
+        </main>
     );
 
     if (success) return (
-        <div className="min-h-screen w-full bg-[var(--color-page)] flex items-center justify-center px-4 sm:px-6">
+        <main className="min-h-screen w-full bg-[var(--color-page)] flex items-center justify-center px-4 sm:px-6">
             {/* Success Card */}
             <div className="ui-card text-center max-w-md w-full p-6 sm:p-8">
                 <div className="w-14 h-14 mx-auto mb-4 bg-emerald-500/10 border border-emerald-500/20 rounded-[var(--radius-control)] flex items-center justify-center">
                     <CheckCircle2 className="w-7 h-7 text-emerald-400" />
                 </div>
                 
-                <h1 className="text-xl sm:text-2xl font-black text-white mb-2 tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-medium text-white mb-2 tracking-tight">
                     تم تسجيل طلبك بنجاح!
                 </h1>
 
@@ -372,7 +372,7 @@ export default function JobApplicationPage() {
                         href="https://chat.whatsapp.com/JreeORGikEY7J9I0UbcdOD?s=cl&p=a&ilr=4"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full min-h-11 py-3 px-4 bg-[#25D366] hover:bg-[#20bd5a] text-black font-semibold text-sm rounded-[var(--radius-control)] transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
+                        className="w-full min-h-11 py-3 px-4 bg-[#25D366] hover:bg-[#20bd5a] text-black font-medium text-sm rounded-[var(--radius-control)] transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
                     >
                         <svg className="w-4 h-4 sm:w-5 sm:h-5 fill-current" viewBox="0 0 24 24">
                             <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
@@ -388,14 +388,14 @@ export default function JobApplicationPage() {
                     </Link>
                 </div>
             </div>
-        </div>
+        </main>
     );
 
     return (
-        <div dir="ltr" className="min-h-screen overflow-x-hidden bg-[var(--color-page)] text-[var(--color-text)] flex flex-col justify-between p-3 sm:p-5 lg:p-6 relative">
+        <main dir="ltr" className="min-h-screen overflow-x-hidden bg-[var(--color-page)] text-[var(--color-text)] flex flex-col justify-between p-3 sm:p-5 lg:p-6 relative">
 
             {/* Top Compact Header */}
-            <header className="relative z-10 flex items-center justify-between pb-3 border-b border-white/[0.06] shrink-0">
+            <header className="relative z-10 flex items-center justify-between pb-3 border-b border-[var(--color-line)] shrink-0">
                 <div className="flex items-center gap-3.5">
                     <Link href="/" className="shrink-0 flex items-center justify-center hover:opacity-85 transition-opacity">
                         <Image
@@ -408,8 +408,8 @@ export default function JobApplicationPage() {
                         />
                     </Link>
                     <div>
-                        <h1 className="text-base sm:text-lg font-black tracking-tight text-white flex items-center gap-2">
-                            Join the Team <span className="text-[#E8C15A] font-black">2027</span>
+                        <h1 className="text-base sm:text-lg font-medium tracking-tight text-white flex items-center gap-2">
+                            Join the Team <span className="text-[#E8C15A] font-medium">2027</span>
                         </h1>
                         <p className="text-sm text-[var(--color-text-muted)]">Apply for a community role in ICPC HUE</p>
                     </div>
@@ -417,14 +417,14 @@ export default function JobApplicationPage() {
             </header>
 
             {/* Main content adapts to the available width without compressing form controls. */}
-            <main className="relative z-10 flex-1 py-4 sm:py-6">
+            <div className="relative z-10 flex-1 py-4 sm:py-6">
                 <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
                     
                     {/* LEFT COLUMN: Personal & Academic Info (5 Cols) */}
                     <div className="lg:col-span-5 ui-panel p-3.5 sm:p-5 flex flex-col lg:justify-between min-w-0 max-w-full overflow-hidden">
                         <div>
-                            <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-white/5">
-                                <h2 className="text-sm font-semibold uppercase tracking-wider text-[#E8C15A] flex items-center gap-1.5">
+                            <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[var(--color-line)]">
+                                <h2 className="text-sm font-medium uppercase tracking-wider text-[#E8C15A] flex items-center gap-1.5">
                                     <span>01.</span> Personal Information
                                 </h2>
                                 <span className="text-xs text-[var(--color-text-muted)]">Required fields *</span>
@@ -493,9 +493,9 @@ export default function JobApplicationPage() {
                                         )}
                                     >
                                         {/* Prefix Badge (Egyptian Flag +20) */}
-                                        <div className="flex items-center gap-1.5 px-2.5 py-2 bg-white/[0.04] border-r border-white/10 text-white/70 text-xs font-bold shrink-0 select-none">
+                                        <div className="flex items-center gap-1.5 px-2.5 py-2 bg-white/[0.04] border-r border-[var(--color-line)] text-[var(--color-text-secondary)] text-xs font-medium shrink-0 select-none">
                                             <span className="text-sm leading-none">🇪🇬</span>
-                                            <span className="font-mono text-white/80 text-xs">+20</span>
+                                            <span className="font-mono text-white text-xs">+20</span>
                                         </div>
 
                                         <input
@@ -530,12 +530,12 @@ export default function JobApplicationPage() {
                                                 onChange={e => { setFaculty(e.target.value); setErrors(p => { const c = { ...p }; delete c.faculty; return c; }); }}
                                                 className={cn(iB, 'appearance-none cursor-pointer w-full min-w-0 max-w-full truncate pr-8', errors.faculty ? iE : iN)}
                                             >
-                                                <option value="" className="bg-[#111]">Select faculty</option>
+                                                <option value="" className="bg-[var(--color-surface)]">Select faculty</option>
                                                 {facultyOptions.map(f => (
-                                                    <option key={f.value} value={f.value} className="bg-[#111]">{f.label.split(' / ')[0]}</option>
+                                                    <option key={f.value} value={f.value} className="bg-[var(--color-surface)]">{f.label.split(' / ')[0]}</option>
                                                 ))}
                                             </select>
-                                            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-white/40">
+                                            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-[var(--color-text-secondary)]">
                                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" /></svg>
                                             </div>
                                         </div>
@@ -553,7 +553,7 @@ export default function JobApplicationPage() {
                                                     className={cn(
                                                         'w-full min-h-11 py-2 rounded-[var(--radius-control)] cursor-pointer text-center text-sm font-medium transition-colors border select-none',
                                                         academicLevel === l.value
-                                                            ? 'bg-[#E8C15A]/15 text-[#E8C15A] border-[#E8C15A]/30 font-extrabold'
+                                                            ? 'bg-[#E8C15A]/15 text-[#E8C15A] border-[#E8C15A]/30 font-medium'
                                                             : 'bg-[var(--color-sidebar)] border-[var(--color-line)] text-[var(--color-text-secondary)] hover:bg-[var(--color-raised)]'
                                                     )}
                                                 >
@@ -594,8 +594,8 @@ export default function JobApplicationPage() {
                         
                         <div className="flex-1 flex flex-col min-w-0">
                             {/* Section Header */}
-                            <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-white/5 shrink-0">
-                                <h2 className="text-sm font-semibold uppercase tracking-wider text-[#E8C15A] flex items-center gap-1.5">
+                            <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[var(--color-line)] shrink-0">
+                                <h2 className="text-sm font-medium uppercase tracking-wider text-[#E8C15A] flex items-center gap-1.5">
                                     <span>02.</span> Choose Your Committee(s)
                                 </h2>
                                 <span className="text-xs text-[#E8C15A] font-medium">Select 1 or more</span>
@@ -622,7 +622,7 @@ export default function JobApplicationPage() {
                                                     {getCommitteeIcon(c.id)}
                                                 </div>
                                                 <div className="min-w-0 flex-1">
-                                                    <p className={cn('text-sm font-semibold leading-tight flex items-center gap-1.5', isActive ? 'text-[#E8C15A]' : 'text-white')}>
+                                                    <p className={cn('text-sm font-medium leading-tight flex items-center gap-1.5', isActive ? 'text-[#E8C15A]' : 'text-white')}>
                                                         <span>{c.name}</span>
                                                     </p>
                                                     <p className="text-xs text-[var(--color-text-muted)] leading-relaxed mt-1">
@@ -647,7 +647,7 @@ export default function JobApplicationPage() {
                                     {/* Tabs when multiple committees selected */}
                                     {selectedCommittees.length > 1 && (
                                         <div className={cn(
-                                            "grid gap-1.5 pb-2.5 mb-2.5 border-b border-white/5 select-none",
+                                            "grid gap-1.5 pb-2.5 mb-2.5 border-b border-[var(--color-line)] select-none",
                                             selectedCommittees.length === 2 && "grid-cols-2",
                                             selectedCommittees.length === 3 && "grid-cols-3",
                                             selectedCommittees.length >= 4 && "grid-cols-2 sm:grid-cols-4"
@@ -665,10 +665,10 @@ export default function JobApplicationPage() {
                                                             'w-full min-h-11 py-2 px-2.5 rounded-[var(--radius-control)] text-sm font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer text-center',
                                                             isTabActive
                                                                 ? 'bg-[#E8C15A] text-black'
-                                                                : 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white'
+                                                                : 'bg-white/[0.04] text-[var(--color-text-secondary)] hover:bg-white/[0.12] hover:text-white'
                                                         )}
                                                     >
-                                                        {getCommitteeIcon(id, isTabActive ? 'text-black' : 'text-white/60')}
+                                                        {getCommitteeIcon(id, isTabActive ? 'text-black' : 'text-[var(--color-text-secondary)]')}
                                                         <span>{c.name}</span>
                                                     </button>
                                                 );
@@ -683,7 +683,7 @@ export default function JobApplicationPage() {
                                         {currentTab === 'media' && (
                                             <div className="space-y-2">
                                                 <div>
-                                                    <label className="block text-white/50 text-xs font-bold uppercase tracking-wider mb-1 ml-0.5">Your Skills <span className="text-red-400">*</span></label>
+                                                    <label className="block text-[var(--color-text-secondary)] text-xs font-medium uppercase tracking-wider mb-1 ml-0.5">Your Skills <span className="text-red-400">*</span></label>
                                                     <div className="grid grid-cols-2 gap-1.5">
                                                         {mediaSkills.map(skill => {
                                                             const isSkillActive = selectedMediaSkills.includes(skill);
@@ -708,7 +708,7 @@ export default function JobApplicationPage() {
                                                 </div>
 
                                                 <div>
-                                                    <label className="block text-white/50 text-xs font-bold uppercase tracking-wider mb-1 ml-0.5">
+                                                    <label className="block text-[var(--color-text-secondary)] text-xs font-medium uppercase tracking-wider mb-1 ml-0.5">
                                                         Skill Experience (Already know it or ready to learn?)
                                                     </label>
                                                     <div className="grid grid-cols-2 gap-1.5">
@@ -734,7 +734,7 @@ export default function JobApplicationPage() {
                                                 </div>
 
                                                 <div>
-                                                    <label className="block text-white/50 text-xs font-bold uppercase tracking-wider mb-1 ml-0.5">Own a camera or iPhone?</label>
+                                                    <label className="block text-[var(--color-text-secondary)] text-xs font-medium uppercase tracking-wider mb-1 ml-0.5">Own a camera or iPhone?</label>
                                                     <div className="flex gap-1.5 max-w-[200px]">
                                                         {['yes', 'no'].map(opt => (
                                                             <button
@@ -775,7 +775,7 @@ export default function JobApplicationPage() {
 
                                                     <div>
                                                         <div className="flex items-center gap-1.5 mb-1.5 ml-0.5">
-                                                            <label className="block text-white font-semibold text-xs uppercase tracking-wider leading-none">
+                                                            <label className="block text-white font-medium text-xs uppercase tracking-wider leading-none">
                                                                 Mentoring Level <span className="text-red-400">*</span>
                                                             </label>
                                                             <LevelInfoButton
@@ -901,7 +901,7 @@ export default function JobApplicationPage() {
 
                                                     <div>
                                                         <div className="flex items-center gap-1.5 mb-1.5 ml-0.5">
-                                                            <label className="block text-white font-semibold text-xs uppercase tracking-wider leading-none">
+                                                            <label className="block text-white font-medium text-xs uppercase tracking-wider leading-none">
                                                                 Teaching Level <span className="text-red-400">*</span>
                                                             </label>
                                                             <LevelInfoButton
@@ -951,7 +951,7 @@ export default function JobApplicationPage() {
                                     </div>
                                 </div>
                             ) : (
-                                <div className="flex-1 min-h-[140px] flex items-center justify-center border border-dashed border-white/5 rounded-xl text-center p-4">
+                                <div className="flex-1 min-h-[140px] flex items-center justify-center border border-dashed border-[var(--color-line)] rounded-[9px] text-center p-4">
                                     <p className="text-[var(--color-text-muted)] text-sm">
                                         Select at least one committee above to view role details
                                     </p>
@@ -960,7 +960,7 @@ export default function JobApplicationPage() {
                         </div>
 
                         {/* Submit Action & Error Message at Bottom of Right Column */}
-                        <div className="pt-3 mt-3 border-t border-white/5 shrink-0 space-y-2">
+                        <div className="pt-3 mt-3 border-t border-[var(--color-line)] shrink-0 space-y-2">
                             {submitError && (
                                 <p className="text-red-400 text-sm font-medium text-center">{submitError}</p>
                             )}
@@ -990,7 +990,7 @@ export default function JobApplicationPage() {
                     </div>
 
                 </form>
-            </main>
+            </div>
 
             {/* Hover Tooltip Floating Card */}
             {!showCurriculumModal && hoverCurriculum && tooltipCoords && (
@@ -1011,14 +1011,14 @@ export default function JobApplicationPage() {
                             : 'auto',
                     }}
                 >
-                    <div className="text-xs font-bold text-[#E8C15A] mb-1.5 flex items-center justify-between">
+                    <div className="text-xs font-medium text-[#E8C15A] mb-1.5 flex items-center justify-between">
                         <span className="flex items-center gap-1">
                             <HelpCircle size={11} className="text-[#E8C15A]" />
                             <span>Curriculum Roadmap</span>
                         </span>
-                        <span className="text-xs text-white/40 font-normal">Click to enlarge</span>
+                        <span className="text-xs text-[var(--color-text-secondary)] font-normal">Click to enlarge</span>
                     </div>
-                    <div className="relative w-full aspect-[683/920] max-h-56 overflow-hidden rounded-lg border border-white/10 bg-white">
+                    <div className="relative w-full aspect-[683/920] max-h-56 overflow-hidden rounded-lg border border-[var(--color-line)] bg-white">
                         <Image
                             src="/images/curriculum_levels.png"
                             alt="Curriculum Levels"
@@ -1042,27 +1042,27 @@ export default function JobApplicationPage() {
                         onClick={e => e.stopPropagation()}
                     >
                         {/* Modal Header */}
-                        <div className="flex items-center justify-between p-3.5 sm:p-4 border-b border-white/10 bg-[#16161A] shrink-0">
+                        <div className="flex items-center justify-between p-3.5 sm:p-4 border-b border-[var(--color-line)] bg-[#111111] shrink-0">
                             <div className="flex items-center gap-2">
                                 <div className="w-6 h-6 rounded-md bg-[#E8C15A]/15 border border-[#E8C15A]/30 flex items-center justify-center">
                                     <HelpCircle size={14} className="text-[#E8C15A]" />
                                 </div>
                                 <div>
-                                    <h3 className="text-xs sm:text-sm font-bold text-white leading-tight">Curriculum Levels Breakdown</h3>
-                                    <p className="text-xs text-white/50">Level 1, Level 2, and Level 3 Curriculum Topics</p>
+                                    <h3 className="text-xs sm:text-sm font-medium text-white leading-tight">Curriculum Levels Breakdown</h3>
+                                    <p className="text-xs text-[var(--color-text-secondary)]">Level 1, Level 2, and Level 3 Curriculum Topics</p>
                                 </div>
                             </div>
                             <button
                                 type="button"
                                 onClick={closeCurriculumModal}
-                                className="w-11 h-11 rounded-[var(--radius-control)] bg-white/5 hover:bg-white/10 text-white/70 hover:text-white flex items-center justify-center text-sm font-medium transition-colors cursor-pointer"
+                                className="w-11 h-11 rounded-[var(--radius-control)] bg-white/[0.04] hover:bg-white/[0.12] text-[var(--color-text-secondary)] hover:text-white flex items-center justify-center text-sm font-medium transition-colors cursor-pointer"
                             >
                                 ✕
                             </button>
                         </div>
 
                         {/* Modal Body: Scrollable Image */}
-                        <div className="p-3 sm:p-4 overflow-y-auto max-h-[calc(92vh-70px)] flex justify-center bg-[#0D0D0F]">
+                        <div className="p-3 sm:p-4 overflow-y-auto max-h-[calc(92vh-70px)] flex justify-center bg-[#111111]">
                             <div className="relative w-full max-w-md rounded-[var(--radius-control)] overflow-hidden border border-[var(--color-line)] bg-white">
                                 <Image
                                     src="/images/curriculum_levels.png"
@@ -1100,6 +1100,6 @@ export default function JobApplicationPage() {
                     scrollbar-width: none;
                 }
             `}</style>
-        </div>
+        </main>
     );
 }

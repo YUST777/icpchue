@@ -35,7 +35,7 @@ export function getVerdictShort(verdict: string) {
 }
 
 export function getCFStatusColor(cfStatus: CFSubmissionStatus | null) {
-    if (!cfStatus) return 'text-[#666]';
+    if (!cfStatus) return 'text-[var(--color-text-muted)]';
     switch (cfStatus.status) {
         case 'submitting': return 'text-blue-400';
         case 'waiting': return 'text-yellow-400';
@@ -46,12 +46,12 @@ export function getCFStatusColor(cfStatus: CFSubmissionStatus | null) {
                 ? 'text-green-400'
                 : 'text-red-400';
         case 'error': return 'text-red-400';
-        default: return 'text-[#666]';
+        default: return 'text-[var(--color-text-muted)]';
     }
 }
 
 export function getCFStatusBg(cfStatus: CFSubmissionStatus | null) {
-    if (!cfStatus) return 'bg-white/5';
+    if (!cfStatus) return 'bg-white/[0.04]';
     switch (cfStatus.status) {
         case 'submitting': return 'bg-blue-500/10 border-blue-500/20';
         case 'waiting': return 'bg-yellow-500/10 border-yellow-500/20';
@@ -62,6 +62,6 @@ export function getCFStatusBg(cfStatus: CFSubmissionStatus | null) {
                 ? 'bg-green-500/10 border-green-500/20'
                 : 'bg-red-500/10 border-red-500/20';
         case 'error': return 'bg-red-500/10 border-red-500/20';
-        default: return 'bg-white/5 border-white/10';
+        default: return 'bg-white/[0.04] border-[var(--color-line)]';
     }
 }

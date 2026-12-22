@@ -2,27 +2,24 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { DM_Sans, Geist_Mono } from 'next/font/google';
 import { ArrowRight } from 'lucide-react';
+import Art from '@/components/ui/Art';
 import { useAuth } from '@/contexts/AuthContext';
 import type { LandingStats } from '@/lib/services/landing-stats';
 import AsciiPhoto from './AsciiPhoto';
-import BadgeShelf from './BadgeShelf';
 import Board from './Board';
 import Community from './Community';
 import Footer from './Footer';
 import Hero from './Hero';
-import JudgeDemo from './JudgeDemo';
 import Loader from './Loader';
 import Logo from './Logo';
-import SessionArt from './SessionArt';
 import LiveField from './LiveField';
+import Path from './Path';
+import Platform from './Platform';
+import Questions from './Questions';
 import WordBanner from './WordBanner';
 import { announcement, copy, seasons, sessions } from './content';
 import styles from './landing.module.css';
-
-const sans = DM_Sans({ subsets: ['latin'], variable: '--lp-sans' });
-const mono = Geist_Mono({ subsets: ['latin'], variable: '--lp-mono' });
 
 export default function Landing({ stats }: { stats: LandingStats | null }) {
     const { isAuthenticated } = useAuth();
@@ -34,14 +31,15 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
     const active = rows.find((entry) => entry.photo === activePhoto) ?? rows.find((entry) => entry.photo === seasons[year].cover) ?? rows[0];
 
     return (
-        <div className={`${styles.page} ${sans.variable} ${mono.variable}`} dir="ltr" lang="en">
+        <div className={styles.page} dir="ltr" lang="en">
             <Loader />
             <nav className={styles.nav}>
                 <Link href="/"><Logo /></Link>
                 <div className={styles.links}>
-                    <a href="#log">{t.nav.log}</a>
+                    <a href="#path">{t.nav.path}</a>
                     <a href="#platform">{t.nav.platform}</a>
-                    <a href="#communities">{t.nav.communities}</a>
+                    <a href="#log">{t.nav.log}</a>
+                    <a href="#questions">{t.nav.questions}</a>
                     {announcement && <a href="#announcement">{announcement.nav}</a>}
                 </div>
                 <Link href={isAuthenticated ? '/dashboard' : '/login'} className={styles.primary}>
@@ -53,7 +51,32 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
             <Hero />
 
             <main>
-                <section id="log" className={styles.section}>
+                {/* The order answers a newcomer: where does this go, how do I learn, where do I practise,
+                    does it work, who runs it, what about me, what now */}
+                <Path />
+
+                <section className={`${styles.section} ${styles.screen}`}>
+                    <div className={styles.head}>
+                        <h2>{t.sessionsTitle}</h2>
+                        <p>{t.sessionsNote}</p>
+                    </div>
+                    <ol className={`${styles.sessions} ${styles.grow}`} dir="ltr">
+                        {sessions.map(({ title, length, picture }) => (
+                            <li key={title}>
+                                <Art picture={picture} />
+                                <strong>{title}</strong>
+                                <span className={styles.mono}>{length}</span>
+                            </li>
+                        ))}
+                    </ol>
+                    <Link href="/sessions" className={styles.more}>{t.sessionsAll} <ArrowRight size={15} /></Link>
+                </section>
+
+                <Platform stats={stats} />
+
+                {stats && <LiveField stats={stats} />}
+
+                <section id="log" className={`${styles.section} ${styles.screen}`}>
                     <div className={styles.head}>
                         <h2>{t.logTitle}</h2>
                         <p>{seasons[year].line}</p>
@@ -95,63 +118,23 @@ export default function Landing({ stats }: { stats: LandingStats | null }) {
                     </div>
                 </section>
 
-                {stats && <LiveField stats={stats} />}
-
-                <section className={styles.section}>
+                <section className={`${styles.section} ${styles.screen}`}>
                     <div className={styles.head}>
                         <h2>{t.teamsTitle}</h2>
                         <p>{t.teamsNote}</p>
                     </div>
-                    <div className={styles.teams}>
+                    <div className={`${styles.teams} ${styles.grow}`}>
                         {Array.from({ length: 16 }, (_, i) => (
                             <AsciiPhoto key={i} src={`/images/landing/teams/${String(i + 1).padStart(2, '0')}.webp`} alt={`${t.teamAlt} ${i + 1}`} cols={110} />
                         ))}
                     </div>
                 </section>
 
-                <section id="platform" className={styles.section}>
-                    <div className={styles.head}>
-                        <h2>{t.platformTitle}</h2>
-                        <p>{t.platformNote}</p>
-                    </div>
-                    <div className={styles.platform}>
-                        <JudgeDemo labels={t} />
-                        <div className={styles.side}>
-                            {stats && (
-                                <ul className={styles.features}>
-                                    {[
-                                        [stats.problems, t.features.problems] as const,
-                                        [stats.holders.total, t.features.members] as const,
-                                        [stats.trainees, t.features.trainees] as const,
-                                        [stats.submissions, t.features.submissions] as const,
-                                    ].map(([value, name]) => <li key={name}><b>{value.toLocaleString('en-US')}</b><span>{name}</span></li>)}
-                                </ul>
-                            )}
-                            <BadgeShelf holders={stats?.holders ?? null} />
-                        </div>
-                    </div>
-                </section>
-
-                <section className={styles.section}>
-                    <div className={styles.head}>
-                        <h2>{t.sessionsTitle}</h2>
-                        <p>{t.sessionsNote}</p>
-                    </div>
-                    <ol className={styles.sessions} dir="ltr">
-                        {sessions.map(({ title, length, picture }) => (
-                            <li key={title}>
-                                <SessionArt picture={picture} />
-                                <strong>{title}</strong>
-                                <span className={styles.mono}>{length}</span>
-                            </li>
-                        ))}
-                    </ol>
-                    <Link href="/sessions" className={styles.more}>{t.sessionsAll} <ArrowRight size={15} /></Link>
-                </section>
-
                 <Board />
 
                 <Community />
+
+                <Questions />
 
                 {announcement && (
                     <section id="announcement" className={styles.camp}>

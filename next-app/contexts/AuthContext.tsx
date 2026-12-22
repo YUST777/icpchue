@@ -3,7 +3,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { CACHE_VERSION } from '@/lib/cache/cache-version';
 import { fetchWithCache, clearApiCache } from '@/lib/cache/api-cache';
-import { createClient } from '@/lib/supabase/client';
 
 interface User {
     id: number;
@@ -104,6 +103,33 @@ async function fetchProfile() {
     }
 }
 
+/** The login library is heavy, so pages start without it. It loads for signing in, renewing a session, and watching it. */
+let client: Promise<ReturnType<typeof import('@/lib/supabase/client').createClient>> | undefined;
+const loadSupabase = () => (client ??= import('@/lib/supabase/client').then((m) => m.createClient()));
+
+/**
+ * Reads the session cookie without the library: 'none' signed out, 'fresh' the server can use it as it is, 'stale' the
+ * browser must renew it first. The server cannot save a renewed session, so asking it with an old one would lose the login.
+ */
+function sessionState(): 'none' | 'fresh' | 'stale' {
+    const parts = document.cookie.split('; ').filter((c) => /^sb-[^=]+-auth-token(\.\d+)?=/.test(c)).map((c) => [c.slice(0, c.indexOf('=')), c.slice(c.indexOf('=') + 1)]);
+    if (!parts.length) return 'none';
+    try {
+        const raw = decodeURIComponent(parts.sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true })).map(([, value]) => value).join(''));
+        const json = raw.startsWith('base64-') ? atob(raw.slice(7).replace(/-/g, '+').replace(/_/g, '/')) : raw;
+        return Number(json.match(/"expires_at":(\d+)/)?.[1]) * 1000 > Date.now() + 90_000 ? 'fresh' : 'stale';
+    } catch {
+        return 'stale';
+    }
+}
+
+/** Runs once the page has loaded and has nothing better to do. */
+function whenQuiet(run: () => void) {
+    const wait = () => setTimeout(run, 2500);
+    if (document.readyState === 'complete') wait();
+    else window.addEventListener('load', wait, { once: true });
+}
+
 interface AuthProviderProps {
     children: ReactNode;
 }
@@ -114,10 +140,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const [loading, setLoading] = useState(true);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-    const supabase = createClient();
-
     const logout = useCallback(async () => {
-        await supabase.auth.signOut();
+        await (await loadSupabase()).auth.signOut();
         // Also clear legacy tokens
         if (typeof window !== 'undefined') {
             localStorage.removeItem('authToken');
@@ -132,7 +156,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setProfile(null);
         writeSnapshot(null, null);
         clearApiCache();
-    }, [supabase.auth]);
+    }, []);
 
     const fetchUserProfile = useCallback(async () => {
         try {
@@ -172,10 +196,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 writeSnapshot(null, null);
             };
 
+            const state = sessionState();
             try {
-                const { data: { session } } = await supabase.auth.getSession();
-
-                if (session) {
+                if (state === 'none' || (state === 'stale' && !(await (await loadSupabase()).auth.getSession()).data.session)) {
+                    signOutLocally();
+                } else {
                     // Fetch the app profile from our API
                     const data = await fetchProfile();
 
@@ -187,8 +212,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
                     } else {
                         signOutLocally();
                     }
-                } else {
-                    signOutLocally();
                 }
             } catch (error) {
                 // An expired session signs out; a slow or failed network keeps
@@ -200,8 +223,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         initAuth();
 
-        // Listen to auth state changes
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+    }, []);
+
+    // Listen to auth state changes. The library also renews the session, so it is needed as long as somebody is signed in
+    useEffect(() => {
+        if (!isAuthenticated) return;
+        let gone = false;
+        let stop: (() => void) | undefined;
+        whenQuiet(() => loadSupabase().then((supabase) => {
+            if (gone) return;
+            const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
             if (event === 'SIGNED_OUT') {
                 setUser(null);
                 setProfile(null);
@@ -226,10 +257,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 // Token refreshed — don't re-fetch, the cached data is still valid
                 // The auth cache in verifyAuth handles token changes
             }
-        });
+            });
+            stop = () => subscription.unsubscribe();
+        }).catch(() => { /* offline: the next page tries again */ }));
 
-        return () => subscription.unsubscribe();
-    }, [supabase.auth]);
+        return () => { gone = true; stop?.(); };
+    }, [isAuthenticated]);
 
     const login = async (email: string, password: string) => {
         const sanitizedEmail = email.trim().toLowerCase();
@@ -289,7 +322,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             throw new Error('Invalid response. Please try again.');
         }
 
-        const { error } = await supabase.auth.signInWithPassword({
+        const { error } = await (await loadSupabase()).auth.signInWithPassword({
             email: sanitizedEmail,
             password: userData.password,
         });

@@ -1,406 +1,187 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { ArrowRight, Award } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { ExternalLink, Code } from 'lucide-react';
-import { Skeleton } from '@/components/ui/Skeleton';
-import { addCacheBust } from '@/lib/cache/cache-version';
-import MonthlyPodium from '@/components/leaderboard/MonthlyPodium';
-
-// Dynamic import for Lottie to avoid SSR issues
-const Lottie = dynamic(() => import('lottie-react').then(mod => mod.Lottie), { ssr: false });
-const VirtualLeaderboard = dynamic(() => import('@/components/common/VirtualLeaderboard'), {
-    ssr: false,
-});
-
-// Medal animation component
-const MedalAnimation = ({ place }: { place: 1 | 2 | 3 }) => {
-    const files = {
-        1: '/tgs/1st Place Medal.json',
-        2: '/tgs/2nd Place Medal.json',
-        3: '/tgs/3rd Place Medal.json'
-    };
-
-    return (
-        <Lottie
-            src={files[place]}
-            loop
-            autoplay
-            style={{ width: 32, height: 32 }}
-        />
-    );
-};
-
-interface CFUser {
-    handle: string;
-    name: string;
-    rating: number;
-    rank: string;
-}
-
-interface SheetUser {
-    userId: number;
-    username: string;
-    studentId?: string | null;
-    solvedCount: number;
-    totalSubmissions: number;
-    acceptedCount: number;
-}
-
+import { useDashboardStats } from '@/hooks/useDashboardStats';
+import { MonthPicker } from '@/components/leaderboard/MonthPicker';
+import { PodiumArt } from '@/components/leaderboard/PodiumArt';
 import { fetchWithCache } from '@/lib/cache/api-cache';
-import { PageHeader } from '@/components/dashboard/PageHeader';
+import { addCacheBust } from '@/lib/cache/cache-version';
+import type { MonthlyPodium } from '@/lib/leaderboard/monthly';
 
-// Small "You" tag next to the signed-in user's name (hidden on phones, where the name column is narrow)
-const YouBadge = () => (
-    <span className="hidden sm:inline-flex shrink-0 items-center rounded-full bg-[#E8C15A] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-black">
-        You
-    </span>
-);
+const PodiumRewards = dynamic(() => import('@/components/leaderboard/PodiumRewards'), { ssr: false });
 
-// "https://codeforces.com/profile/Tourist/" or "Tourist" -> "tourist"
-const normalizeCfHandle = (value?: string | null) => {
-    if (!value) return '';
-    const parts = value.trim().split('/').filter(Boolean);
-    return (parts[parts.length - 1] ?? '').toLowerCase();
-};
+type Board = 'monthly' | 'level0' | 'level1' | 'codeforces';
+interface Row { key: string; name: string; score: number; note?: string; href?: string; me: boolean }
+
+/** The parts of the overall board. The monthly race is apart. */
+const BOARDS: { id: Board; label: string; about: string }[] = [
+    { id: 'level0', label: 'Level 0', about: 'Level 0 is the newcomers and mentors.' },
+    { id: 'level1', label: 'Level 1', about: 'Level 1 is the ECPC qualification teams.' },
+    { id: 'codeforces', label: 'Codeforces', about: 'Your rating on Codeforces, after your first rated contest.' },
+];
+const PLACE_INK = ['text-[var(--color-accent)]', 'text-[#d3d8e0]', 'text-[#dc9a6a]'];
+
+const muted = 'text-[var(--color-text-secondary)]';
+const line = 'border-[var(--color-line)]';
+const side = 'px-4 md:px-8 lg:px-[calc(2rem/var(--zoom))]';
+const handleOf = (value?: string | null) => value?.trim().split('/').filter(Boolean).pop()?.toLowerCase();
+
+/** The rows of a board, best first. `undefined` while loading, `null` when it did not load. */
+function useBoard(board: Board | undefined, userId?: number, handle?: string) {
+    const [loaded, setLoaded] = useState<{ board: Board; rows: Row[] | null }>();
+    useEffect(() => {
+        if (!board || board === 'monthly') return;
+        let gone = false;
+        const url = board === 'codeforces' ? '/api/leaderboard' : `/api/leaderboard/sheets?level=${board === 'level1' ? 1 : 0}`;
+        fetchWithCache<{ leaderboard?: { userId?: number; username?: string; studentId?: string | null; solvedCount?: number; handle?: string; name?: string; rating?: number }[] }>(board === 'codeforces' ? addCacheBust(url) : url, { credentials: 'include' }, 300)
+            .then(({ leaderboard }) => {
+                const rows = (leaderboard ?? []).map((r): Row => board === 'codeforces'
+                    ? { key: r.handle!, name: r.handle!, note: r.name, score: r.rating!, href: `https://codeforces.com/profile/${r.handle}`, me: !!handle && r.handle?.toLowerCase() === handle }
+                    : { key: String(r.userId), name: r.username!, score: r.solvedCount!, href: r.studentId ? `/dashboard/profile/${r.studentId}` : undefined, me: Number(r.userId) === Number(userId) });
+                if (!gone) setLoaded({ board, rows });
+            })
+            .catch(() => { if (!gone) setLoaded({ board, rows: null }); });
+        return () => { gone = true; };
+    }, [board, userId, handle]);
+    return loaded?.board === board ? loaded?.rows : undefined;
+}
+
+/** A name that opens the person's profile, when they have a public one. */
+function Person({ row, className = '', children }: { row: Pick<Row, 'href'>; className?: string; children: ReactNode }) {
+    if (!row.href) return <span className={className}>{children}</span>;
+    const outside = row.href.startsWith('http');
+    return <Link href={row.href} {...(outside && { target: '_blank', rel: 'noopener noreferrer' })} className={className}>{children}</Link>;
+}
 
 export default function LeaderboardPage() {
     const { user, profile } = useAuth();
-    const [activeTab, setActiveTab] = useState<'level0' | 'level1' | 'codeforces'>(() => {
-        if (typeof window !== 'undefined') {
-            const saved = sessionStorage.getItem('leaderboard_active_tab');
-            if (saved === 'level0' || saved === 'level1' || saved === 'codeforces') return saved;
-        }
-        return 'level0';
-    });
-    const [cfLeaderboard, setCfLeaderboard] = useState<CFUser[]>([]);
-    const [sheetsLeaderboard, setSheetsLeaderboard] = useState<SheetUser[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const handle = handleOf(profile?.codeforces_data?.handle ?? profile?.codeforces_profile);
+    const [picked, setPicked] = useState<Board>();
+    const [months, setMonths] = useState<MonthlyPodium[] | null>();
+    const [month, setMonth] = useState<string>();
+    const [prizes, setPrizes] = useState(false);
+    const { stats } = useDashboardStats();
 
-    const handleTabChange = (key: 'level0' | 'level1' | 'codeforces') => {
-        setActiveTab(key);
-        if (typeof window !== 'undefined') {
-            try { sessionStorage.setItem('leaderboard_active_tab', key); } catch {}
-        }
-    };
+    // It opens on your own board: a member of an ECPC team is only on Level 1
+    const first = useBoard('level0', user?.id, handle);
+    const second = useBoard(first && !first.some((r) => r.me) ? 'level1' : undefined, user?.id, handle);
+    const own: Board | undefined = !first ? (first === null ? 'level0' : undefined) : first.some((r) => r.me) || second === null || (second && !second.some((r) => r.me)) ? 'level0' : second ? 'level1' : undefined;
+    const board = picked ?? own;
+    const monthly = board === 'monthly';
+    const overall = useBoard(board, user?.id, handle);
 
     useEffect(() => {
-        const fetchLeaderboard = async () => {
-            setLoading(true);
-            setError(null);
+        let gone = false;
+        fetchWithCache<{ months?: MonthlyPodium[] }>('/api/leaderboard/monthly', { credentials: 'include' }, 300)
+            .then((data) => { if (!gone) setMonths(data.months ?? []); })
+            .catch(() => { if (!gone) setMonths(null); });
+        return () => { gone = true; };
+    }, []);
 
-            try {
-                if (activeTab === 'codeforces') {
-                    // Cache leaderboard for 5 minutes
-                    const data = await fetchWithCache<any>(addCacheBust('/api/leaderboard'), {}, 300);
-                    setCfLeaderboard(Array.isArray(data.leaderboard) ? data.leaderboard : []);
-                } else {
-                    // Cache sheets leaderboard for 5 minutes
-                    const data = await fetchWithCache<any>(addCacheBust(`/api/leaderboard/sheets?level=${activeTab === 'level1' ? 1 : 0}`), { credentials: 'include' }, 300);
-                    setSheetsLeaderboard(Array.isArray(data.leaderboard) ? data.leaderboard : []);
-                }
-            } catch (err) {
-                console.error('Failed to fetch leaderboard:', err);
-                setError(err instanceof Error ? err.message : 'Failed to load leaderboard');
-            } finally {
-                setLoading(false);
-            }
-        };
+    const rated = board === 'codeforces';
 
-        fetchLeaderboard();
-    }, [activeTab]);
+    const race = monthly ? months?.find((m) => m.month === month) ?? months?.[0] : undefined;
+    const rows = !monthly ? overall : months && (race?.ranking.map((p): Row => ({ key: String(p.userId), name: p.username, score: p.solved, href: p.studentId ? `/dashboard/profile/${p.studentId}` : undefined, me: p.userId === Number(user?.id) })) ?? []);
+    const winners = (rows ?? []).slice(0, 3);
+    const daysLeft = race && !race.complete ? new Date(Number(race.month.slice(0, 4)), Number(race.month.slice(5)), 0).getDate() - new Date().getDate() + 1 : 0;
 
-    const getRatingColor = (rating: number) => {
-        if (rating >= 2400) return 'text-red-500';
-        if (rating >= 2100) return 'text-orange-400';
-        if (rating >= 1900) return 'text-purple-400';
-        if (rating >= 1600) return 'text-blue-400';
-        if (rating >= 1400) return 'text-cyan-400';
-        if (rating >= 1200) return 'text-green-400';
-        return 'text-gray-400';
-    };
+    const at = rows?.findIndex((r) => r.me) ?? -1;
+    const me = at < 0 ? undefined : rows![at];
+    // In the monthly race the third place is where the badges start
+    const toBadge = me && monthly && at > 2 && !race?.complete ? rows![2].score - me.score + 1 : 0;
 
-    const getSolvedBadge = (count: number) => {
-    if (count >= 20) return 'border border-[#E8C15A]/25 bg-[#E8C15A]/10 text-[#E8C15A]';
-    if (count >= 5) return 'border border-white/10 bg-white/[0.06] text-[#E4E4E7]';
-    return 'border border-white/[0.06] bg-[#202327] text-[#A1A1AA]';
-    };
+    const points = (n: number) => `${n} more ${rated ? (n === 1 ? 'point' : 'points') : n === 1 ? 'solve' : 'solves'}`;
+    const headline = !me ? (race?.complete ? 'You solved nothing that month' : rated ? 'You have no rating here yet' : board === 'level1' ? 'This board is for the ECPC teams' : own === 'level1' ? (monthly ? 'This race is for Level 0' : 'Your own board is Level 1') : 'Solve one problem to enter')
+        : race?.complete ? `You finished #${at + 1} of ${rows!.length}`
+        : `You are #${at + 1} of ${rows!.length}`;
+    const above = me && at > 0 && !race?.complete ? `${points(rows![at - 1].score - me.score + 1)} to take #${at}` : '';
+    const sheet = stats.currentSheet;
+    const play = rated ? { href: 'https://codeforces.com/contests', text: 'Find a contest' } : { href: sheet ? `/dashboard/sheets/${sheet.levelSlug}/${sheet.slug}` : '/dashboard/sheets', text: sheet ? `Continue sheet ${sheet.letter}` : 'Start solving' };
 
-    // Position of the signed-in user in each list (-1 when they are not on it).
-    // Sheets rows carry the user id; Codeforces rows only carry the handle.
-    const mySheetsIndex = user
-        ? sheetsLeaderboard.findIndex(entry => Number(entry.userId) === Number(user.id))
-        : -1;
-    const myCfHandle = normalizeCfHandle(profile?.codeforces_data?.handle ?? profile?.codeforces_profile);
-    const myCfIndex = myCfHandle
-        ? cfLeaderboard.findIndex(entry => normalizeCfHandle(entry.handle) === myCfHandle)
-        : -1;
+    // The list opens on your own place
+    const box = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const list = box.current, row = list?.children[at] as HTMLElement | undefined;
+        if (list && row) list.scrollTop = at * row.offsetHeight - list.clientHeight / 2;
+    }, [board, race?.month, at]);
 
     return (
-        <>
-
-
-            <div className="ui-compact space-y-6 animate-fade-in">
-                {/* Header Section */}
-                <PageHeader title="Leaderboard" subtitle="Level 0 is the newcomers and mentors; Level 1 is the ECPC qualification teams" />
-
-                {/* Tabs */}
-                <div className="overflow-x-auto border-b border-[var(--color-line)] scrollbar-hide">
-                    <div className="flex min-w-max gap-4 sm:gap-6">
-                        {([['level0', 'Level 0'], ['level1', 'Level 1']] as const).map(([key, label]) => (
-                            <button
-                                key={key}
-                                onClick={() => handleTabChange(key)}
-                                className={`relative min-h-11 shrink-0 px-1 pt-2 pb-3 text-sm font-medium transition-colors ${activeTab === key
-                                    ? 'text-[var(--color-accent)]'
-                                    : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
-                                    }`}
-                            >
-                                <div className="flex items-center gap-2">
-                                    <Code size={16} />
-                                    {label}
-                                </div>
-                                {activeTab === key && (
-                                    <div className="absolute inset-x-0 bottom-0 h-0.5 rounded-t-sm bg-[var(--color-accent)]" />
-                                )}
-                            </button>
+        <div className="room lg:flex">
+            <div className="flex min-w-0 flex-col lg:w-[59.2%]">
+                <div className={`room-bar ${side}`}>
+                    <div role="group" aria-label="Leaderboard" className="ui-tabs">
+                        {[{ on: !monthly, label: 'Overall', go: own }, { on: monthly, label: 'Monthly', go: 'monthly' as const }].map((b) => (
+                            <button key={b.label} type="button" aria-pressed={b.on} onClick={() => { setPicked(b.go); }} className="ui-tab">{b.label}</button>
                         ))}
-                        <button
-                            onClick={() => setActiveTab('codeforces')}
-                            className={`relative min-h-11 shrink-0 px-1 pt-2 pb-3 text-sm font-medium transition-colors ${activeTab === 'codeforces'
-                                ? 'text-[var(--color-accent)]'
-                                : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)]'
-                                }`}
-                        >
-                            <div className="flex items-center gap-2">
-                                <ExternalLink size={16} />
-                                Codeforces Rating
-                            </div>
-                            {activeTab === 'codeforces' && (
-                                <div className="absolute inset-x-0 bottom-0 h-0.5 rounded-t-sm bg-[var(--color-accent)]" />
-                            )}
-                        </button>
                     </div>
+                    <p className={`text-[15px] ${muted}`}>{!monthly ? (rated ? 'Rating today' : 'Every solve this season') : !race ? '' : race.complete ? `${race.label}, finished` : `${race.label.split(' ')[0]}, ${daysLeft === 1 ? 'last day' : `${daysLeft} days left`}`}</p>
                 </div>
 
-                {activeTab === 'level0' && <MonthlyPodium />}
+                    <div className="relative h-[250px] shrink-0 lg:h-auto lg:min-h-0 lg:flex-1"><PodiumArt filled={Math.min(3, winners.length)} /></div>
+                    <div className="flex shrink-0 flex-col lg:h-[var(--words)]">
+                    <ol className={`grid min-h-[72px] shrink-0 grid-cols-3 items-center border-t text-center ${line}`}>
+                        {[1, 0, 2].map((i) => (
+                            <li key={i} style={{ order: i === 0 ? 1 : i === 1 ? 0 : 2 }} className="min-w-0 px-2 py-2">
+                                {winners[i] ? (
+                                    <Person row={winners[i]} className="group block">
+                                        <span className={`block truncate text-[15px] font-medium group-hover:underline lg:text-[17px] ${PLACE_INK[i]}`}><span className="sr-only">Place {i + 1}: </span>{winners[i].name}</span>
+                                        <span className={`block text-sm tabular-nums ${muted}`}>{winners[i].score}{!rated && ' solved'}</span>
+                                    </Person>
+                                ) : <span className={`text-sm ${muted}`}>{rows ? 'Still free' : ''}</span>}
+                            </li>
+                        ))}
+                    </ol>
+                    <div className={`room-words lg:!h-auto lg:flex-1 ${side}`}>
+                        <p className="min-h-[60px] min-w-0">{!!rows?.length && <><span className="room-title">{headline}</span><span className={`block text-base ${muted}`}>{[above, toBadge > 0 && `${toBadge} to a podium badge`].filter(Boolean).join(', ')}</span></>}</p>
+                        <div className="room-go"><Link href={play.href} {...(rated && { target: '_blank', rel: 'noopener noreferrer' })} className="ui-button-primary">{play.text}<ArrowRight size={16} aria-hidden /></Link></div>
+                    </div>
+                    </div>
+            </div>
 
-                {/* Leaderboard Table */}
-                <div className="ui-card flex h-[min(600px,calc(100dvh-240px))] min-h-[360px] flex-col overflow-hidden">
-                    {activeTab !== 'codeforces' ? (
-                        <>
-                            {/* Sheets Header - Mobile Responsive */}
-                            <div className="z-10 grid shrink-0 grid-cols-6 gap-2 border-b border-[var(--color-line-subtle)] bg-[var(--color-surface)] p-3 text-xs text-[var(--color-text-secondary)] sm:grid-cols-12 sm:gap-4 sm:p-4">
-                                <div className="col-span-1">#</div>
-                                <div className="col-span-3 sm:col-span-4">Username</div>
-                                <div className="col-span-2 sm:col-span-3">Solved</div>
-                                <div className="hidden sm:block col-span-2">Accepted</div>
-                                <div className="hidden sm:block col-span-2">Submissions</div>
-                            </div>
-                            {loading ? (
-                                <div className="flex-1">
-                                    {Array.from({length: 10}).map((_, i) => (
-                                        <div key={i} className="grid grid-cols-6 sm:grid-cols-12 gap-2 sm:gap-4 px-3 sm:px-4 h-[56px] items-center border-b border-white/[0.03]">
-                                            <div className="col-span-1"><Skeleton className="h-5 w-5 rounded-full mx-auto" /></div>
-                                            <div className="col-span-3 sm:col-span-4"><Skeleton className="h-4 w-3/4 rounded" /></div>
-                                            <div className="col-span-2 sm:col-span-3"><Skeleton className="h-5 w-10 rounded-full" /></div>
-                                            <div className="hidden sm:block col-span-2"><Skeleton className="h-4 w-8 rounded" /></div>
-                                            <div className="hidden sm:block col-span-2"><Skeleton className="h-4 w-8 rounded" /></div>
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : error ? (
-                                <div className="p-12 text-center flex flex-col items-center flex-1 justify-center">
-                                    <div className="w-16 h-16 bg-[#1A1A1A] rounded-full flex items-center justify-center mb-4 border border-red-500/20">
-                                        <Code className="text-red-500" size={32} />
-                                    </div>
-                                    <h3 className="text-lg font-semibold text-[#F2F2F2] mb-2">Failed to load leaderboard</h3>
-                                    <p className="text-sm text-[#A0A0A0] max-w-md mx-auto mb-6">
-                                        {error}
-                                    </p>
-                                    <button
-                                        onClick={() => window.location.reload()}
-                                        className="px-6 py-2.5 bg-[#E8C15A] text-black font-semibold rounded-lg hover:bg-[#D4AF37] transition-[color,background-color,border-color,opacity,transform] transform"
-                                    >
-                                        Retry
-                                    </button>
-                                </div>
-                            ) : sheetsLeaderboard.length === 0 ? (
-                                <div className="p-12 text-center flex flex-col items-center flex-1 justify-center">
-                                    <div className="w-16 h-16 bg-[#1A1A1A] rounded-full flex items-center justify-center mb-4 border border-white/5">
-                                        <Code className="text-[#E8C15A]" size={32} />
-                                    </div>
-                                    <h3 className="text-lg font-semibold text-[#F2F2F2] mb-2">No submissions yet</h3>
-                                    <p className="text-sm text-[#A0A0A0] max-w-xs mx-auto mb-6">
-                                        Be the first to solve a problem and claim your spot on the leaderboard!
-                                    </p>
-                                    <Link
-                                        href="/dashboard/sheets"
-                                        className="px-6 py-2.5 bg-[#E8C15A] text-black font-semibold rounded-lg hover:bg-[#D4AF37] transition-[color,background-color,border-color,opacity,transform] transform"
-                                    >
-                                        Start Solving
-                                    </Link>
-                                </div>
-                            ) : (
-                                <VirtualLeaderboard
-                                    items={sheetsLeaderboard}
-                                    itemSize={56}
-                                    currentUserIndex={mySheetsIndex}
-                                >
-                                    {({ index, style }: { index: number; style: React.CSSProperties }) => {
-                                        const user = sheetsLeaderboard[index];
-                                        const isMe = index === mySheetsIndex;
-                                        return (
-                                            <div
-                                                style={style}
-                                                key={user.userId}
-                                                aria-current={isMe ? 'true' : undefined}
-                                        className={`grid grid-cols-6 items-center gap-2 border-b border-[var(--color-line-subtle)] p-3 transition-colors last:border-0 sm:grid-cols-12 sm:gap-4 sm:p-4 ${isMe ? 'border-s-2 border-s-[var(--color-accent)] bg-[#E8C15A]/[0.06]' : 'hover:bg-white/[0.03]'}`}
-                                            >
-                                                <div className="col-span-1 flex items-center justify-center">
-                                                    {index < 3 ? (
-                                                        <MedalAnimation place={(index + 1) as 1 | 2 | 3} />
-                                                    ) : (
-                                                        <span className={`text-sm font-semibold ${isMe ? 'text-[#E8C15A]' : 'text-[#666]'}`}>{index + 1}</span>
-                                                    )}
-                                                </div>
-                                                <div className="col-span-3 sm:col-span-4 min-w-0 flex items-center gap-2">
-                                                    {user.studentId ? (
-                                                        <Link href={`/dashboard/profile/${user.studentId}`} className={`text-sm font-medium hover:text-[#E8C15A] truncate block transition-colors ${isMe ? 'text-[#E8C15A]' : 'text-[#F2F2F2]'}`}>{user.username}</Link>
-                                                    ) : (
-                                                        <span className={`text-sm font-medium truncate block ${isMe ? 'text-[#E8C15A]' : 'text-[#F2F2F2]'}`}>{user.username}</span>
-                                                    )}
-                                                    {isMe && <YouBadge />}
-                                                </div>
-                                                <div className="col-span-2 sm:col-span-3">
-                                                    <span className={`inline-flex min-w-8 items-center justify-center rounded-md px-2 py-1 text-xs font-medium tabular-nums ${getSolvedBadge(user.solvedCount)}`}>
-                                                        {user.solvedCount}
-                                                    </span>
-                                                </div>
-                                                <div className="hidden sm:block col-span-2 text-sm text-green-400 font-medium">
-                                                    {user.acceptedCount}
-                                                </div>
-                                                <div className="hidden sm:block col-span-2 text-sm text-[#666]">
-                                                    {user.totalSubmissions}
-                                                </div>
-                                            </div>
-                                        );
-                                    }}
-                                </VirtualLeaderboard>
-                            )}
-                        </>
+            <section aria-label="Ranking" className={`flex min-w-0 flex-col border-t lg:flex-1 lg:border-l lg:border-t-0 ${line}`}>
+                <div className="room-bar px-4 md:px-8 lg:px-7">
+                    <h1 className="text-2xl font-medium">Leaderboard</h1>
+                    {monthly ? (
+                        <span className="flex items-center gap-2">
+                            {race && <MonthPicker months={months!} value={race.month} onPick={(m) => { setMonth(m); }} />}
+                            <button type="button" onClick={() => setPrizes(true)} className={`flex h-12 items-center gap-2 rounded-[9px] border bg-[var(--color-surface)] px-4 text-[15px] transition-colors hover:border-[var(--color-accent)]/50 hover:text-[var(--color-accent)] ${line}`}><Award size={17} aria-hidden />Win badges</button>
+                        </span>
                     ) : (
-                        <>
-                            {/* CF Header */}
-                            <div className="z-10 grid shrink-0 grid-cols-[40px_1fr_70px] gap-2 border-b border-[var(--color-line-subtle)] bg-[var(--color-surface)] px-3 py-3 text-xs text-[var(--color-text-secondary)] sm:grid-cols-[40px_1fr_100px_120px] sm:px-4">
-                                <div>#</div>
-                                <div>Handle</div>
-                                <div className="text-right">Rating</div>
-                                <div className="hidden sm:block">Rank</div>
-                            </div>
-                            {loading ? (
-                                <div className="flex-1">
-                                    {Array.from({length: 10}).map((_, i) => (
-                                        <div key={i} className="grid grid-cols-[40px_1fr_70px] sm:grid-cols-[40px_1fr_100px_120px] gap-2 px-3 sm:px-4 h-[56px] items-center border-b border-white/[0.03]">
-                                            <Skeleton className="h-5 w-5 rounded-full mx-auto" />
-                                            <Skeleton className="h-4 w-3/4 rounded" />
-                                            <Skeleton className="h-4 w-10 rounded ml-auto" />
-                                            <Skeleton className="h-4 w-16 rounded hidden sm:block" />
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : error ? (
-                                <div className="p-12 text-center flex flex-col items-center flex-1 justify-center">
-                                    <h3 className="text-lg font-semibold text-[#F2F2F2] mb-2">Failed to load leaderboard</h3>
-                                    <p className="text-sm text-[#A0A0A0] max-w-md mx-auto mb-6">
-                                        {error}
-                                    </p>
-                                    <button
-                                        onClick={() => window.location.reload()}
-                                        className="px-6 py-2.5 bg-[#E8C15A] text-black font-semibold rounded-lg hover:bg-[#D4AF37] transition-[color,background-color,border-color,opacity,transform] transform"
-                                    >
-                                        Retry
-                                    </button>
-                                </div>
-                            ) : cfLeaderboard.length === 0 ? (
-                                <div className="p-12 text-center flex flex-col items-center flex-1 justify-center">
-                                    <h3 className="text-lg font-semibold text-[#F2F2F2] mb-2">No rated users yet</h3>
-                                    <p className="text-sm text-[#A0A0A0] max-w-md mx-auto mb-6">
-                                        To appear on this leaderboard, you need to compete in a rated Codeforces contest.
-                                        Your rating will be calculated after your first rated participation.
-                                    </p>
-                                    <a
-                                        href="https://codeforces.com/contests"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="px-6 py-2.5 bg-[#E8C15A] text-black font-semibold rounded-lg hover:bg-[#D4AF37] transition-[color,background-color,border-color,opacity,transform] transform flex items-center gap-2"
-                                    >
-                                        <ExternalLink size={16} />
-                                        View Upcoming Contests
-                                    </a>
-                                </div>
-                            ) : (
-                                <VirtualLeaderboard
-                                    items={cfLeaderboard}
-                                    itemSize={56}
-                                    currentUserIndex={myCfIndex}
-                                >
-                                    {({ index, style }: { index: number; style: React.CSSProperties }) => {
-                                        const user = cfLeaderboard[index];
-                                        const isMe = index === myCfIndex;
-                                        return (
-                                            <div
-                                                style={style}
-                                                key={user.handle}
-                                                aria-current={isMe ? 'true' : undefined}
-                                                className={`grid grid-cols-[40px_1fr_70px] items-center gap-2 border-b border-[var(--color-line-subtle)] px-3 transition-colors last:border-0 sm:grid-cols-[40px_1fr_100px_120px] sm:px-4 ${isMe ? 'border-s-2 border-s-[var(--color-accent)] bg-[#E8C15A]/[0.06]' : 'hover:bg-white/[0.03]'}`}
-                                            >
-                                                <div className="flex items-center justify-center">
-                                                    {index < 3 ? (
-                                                        <MedalAnimation place={(index + 1) as 1 | 2 | 3} />
-                                                    ) : (
-                                                        <span className={`text-sm font-semibold ${isMe ? 'text-[#E8C15A]' : 'text-[#666]'}`}>{index + 1}</span>
-                                                    )}
-                                                </div>
-                                                <div className="min-w-0">
-                                                    <div className="flex items-center gap-2">
-                                                        <a
-                                                            href={`https://codeforces.com/profile/${user.handle}`}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className={`text-sm font-medium hover:text-[#E8C15A] flex items-center gap-1.5 truncate ${isMe ? 'text-[#E8C15A]' : 'text-[#F2F2F2]'}`}
-                                                        >
-                                                            <span className="truncate">{user.handle}</span>
-                                                            <ExternalLink size={12} className="text-[#666] flex-shrink-0 hidden sm:inline" />
-                                                        </a>
-                                                        {isMe && <YouBadge />}
-                                                    </div>
-                                                    <p className="text-xs text-[#666] truncate hidden sm:block">{user.name}</p>
-                                                </div>
-                                                <div className={`text-sm font-semibold text-right ${getRatingColor(user.rating)}`}>
-                                                    {user.rating}
-                                                </div>
-                                                <div className="hidden sm:block text-sm text-[#A0A0A0] capitalize">{user.rank}</div>
-                                            </div>
-                                        );
-                                    }}
-                                </VirtualLeaderboard>
-                            )}
-                        </>
+                        <div role="group" aria-label="Board" className="ui-tabs">
+                            {BOARDS.map((b) => (
+                                <button key={b.id} type="button" aria-pressed={b.id === board} onClick={() => { setPicked(b.id); }} className="ui-tab">{b.label}</button>
+                            ))}
+                        </div>
                     )}
                 </div>
-            </div >
-
-            <style>{`
-                @keyframes fadeIn { 
-                    from { opacity: 0; transform: translateY(10px); } 
-                    to { opacity: 1; transform: translateY(0); } 
-                } 
-                .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-            `}</style>
-        </>
+                <div ref={box} className="scrollbar-hide relative min-h-0 flex-1 lg:overflow-y-auto">
+                    {/* Your own row never leaves the list: it stops at the edge you scroll it over */}
+                    {rows?.map((r, i) => (
+                        <Person key={r.key} row={r} className={`room-row px-4 transition-colors md:px-8 lg:px-7 ${r.me ? 'sticky bottom-[72px] top-14 z-10 bg-[#1B1B1B] md:bottom-0 md:top-16 lg:top-0' : 'relative hover:bg-white/[0.08]'}`}>
+                            <span className={`flex w-9 shrink-0 text-2xl font-medium tabular-nums ${r.me ? 'text-[var(--color-accent)]' : 'text-[#5596FB]'}`}>
+                                {i + 1}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                                <span className={`block truncate text-[17px] font-medium leading-6 ${r.me ? 'text-[var(--color-accent)]' : ''}`}>{r.name}{r.me && ' (you)'}</span>
+                                {r.note && <span className={`block truncate text-[13px] leading-4 ${muted}`}>{r.note}</span>}
+                            </span>
+                            <span className="text-lg font-medium tabular-nums">{r.score}</span>
+                        </Person>
+                    ))}
+                    {(rows === null || rows?.length === 0) && (
+                        <div className="px-4 py-16 md:px-8 lg:px-7">
+                            <p className="text-2xl font-medium">{rows ? 'Nobody is here yet' : 'The board did not load'}</p>
+                            <p className={`mt-2 text-base ${muted}`}>{rows ? 'It fills up with the first solve.' : 'Check your connection and refresh the page.'}</p>
+                        </div>
+                    )}
+                </div>
+                <p className={`shrink-0 border-t px-4 py-3 text-sm md:px-8 lg:px-7 ${rows?.length ? '' : 'max-lg:hidden'} ${line} ${muted}`}>{monthly ? 'Level 0 only. Everyone starts again from 0 on the 1st.' : BOARDS.find((b) => b.id === board)?.about ?? ' '}</p>
+            </section>
+            {prizes && <PodiumRewards onClose={() => setPrizes(false)} />}
+        </div>
     );
 }

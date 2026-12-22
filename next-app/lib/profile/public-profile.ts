@@ -6,6 +6,7 @@ import { getAchievementMeta } from '@/lib/achievements/catalog';
 import { UNCOUNTED_USER_IDS, SERIAL_CTE, factoryNumber } from '@/lib/achievements/factory';
 import { getServerHolderStats } from '@/lib/achievements/stats-server';
 import { rarityFromShare, type Rarity } from '@/lib/achievements/rarity';
+import { getTrophies } from '@/lib/leaderboard/arena';
 import { cleanSocials, toHandle, type SocialLinks } from './socials';
 
 export interface PublicSheetProblem {
@@ -50,6 +51,9 @@ export interface PublicProfile {
     stats: { solved: number; sheetsStarted: number; sheetsDone: number; currentStreak: number; maxStreak: number; activeDays: number };
     sheets: PublicSheet[];
     achievements: PublicAchievement[];
+    /** Their room as they saved it, and what they won in the arena. Flags carry only letters. */
+    room: string;
+    won: { wins: number; prizes: { sword: number; shield: number; crown: number }; flags: string[] } | null;
 }
 
 export type PublicProfileResult =
@@ -74,7 +78,7 @@ function yearFromStudentId(studentId: string): string | null {
 export async function getPublicProfile(studentId: string): Promise<PublicProfileResult> {
     if (!/^\d{7,10}$/.test(studentId)) return { status: 'not_found' };
 
-    return getCachedData(`public-profile:v6:${studentId}`, 60, async (): Promise<PublicProfileResult> => {
+    return getCachedData(`public-profile:v7:${studentId}`, 60, async (): Promise<PublicProfileResult> => {
         const email = `${studentId}@horus.edu.eg`;
         const bi = createBlindIndex(email);
         const columns = `u.id, u.role, u.profile_visibility, u.show_public_profile, u.created_at, u.application_id,
@@ -106,7 +110,7 @@ export async function getPublicProfile(studentId: string): Promise<PublicProfile
         const application = appResult.rows[0] || {};
         const hideWork = user.is_shadow_banned === true || Number(user.cheating_flags) > 0;
 
-        const [progressResult, streakResult, activeDaysResult, achievementResult] = await Promise.all([
+        const [progressResult, streakResult, activeDaysResult, achievementResult, roomResult, trophies] = await Promise.all([
             hideWork ? Promise.resolve({ rows: [] }) : query(
                 `SELECT s.id AS sheet_id, s.sheet_letter, s.name AS sheet_name, s.total_problems,
                         l.level_number, l.name AS level_name,
@@ -121,7 +125,7 @@ export async function getPublicProfile(studentId: string): Promise<PublicProfile
                 [user.id]
             ),
             hideWork ? Promise.resolve({ rows: [] }) : query(
-                'SELECT COALESCE(MAX(current_streak), 0) AS current_streak, COALESCE(MAX(max_streak), 0) AS max_streak FROM user_streaks WHERE user_id = $1',
+                'SELECT COALESCE(MAX(current_streak) FILTER (WHERE public.is_streak_alive(last_solve_date)), 0) AS current_streak, COALESCE(MAX(max_streak), 0) AS max_streak FROM user_streaks WHERE user_id = $1',
                 [user.id]
             ),
             hideWork ? Promise.resolve({ rows: [] }) : query(
@@ -134,6 +138,9 @@ export async function getPublicProfile(studentId: string): Promise<PublicProfile
                  FROM user_achievements ua LEFT JOIN ranked r ON r.id = ua.id WHERE ua.user_id = $1`,
                 [user.id, UNCOUNTED_USER_IDS]
             ),
+            query(`SELECT value FROM user_preferences WHERE user_id = $1 AND key = 'room'`, [user.id]),
+            // A profile must open even when the arena does not
+            hideWork ? null : getTrophies(Number(user.id)).catch(() => null),
         ]);
 
         const sheetMap = new Map<string, PublicSheet>();
@@ -195,6 +202,9 @@ export async function getPublicProfile(studentId: string): Promise<PublicProfile
             status: 'ok',
             profile: {
                 studentId,
+                // The browser saves the room, so a crown nobody won is taken off here
+                room: String(roomResult.rows[0]?.value ?? '').replace('"crown"', trophies?.prizes.crown ? '"crown"' : '"none"'),
+                won: trophies && { wins: trophies.wins, prizes: trophies.prizes, flags: trophies.flags.slice(0, 2).map((f) => f.name.split(' ').slice(0, 2).map((w) => w[0]).join(' ')) },
                 name: name ? formatDisplayName(name) : '',
                 role: user.role,
                 faculty: application.faculty || null,

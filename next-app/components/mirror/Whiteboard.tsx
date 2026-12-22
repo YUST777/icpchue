@@ -121,7 +121,7 @@ export default function Whiteboard({
     return (
         <div
             ref={containerRef}
-            className={`whiteboard-container ${styles.board} ${effectiveIsExpanded ? 'flex' : 'hidden'} shrink-0 flex-col bg-[#0B0B0C] relative overflow-hidden ${variant === 'embedded' ? 'border-t border-white/10 w-full' : 'h-full w-full'}`}
+            className={`whiteboard-container ${styles.board} ${effectiveIsExpanded ? 'flex' : 'hidden'} shrink-0 flex-col bg-[var(--color-page)] relative overflow-hidden ${variant === 'embedded' ? 'border-t border-white/10 w-full' : 'h-full w-full'}`}
             style={variant === 'embedded' ? {
                 height: isFullscreen ? '100%' : `min(${height}px, 75%)`,
                 minHeight: isFullscreen ? 0 : 240,
@@ -180,10 +180,10 @@ export default function Whiteboard({
                         initialData={savedData}
                     />
                 ) : (
-                    <div className="absolute inset-0 flex items-center justify-center bg-[#0B0B0C]">
+                    <div className="absolute inset-0 flex items-center justify-center bg-[var(--color-page)]">
                         <div className="flex flex-col items-center gap-3">
                             <div className="w-5 h-5 border-2 border-[#E8C15A]/20 border-t-[#E8C15A] rounded-full animate-spin" />
-                            <div className="text-[#666] text-[10px] uppercase font-bold tracking-[0.2em] animate-pulse">Synchronizing Board</div>
+                            <div className="text-[var(--color-text-muted)] text-[10px] uppercase font-medium tracking-[0.2em] animate-pulse">Synchronizing Board</div>
                         </div>
                     </div>
                 )}

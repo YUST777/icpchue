@@ -43,7 +43,7 @@ import { useMapExpanded } from '@/context/MapExpandedContext'
 const IconNode = ({ data }: { data: { label: string; title?: string; subline?: string; highlight?: boolean; icon?: React.ReactElement } }) => {
     return (
         <div className={`
-            relative flex items-center gap-3 px-4 py-3 rounded-xl border transition-all duration-300
+            relative flex items-center gap-3 px-4 py-3 rounded-[9px] border transition-all duration-300
             ${data.highlight
                 ? 'bg-[#E8C15A]/10 border-[#E8C15A] shadow-[0_0_15px_rgba(232,193,90,0.2)]'
                 : 'bg-zinc-900/90 border-zinc-800 hover:border-zinc-600'
@@ -62,7 +62,7 @@ const IconNode = ({ data }: { data: { label: string; title?: string; subline?: s
 
             {/* Text Content */}
             <div>
-                <div className={`text-xs font-bold ${data.highlight ? 'text-[#E8C15A]' : 'text-zinc-200'}`}>
+                <div className={`text-xs font-medium ${data.highlight ? 'text-[#E8C15A]' : 'text-zinc-200'}`}>
                     {data.title || data.label}
                 </div>
                 <div className="text-[10px] text-zinc-500 font-medium tracking-wide uppercase">
@@ -223,7 +223,7 @@ const SecurityArchitectureContent = ({ interactive = false }: { interactive?: bo
             zoomOnScroll={interactive}
             panOnDrag={interactive}
             proOptions={{ hideAttribution: true }}
-            className="bg-[#050505]"
+            className="bg-[#080808]"
         >
             {interactive && <Controls className="bg-zinc-900 border-zinc-800 fill-zinc-400" />}
             <Background color="#333" gap={20} size={1} />
@@ -255,12 +255,12 @@ export default function SecurityArchitecture() {
     return (
         <>
             {/* INLINE CARD */}
-            <div className="w-full h-[500px] bg-black/50 border border-white/5 rounded-3xl overflow-hidden backdrop-blur-sm relative group">
+            <div className="w-full h-[500px] bg-black/50 border border-[var(--color-line)] rounded-[12px] overflow-hidden backdrop-blur-sm relative group">
                 {/* Header / Legend */}
                 <div className="absolute top-4 left-4 z-10 flex gap-2">
-                    <div className="flex items-center gap-2 px-3 py-1.5 bg-black/60 rounded-full border border-white/10 backdrop-blur-md">
+                    <div className="flex items-center gap-2 px-3 py-1.5 bg-black/60 rounded-full border border-[var(--color-line)] backdrop-blur-md">
                         <LuShieldCheck className="text-[#E8C15A]" size={14} />
-                        <span className="text-[10px] font-bold text-white uppercase tracking-wider">Security Architecture</span>
+                        <span className="text-[10px] font-medium text-white uppercase tracking-wider">Security Architecture</span>
                     </div>
                 </div>
 
@@ -270,7 +270,7 @@ export default function SecurityArchitecture() {
                     onClick={() => setExpandedId('security-architecture')}
                 >
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
-                        <div className="bg-black/80 backdrop-blur-md text-white text-xs font-bold px-4 py-2 rounded-full border border-white/10 shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 flex items-center gap-2">
+                        <div className="bg-black/80 backdrop-blur-md text-white text-xs font-medium px-4 py-2 rounded-full border border-[var(--color-line)] shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 flex items-center gap-2">
                             <LuMaximize2 size={12} />
                             Click to Explore
                         </div>
@@ -284,7 +284,7 @@ export default function SecurityArchitecture() {
             <AnimatePresence>
                 {isExpanded && (
                     <motion.div
-                        className="fixed inset-0 z-[9999] bg-[#050505] flex flex-col"
+                        className="fixed inset-0 z-[9999] bg-[#080808] flex flex-col"
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
@@ -293,12 +293,12 @@ export default function SecurityArchitecture() {
                         {/* Header / Controls */}
                         <div className="absolute top-0 left-0 right-0 z-50 p-6 flex justify-between items-start pointer-events-none">
                             <div>
-                                <h3 className="text-2xl font-display font-bold text-white uppercase tracking-tight">SECURITY ARCHITECTURE</h3>
+                                <h3 className="text-2xl font-display font-medium text-white uppercase tracking-tight">SECURITY ARCHITECTURE</h3>
                                 <p className="text-gray-400 text-xs font-mono">Defense-in-Depth Visualized</p>
                             </div>
                             <button
                                 onClick={(e) => { e.stopPropagation(); setExpandedId(null); }}
-                                className="pointer-events-auto bg-white/10 hover:bg-white/20 text-white p-3 rounded-full backdrop-blur-md transition-colors"
+                                className="pointer-events-auto bg-white/[0.08] hover:bg-white/20 text-white p-3 rounded-full backdrop-blur-md transition-colors"
                             >
                                 <LuX className="w-6 h-6" />
                             </button>

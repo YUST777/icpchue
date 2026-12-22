@@ -101,7 +101,7 @@ export async function GET(req: NextRequest) {
             if (row.status === 'SOLVED') {
                 sheet.solvedCount++;
             } else {
-                sheet.unsolved.push(String(row.problem_letter).toUpperCase());
+                sheet.unsolved.push(target.problemIndex || String(row.problem_letter).toUpperCase());
             }
         }
 

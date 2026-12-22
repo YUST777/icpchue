@@ -208,7 +208,7 @@ export default function MentorTraineesDirectoryPage() {
                             id="mentor-group"
                             value={mentorFilter}
                             onChange={(event) => event.target.value ? setMentorFilter(event.target.value) : resetFilters()}
-                            className="min-h-11 w-full min-w-0 appearance-none rounded-xl border border-white/10 bg-[#121214] px-3 pr-10 text-base text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70"
+                            className="min-h-11 w-full min-w-0 appearance-none rounded-[9px] border border-[var(--color-line)] bg-[var(--color-surface)] px-3 pr-10 text-base text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70"
                         >
                             <option value="">All trainees · All mentors</option>
                             {mentorGroups.map((group) => (
@@ -217,17 +217,17 @@ export default function MentorTraineesDirectoryPage() {
                                 </option>
                             ))}
                         </select>
-                        <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/50" />
+                        <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)]" />
                     </div>
                     <div className="hidden flex-wrap items-center gap-2 lg:flex">
                     <button
                         type="button"
                         aria-pressed={!hasActiveFilters}
                         onClick={resetFilters}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
+                        className={`px-3 py-1.5 rounded-[9px] text-xs font-medium border transition-colors ${
                             !hasActiveFilters
                                 ? 'bg-[#E8C15A]/15 text-[#E8C15A] border-[#E8C15A]/30'
-                                : 'bg-[#121214] text-white/60 border-white/[0.08] hover:text-white'
+                                : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-line)] hover:text-white'
                         }`}
                     >
                         All trainees
@@ -238,14 +238,14 @@ export default function MentorTraineesDirectoryPage() {
                             onClick={() => setMentorFilter(g.name)}
                             disabled={g.trainees === 0}
                             title={g.trainees === 0 ? 'No trainees assigned yet' : undefined}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors disabled:opacity-35 disabled:cursor-not-allowed ${
+                            className={`px-3 py-1.5 rounded-[9px] text-xs font-medium border transition-colors disabled:opacity-35 disabled:cursor-not-allowed ${
                                 mentorFilter === g.name
                                     ? 'bg-[#E8C15A]/15 text-[#E8C15A] border-[#E8C15A]/30'
-                                    : 'bg-[#121214] text-white/60 border-white/[0.08] hover:text-white'
+                                    : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-line)] hover:text-white'
                             }`}
                         >
                             {g.name}{g.mentorName ? ` · ${g.mentorName}` : ''}
-                            <span className="ml-1.5 text-white/40">{g.trainees}</span>
+                            <span className="ml-1.5 text-[var(--color-text-secondary)]">{g.trainees}</span>
                         </button>
                     ))}
                     </div>
@@ -259,29 +259,29 @@ export default function MentorTraineesDirectoryPage() {
                         type="button"
                         aria-pressed={statusFilter === 'all'}
                         onClick={() => setStatusFilter('all')}
-                        className={`min-w-0 p-2 lg:p-4 rounded-xl lg:rounded-2xl border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70 ${
+                        className={`min-w-0 p-2 lg:p-4 rounded-[9px] lg:rounded-[12px] border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70 ${
                             statusFilter === 'all'
                                 ? 'bg-[#E8C15A]/10 border-[#E8C15A]/30 text-white'
-                                : 'bg-[#121214] border-white/[0.08] hover:bg-white/[0.03]'
+                                : 'bg-[var(--color-surface)] border-[var(--color-line)] hover:bg-white/[0.08]'
                         }`}
                     >
-                        <span className="text-xs lg:text-[10px] font-semibold text-white/40 block"><span className="lg:hidden">Total</span><span className="hidden lg:inline">Total Trainees</span></span>
-                        <span className="text-xl lg:text-2xl font-semibold text-white mt-1 block">{summary.total_trainees}</span>
-                        <span className="hidden lg:block text-[11px] text-white/50 font-mono mt-0.5">All Cohorts</span>
+                        <span className="text-xs lg:text-[10px] font-medium text-[var(--color-text-secondary)] block"><span className="lg:hidden">Total</span><span className="hidden lg:inline">Total Trainees</span></span>
+                        <span className="text-xl lg:text-2xl font-medium text-white mt-1 block">{summary.total_trainees}</span>
+                        <span className="hidden lg:block text-[11px] text-[var(--color-text-secondary)] font-mono mt-0.5">All Cohorts</span>
                     </button>
 
                     <button
                         type="button"
                         aria-pressed={statusFilter === 'active'}
                         onClick={() => setStatusFilter('active')}
-                        className={`min-w-0 p-2 lg:p-4 rounded-xl lg:rounded-2xl border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70 ${
+                        className={`min-w-0 p-2 lg:p-4 rounded-[9px] lg:rounded-[12px] border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70 ${
                             statusFilter === 'active'
                                 ? 'bg-emerald-500/10 border-emerald-500/30 text-white'
-                                : 'bg-[#121214] border-white/[0.08] hover:bg-white/[0.03]'
+                                : 'bg-[var(--color-surface)] border-[var(--color-line)] hover:bg-white/[0.08]'
                         }`}
                     >
-                        <span className="text-xs lg:text-[10px] font-semibold text-emerald-400/80 block"><span className="lg:hidden">Active</span><span className="hidden lg:inline">Active & Steady</span></span>
-                        <span className="text-xl lg:text-2xl font-semibold text-emerald-400 mt-1 block">{summary.active_trainees}</span>
+                        <span className="text-xs lg:text-[10px] font-medium text-emerald-400/80 block"><span className="lg:hidden">Active</span><span className="hidden lg:inline">Active & Steady</span></span>
+                        <span className="text-xl lg:text-2xl font-medium text-emerald-400 mt-1 block">{summary.active_trainees}</span>
                         <span className="hidden lg:block text-[11px] text-emerald-400/60 font-mono mt-0.5">Active this week</span>
                     </button>
 
@@ -289,14 +289,14 @@ export default function MentorTraineesDirectoryPage() {
                         type="button"
                         aria-pressed={statusFilter === 'inactive'}
                         onClick={() => setStatusFilter('inactive')}
-                        className={`min-w-0 p-2 lg:p-4 rounded-xl lg:rounded-2xl border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70 ${
+                        className={`min-w-0 p-2 lg:p-4 rounded-[9px] lg:rounded-[12px] border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70 ${
                             statusFilter === 'inactive'
                                 ? 'bg-amber-500/10 border-amber-500/30 text-white'
-                                : 'bg-[#121214] border-white/[0.08] hover:bg-white/[0.03]'
+                                : 'bg-[var(--color-surface)] border-[var(--color-line)] hover:bg-white/[0.08]'
                         }`}
                     >
-                        <span className="text-xs lg:text-[10px] font-semibold text-amber-400/80 block">Inactive</span>
-                        <span className="text-xl lg:text-2xl font-semibold text-amber-400 mt-1 block">{summary.inactive_trainees}</span>
+                        <span className="text-xs lg:text-[10px] font-medium text-amber-400/80 block">Inactive</span>
+                        <span className="text-xl lg:text-2xl font-medium text-amber-400 mt-1 block">{summary.inactive_trainees}</span>
                         <span className="hidden lg:block text-[11px] text-amber-400/60 font-mono mt-0.5">&gt; 7 days absent</span>
                     </button>
 
@@ -304,38 +304,38 @@ export default function MentorTraineesDirectoryPage() {
                         type="button"
                         aria-pressed={statusFilter === 'flagged'}
                         onClick={() => setStatusFilter('flagged')}
-                        className={`min-w-0 p-2 lg:p-4 rounded-xl lg:rounded-2xl border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70 ${
+                        className={`min-w-0 p-2 lg:p-4 rounded-[9px] lg:rounded-[12px] border text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70 ${
                             statusFilter === 'flagged'
                                 ? 'bg-red-500/10 border-red-500/30 text-white'
-                                : 'bg-[#121214] border-white/[0.08] hover:bg-white/[0.03]'
+                                : 'bg-[var(--color-surface)] border-[var(--color-line)] hover:bg-white/[0.08]'
                         }`}
                     >
-                        <span className="text-xs lg:text-[10px] font-semibold text-red-400/80 block"><span className="lg:hidden">Flags</span><span className="hidden lg:inline">Integrity Flags</span></span>
-                        <span className="text-xl lg:text-2xl font-semibold text-[#F87171] mt-1 block">{summary.flagged_trainees}</span>
+                        <span className="text-xs lg:text-[10px] font-medium text-red-400/80 block"><span className="lg:hidden">Flags</span><span className="hidden lg:inline">Integrity Flags</span></span>
+                        <span className="text-xl lg:text-2xl font-medium text-[#FF7A66] mt-1 block">{summary.flagged_trainees}</span>
                         <span className="hidden lg:block text-[11px] text-red-400/60 font-mono mt-0.5">Audit required</span>
                     </button>
                 </div>
             )}
 
             {/* 3. Search & Filters Bar */}
-            <div className="min-w-0 bg-[#121214] border border-white/[0.08] rounded-2xl p-3 sm:p-4 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2 sm:gap-3 shadow-md">
+            <div className={`${loading && !summary ? 'invisible' : ''} min-w-0 bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] p-3 sm:p-4 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2 sm:gap-3 shadow-md`}>
                 {/* Search */}
                 <div className="relative min-w-0 flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 w-4 h-4" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)] w-4 h-4" />
                     <input
                         type="text"
                         aria-label="Search trainees"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search trainees..."
-                        className="min-h-11 w-full min-w-0 bg-[#0B0B0C] border border-white/10 rounded-xl pl-9 pr-12 py-2 text-base sm:text-xs text-white placeholder-white/30 focus:outline-none focus:border-[#E8C15A] transition-colors sm:min-h-10"
+                        className="min-h-11 w-full min-w-0 bg-[var(--color-page)] border border-[var(--color-line)] rounded-[9px] pl-9 pr-12 py-2 text-base sm:text-xs text-white placeholder-white/30 focus:outline-none focus:border-[#E8C15A] transition-colors sm:min-h-10"
                     />
                     {filtersReady && search && (
                         <button
                             type="button"
                             aria-label="Clear search"
                             onClick={() => { setSearch(''); setPage(1); }}
-                            className="absolute right-0 top-1/2 flex h-11 w-11 min-w-0 -translate-y-1/2 items-center justify-center rounded-lg text-white/50 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70 sm:right-1 sm:h-9 sm:w-9"
+                            className="absolute right-0 top-1/2 flex h-11 w-11 min-w-0 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--color-text-secondary)] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70 sm:right-1 sm:h-9 sm:w-9"
                         >
                             <X size={16} />
                         </button>
@@ -350,7 +350,7 @@ export default function MentorTraineesDirectoryPage() {
                             aria-label="Training level"
                             value={levelFilter}
                             onChange={(e) => setLevelFilter(e.target.value)}
-                            className="min-h-11 w-full min-w-0 max-w-full bg-[#0B0B0C] border border-white/10 text-white text-base sm:text-xs rounded-xl px-3 py-2 pr-8 appearance-none focus:outline-none focus:border-[#E8C15A] cursor-pointer sm:min-h-10"
+                            className="min-h-11 w-full min-w-0 max-w-full bg-[var(--color-page)] border border-[var(--color-line)] text-white text-base sm:text-xs rounded-[9px] px-3 py-2 pr-8 appearance-none focus:outline-none focus:border-[#E8C15A] cursor-pointer sm:min-h-10"
                         >
                             <option value="all">All Levels</option>
                             <option value="Level 0">Level 0 (Intro)</option>
@@ -358,7 +358,7 @@ export default function MentorTraineesDirectoryPage() {
                             <option value="Level 2">Level 2 (Intermediate)</option>
                             <option value="Level 3">Level 3 (Advanced)</option>
                         </select>
-                        <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none" />
+                        <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)] pointer-events-none" />
                     </div>
 
                     {/* Time Window Filter */}
@@ -367,7 +367,7 @@ export default function MentorTraineesDirectoryPage() {
                             aria-label="Activity time range"
                             value={timeRange}
                             onChange={(e) => setTimeRange(e.target.value)}
-                            className="min-h-11 w-full min-w-0 max-w-full bg-[#0B0B0C] border border-white/10 text-white text-base sm:text-xs rounded-xl px-3 py-2 pr-8 appearance-none focus:outline-none focus:border-[#E8C15A] cursor-pointer sm:min-h-10"
+                            className="min-h-11 w-full min-w-0 max-w-full bg-[var(--color-page)] border border-[var(--color-line)] text-white text-base sm:text-xs rounded-[9px] px-3 py-2 pr-8 appearance-none focus:outline-none focus:border-[#E8C15A] cursor-pointer sm:min-h-10"
                         >
                             <option value="all">All Time</option>
                             <option value="24h">Active (Last 24h)</option>
@@ -378,7 +378,7 @@ export default function MentorTraineesDirectoryPage() {
                             <option value="inactive_14d">Inactive (&gt; 14 Days)</option>
                             <option value="inactive_30d">Inactive (&gt; 30 Days)</option>
                         </select>
-                        <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none" />
+                        <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)] pointer-events-none" />
                     </div>
 
                     {/* Sort By */}
@@ -387,7 +387,7 @@ export default function MentorTraineesDirectoryPage() {
                             aria-label="Sort trainees"
                             value={sortBy}
                             onChange={(e) => setSortBy(e.target.value as any)}
-                            className="min-h-11 w-full min-w-0 max-w-full bg-[#0B0B0C] border border-white/10 text-white text-base sm:text-xs rounded-xl px-3 py-2 pr-8 appearance-none focus:outline-none focus:border-[#E8C15A] cursor-pointer sm:min-h-10"
+                            className="min-h-11 w-full min-w-0 max-w-full bg-[var(--color-page)] border border-[var(--color-line)] text-white text-base sm:text-xs rounded-[9px] px-3 py-2 pr-8 appearance-none focus:outline-none focus:border-[#E8C15A] cursor-pointer sm:min-h-10"
                         >
                             <option value="solves_desc">Most Solved</option>
                             <option value="recent_active">Recently Active</option>
@@ -395,12 +395,12 @@ export default function MentorTraineesDirectoryPage() {
                             <option value="streak_desc">Highest Streak</option>
                             <option value="name_asc">Name (A-Z)</option>
                         </select>
-                        <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none" />
+                        <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)] pointer-events-none" />
                     </div>
 
                     {/* View Switcher */}
                     {filtersReady && (
-                    <div className="hidden lg:flex items-center bg-[#0B0B0C] p-0.5 rounded-xl border border-white/10 shrink-0">
+                    <div className="hidden lg:flex items-center bg-[var(--color-page)] p-0.5 rounded-[9px] border border-[var(--color-line)] shrink-0">
                         <button
                             type="button"
                             aria-label="Grid view"
@@ -409,7 +409,7 @@ export default function MentorTraineesDirectoryPage() {
                             className={`min-h-10 min-w-10 h-10 w-10 shrink-0 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
                                 viewMode === 'grid'
                                     ? 'bg-[#E8C15A]/15 text-[#E8C15A] border border-[#E8C15A]/30 shadow-xs'
-                                    : 'text-white/40 hover:text-white/80 border border-transparent'
+                                    : 'text-[var(--color-text-secondary)] hover:text-white border border-transparent'
                             }`}
                             title="Grid View"
                         >
@@ -423,7 +423,7 @@ export default function MentorTraineesDirectoryPage() {
                             className={`min-h-10 min-w-10 h-10 w-10 shrink-0 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
                                 viewMode === 'table'
                                     ? 'bg-[#E8C15A]/15 text-[#E8C15A] border border-[#E8C15A]/30 shadow-xs'
-                                    : 'text-white/40 hover:text-white/80 border border-transparent'
+                                    : 'text-[var(--color-text-secondary)] hover:text-white border border-transparent'
                             }`}
                             title="Table View"
                         >
@@ -434,15 +434,15 @@ export default function MentorTraineesDirectoryPage() {
                 </div>
             </div>
 
-            <div className={`flex min-w-0 flex-wrap items-center justify-between gap-2 ${filtersReady && hasActiveFilters ? 'rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2' : 'px-1 py-1'}`}>
+            <div className={`flex min-w-0 flex-wrap items-center justify-between gap-2 ${filtersReady && hasActiveFilters ? 'rounded-[9px] border border-[var(--color-line)] bg-white/[0.04] px-3 py-2' : 'px-1 py-1'}`}>
                 <div role="status" aria-live="polite" className="min-w-0 space-y-1 text-xs">
-                    <p className="font-medium text-white/80">
+                    <p className="font-medium text-white">
                         {loading ? 'Loading trainees…' : hasActiveFilters
                             ? `${totalItems} matching trainee${totalItems === 1 ? '' : 's'}`
                             : `${totalItems} trainees in the directory`}
                     </p>
                     {filtersReady && hasActiveFilters && (
-                        <p className="break-words text-white/45">
+                        <p className="break-words text-[var(--color-text-secondary)]">
                             Filters are active{search.trim() ? ` · Search: “${search.trim()}”` : ''}. Show all trainees to reset them.
                         </p>
                     )}
@@ -451,7 +451,7 @@ export default function MentorTraineesDirectoryPage() {
                     <button
                         type="button"
                         onClick={resetFilters}
-                        className="min-h-11 shrink-0 rounded-xl border border-[#E8C15A]/25 bg-[#E8C15A]/10 px-4 py-2 text-xs font-semibold text-[#E8C15A] transition-colors hover:bg-[#E8C15A]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70"
+                        className="min-h-11 shrink-0 rounded-[9px] border border-[#E8C15A]/25 bg-[#E8C15A]/10 px-4 py-2 text-xs font-medium text-[#E8C15A] transition-colors hover:bg-[#E8C15A]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70"
                     >
                         Show all trainees
                     </button>
@@ -460,7 +460,7 @@ export default function MentorTraineesDirectoryPage() {
 
             {/* 4. Trainees List */}
             {loadError && !loading && (
-                <div role="alert" className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs">{loadError}</div>
+                <div role="alert" className="p-3 rounded-[9px] bg-red-500/10 border border-red-500/20 text-red-400 text-xs">{loadError}</div>
             )}
 
             {loading ? (
@@ -470,9 +470,9 @@ export default function MentorTraineesDirectoryPage() {
                     ))}
                 </div>
             ) : trainees.length === 0 ? (
-                <div className="text-center py-16 bg-[#121214] border border-white/5 rounded-2xl text-white/40">
-                    <Users size={32} className="mx-auto text-white/20 mb-2" />
-                    <p className="text-base font-semibold text-white">No trainees found</p>
+                <div className="text-center py-16 bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] text-[var(--color-text-secondary)]">
+                    <Users size={32} className="mx-auto text-[var(--color-text-secondary)] mb-2" />
+                    <p className="text-base font-medium text-white">No trainees found</p>
                     <p className="text-xs">Try adjusting your search query or status filter.</p>
                 </div>
             ) : (
@@ -483,36 +483,36 @@ export default function MentorTraineesDirectoryPage() {
                         <Link
                             key={t.id}
                             href={dossierHref(t)}
-                            className="min-w-0 bg-[#121214] border border-white/[0.08] hover:border-[#E8C15A]/40 rounded-2xl p-3 sm:p-5 transition-[color,background-color,border-color,opacity,transform] duration-200 group flex flex-col justify-between hover:bg-white/[0.02] shadow-md hover:shadow-xl"
+                            className="min-w-0 bg-[var(--color-surface)] border border-[var(--color-line)] hover:border-[#E8C15A]/40 rounded-[12px] p-3 sm:p-5 transition-[color,background-color,border-color,opacity,transform] duration-200 group flex flex-col justify-between hover:bg-white/[0.08] shadow-md hover:shadow-xl"
                         >
                             <div>
                                 {/* Top Badges */}
                                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-3">
                                     <div className="flex min-w-0 items-center gap-1.5 flex-wrap">
-                                        <span className="text-[11px] font-semibold text-white/70 px-2.5 py-0.5 rounded-full bg-white/[0.06]">
+                                        <span className="text-[11px] font-medium text-[var(--color-text-secondary)] px-2.5 py-0.5 rounded-full bg-white/[0.08]">
                                             {yearLabel(t.academic_level)}{t.training_level != null ? ` · Lv ${t.training_level}` : ''}
                                         </span>
                                         {t.mentor_group && (
-                                            <span className="text-[10px] font-medium text-white/60 bg-white/[0.04] px-2 py-0.5 rounded-md border border-white/[0.06]">
+                                            <span className="text-[10px] font-medium text-[var(--color-text-secondary)] bg-white/[0.04] px-2 py-0.5 rounded-md border border-[var(--color-line)]">
                                                 {t.mentor_group}
                                             </span>
                                         )}
                                     </div>
 
                                     {t.integrity ? (
-                                        <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${t.integrity === 'likely' ? 'text-red-400 bg-red-500/10 border-red-500/20' : 'text-amber-400 bg-amber-500/10 border-amber-500/20'}`}>
+                                        <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border ${t.integrity === 'likely' ? 'text-red-400 bg-red-500/10 border-red-500/20' : 'text-amber-400 bg-amber-500/10 border-amber-500/20'}`}>
                                             <ShieldAlert size={11} /> {t.integrity === 'likely' ? 'Likely cheated' : 'Suspicious code'}
                                         </span>
                                     ) : t.flags_count > 0 || t.is_shadow_banned ? (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-400 bg-red-500/10 border border-red-500/20 px-2 py-0.5 rounded-full">
+                                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-red-400 bg-red-500/10 border border-red-500/20 px-2 py-0.5 rounded-full">
                                             <ShieldAlert size={11} /> {t.flags_count ? `${t.flags_count} Flags` : 'Shadow Banned'}
                                         </span>
                                     ) : t.is_inactive ? (
-                                        <span className="text-[10px] font-semibold text-amber-400/80 bg-amber-500/10 px-2 py-0.5 rounded-full">
+                                        <span className="text-[10px] font-medium text-amber-400/80 bg-amber-500/10 px-2 py-0.5 rounded-full">
                                             Inactive
                                         </span>
                                     ) : (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-white/70 bg-white/[0.06] px-2 py-0.5 rounded-full">
+                                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[var(--color-text-secondary)] bg-white/[0.08] px-2 py-0.5 rounded-full">
                                             <CheckCircle2 size={10} /> Active
                                         </span>
                                     )}
@@ -520,27 +520,27 @@ export default function MentorTraineesDirectoryPage() {
 
                                 {/* Identity */}
                                 <div>
-                                    <h3 dir="auto" className="!text-base !leading-snug font-semibold text-white group-hover:text-[#E8C15A] transition-colors break-words">
+                                    <h3 dir="auto" className="!text-base !leading-snug font-medium text-white group-hover:text-[#E8C15A] transition-colors break-words">
                                         {t.name}
                                     </h3>
-                                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-white/50 font-mono mt-1">
+                                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--color-text-secondary)] font-mono mt-1">
                                         <span className="break-all">{t.student_id}</span>
                                         {t.codeforces_handle && (
-                                            <span className="flex min-w-0 max-w-full items-center gap-1 text-white/60">
-                                                <span aria-hidden="true">·</span><SiCodeforces className="shrink-0 text-[#F87171]" size={10} /><span className="truncate">{t.codeforces_handle}</span>
+                                            <span className="flex min-w-0 max-w-full items-center gap-1 text-[var(--color-text-secondary)]">
+                                                <span aria-hidden="true">·</span><SiCodeforces aria-hidden role={undefined} className="shrink-0 text-[#FF7A66]" size={10} /><span className="truncate">{t.codeforces_handle}</span>
                                             </span>
                                         )}
                                     </div>
-                                    <p className="text-[11px] text-white/40 truncate mt-1">{t.faculty}</p>
+                                    <p className="text-[11px] text-[var(--color-text-secondary)] truncate mt-1">{t.faculty}</p>
                                 </div>
 
                                 {/* Progress Bar */}
                                 <div className="mt-3 sm:mt-4 space-y-1.5">
                                     <div className="flex flex-wrap justify-between gap-x-2 gap-y-1 text-xs font-mono">
-                                        <span className="text-white/50"><span className="sm:hidden">Progress</span><span className="hidden sm:inline">Curriculum Progress</span></span>
-                                        <span className="font-semibold text-[#E8C15A]">{t.total_solved} Solved</span>
+                                        <span className="text-[var(--color-text-secondary)]"><span className="sm:hidden">Progress</span><span className="hidden sm:inline">Curriculum Progress</span></span>
+                                        <span className="font-medium text-[#E8C15A]">{t.total_solved} Solved</span>
                                     </div>
-                                    <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                                    <div className="w-full h-1.5 bg-white/[0.08] rounded-full overflow-hidden">
                                         <div 
                                             style={{ width: `${summary?.total_curriculum_problems ? Math.min(100, Math.round((t.total_solved / summary.total_curriculum_problems) * 100)) : 0}%` }} 
                                             className="h-full bg-[#E8C15A] rounded-full"
@@ -550,12 +550,12 @@ export default function MentorTraineesDirectoryPage() {
                             </div>
 
                             {/* Card Footer */}
-                            <div className="mt-3 pt-2 sm:mt-5 sm:pt-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-xs text-white/50">
+                            <div className="mt-3 pt-2 sm:mt-5 sm:pt-3 border-t border-[var(--color-line)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-text-secondary)]">
                                 <div className="flex items-center gap-1">
                                     <Clock size={11} />
                                     <span>Active {formatLastActive(t.last_active_at)}</span>
                                 </div>
-                                <div className="flex items-center gap-1 text-[#E8C15A] font-semibold group-hover:translate-x-0.5 transition-transform">
+                                <div className="flex items-center gap-1 text-[#E8C15A] font-medium group-hover:translate-x-0.5 transition-transform">
                                     <span>Open Dossier</span>
                                     <ArrowRight size={12} />
                                 </div>
@@ -564,11 +564,11 @@ export default function MentorTraineesDirectoryPage() {
                     ))}
                 </div>
                 {viewMode === 'table' && (
-                <div className="hidden min-w-0 lg:block bg-[#121214] border border-white/[0.08] rounded-2xl overflow-hidden shadow-md">
+                <div className="hidden min-w-0 lg:block bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] overflow-hidden shadow-md">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs border-collapse">
                             <thead>
-                                <tr className="border-b border-white/[0.08] bg-white/[0.02] text-white/40 text-[10px] font-semibold">
+                                <tr className="border-b border-[var(--color-line)] bg-white/[0.04] text-[var(--color-text-secondary)] text-[10px] font-medium">
                                     <th className="py-3 px-4">Trainee</th>
                                     <th className="py-3 px-4">Level</th>
                                     <th className="py-3 px-4">Group</th>
@@ -584,52 +584,52 @@ export default function MentorTraineesDirectoryPage() {
                                 {trainees.map((t) => (
                                     <tr 
                                         key={t.id}
-                                        className="hover:bg-white/[0.02] transition-colors group"
+                                        className="hover:bg-white/[0.08] transition-colors group"
                                     >
                                         <td className="py-3 px-4">
-                                            <div className="font-semibold text-white group-hover:text-[#E8C15A] transition-colors">
+                                            <div className="font-medium text-white group-hover:text-[#E8C15A] transition-colors">
                                                 {t.name}
                                             </div>
-                                            <div className="text-[11px] font-mono text-white/40">{t.student_id}</div>
+                                            <div className="text-[11px] font-mono text-[var(--color-text-secondary)]">{t.student_id}</div>
                                         </td>
-                                        <td className="py-3 px-4 text-white/70">
-                                            <span className="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px]">
+                                        <td className="py-3 px-4 text-[var(--color-text-secondary)]">
+                                            <span className="px-2 py-0.5 rounded-full bg-white/[0.04] border border-[var(--color-line)] text-[10px]">
                                                 {yearLabel(t.academic_level)}{t.training_level != null ? ` · Training Lv ${t.training_level}` : ''}
                                             </span>
                                         </td>
                                         <td className="py-3 px-4">
                                             <div className="flex flex-col gap-0.5">
-                                                <span className="text-[11px] font-medium text-white/80">{t.mentor_group || '-'}</span>
+                                                <span className="text-[11px] font-medium text-white">{t.mentor_group || '-'}</span>
                                             </div>
                                         </td>
-                                        <td className="py-3 px-4 font-mono text-white/60">
+                                        <td className="py-3 px-4 font-mono text-[var(--color-text-secondary)]">
                                             {t.codeforces_handle ? (
                                                 <span className="flex items-center gap-1.5">
-                                                    <SiCodeforces className="text-red-400" size={11} />
+                                                    <SiCodeforces aria-hidden role={undefined} className="text-red-400" size={11} />
                                                     {t.codeforces_handle}
                                                 </span>
                                             ) : '-'}
                                         </td>
-                                        <td className="py-3 px-4 text-center font-mono font-semibold text-[#E8C15A]">
+                                        <td className="py-3 px-4 text-center font-mono font-medium text-[#E8C15A]">
                                             {t.total_solved}
                                         </td>
-                                        <td className="py-3 px-4 text-center font-mono text-white/80">
+                                        <td className="py-3 px-4 text-center font-mono text-white">
                                             {t.current_streak > 0 ? (
                                                 <span className="flex items-center justify-center gap-1 text-[#E8C15A]">
                                                     <Flame size={12} /> {t.current_streak}d
                                                 </span>
                                             ) : '-'}
                                         </td>
-                                        <td className="py-3 px-4 text-white/50 text-[11px] font-mono">
+                                        <td className="py-3 px-4 text-[var(--color-text-secondary)] text-[11px] font-mono">
                                             {formatLastActive(t.last_active_at)}
                                         </td>
                                         <td className="py-3 px-4">
                                             {t.integrity ? (
-                                                <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${t.integrity === 'likely' ? 'text-red-400 bg-red-500/10 border-red-500/20' : 'text-amber-400 bg-amber-500/10 border-amber-500/20'}`}>
+                                                <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border ${t.integrity === 'likely' ? 'text-red-400 bg-red-500/10 border-red-500/20' : 'text-amber-400 bg-amber-500/10 border-amber-500/20'}`}>
                                                     <ShieldAlert size={10} /> {t.integrity === 'likely' ? 'Likely cheated' : 'Suspicious code'}
                                                 </span>
                                             ) : t.flags_count > 0 || t.is_shadow_banned ? (
-                                                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-400 bg-red-500/10 border border-red-500/20 px-2 py-0.5 rounded-full">
+                                                <span className="inline-flex items-center gap-1 text-[10px] font-medium text-red-400 bg-red-500/10 border border-red-500/20 px-2 py-0.5 rounded-full">
                                                     <ShieldAlert size={10} /> {t.flags_count ? `${t.flags_count} Flags` : 'Banned'}
                                                 </span>
                                             ) : t.is_inactive ? (
@@ -637,7 +637,7 @@ export default function MentorTraineesDirectoryPage() {
                                                     Inactive
                                                 </span>
                                             ) : (
-                                                <span className="text-[10px] text-white/70 bg-white/[0.06] px-2 py-0.5 rounded-full">
+                                                <span className="text-[10px] text-[var(--color-text-secondary)] bg-white/[0.08] px-2 py-0.5 rounded-full">
                                                     Active
                                                 </span>
                                             )}
@@ -645,7 +645,7 @@ export default function MentorTraineesDirectoryPage() {
                                         <td className="py-3 px-4 text-right">
                                             <Link
                                                 href={dossierHref(t)}
-                                                className="inline-flex items-center gap-1 px-3 py-1 bg-white/5 hover:bg-[#E8C15A] text-white hover:text-black font-semibold rounded-lg text-xs transition-colors"
+                                                className="inline-flex items-center gap-1 px-3 py-1 bg-white/[0.04] hover:bg-[#E8C15A] text-white hover:text-black font-medium rounded-lg text-xs transition-colors"
                                             >
                                                 <span>Inspect</span>
                                                 <ArrowRight size={11} />
@@ -662,12 +662,12 @@ export default function MentorTraineesDirectoryPage() {
             )}
 
             {!loading && totalPages > 1 && (
-                <nav aria-label="Trainee pages" className="flex flex-wrap items-center justify-center gap-3 text-xs text-white/60">
+                <nav aria-label="Trainee pages" className="flex flex-wrap items-center justify-center gap-3 text-xs text-[var(--color-text-secondary)]">
                     <button type="button" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}
-                        className="min-h-11 px-4 py-2 rounded-lg border border-white/10 disabled:opacity-30 hover:border-[#E8C15A]/40">Previous</button>
+                        className="min-h-11 px-4 py-2 rounded-lg border border-[var(--color-line)] disabled:opacity-30 hover:border-[#E8C15A]/40">Previous</button>
                     <span className="order-first w-full text-center sm:order-none sm:w-auto">Page {page} of {totalPages} · {totalItems} trainees</span>
                     <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                        className="min-h-11 px-4 py-2 rounded-lg border border-white/10 disabled:opacity-30 hover:border-[#E8C15A]/40">Next</button>
+                        className="min-h-11 px-4 py-2 rounded-lg border border-[var(--color-line)] disabled:opacity-30 hover:border-[#E8C15A]/40">Next</button>
                 </nav>
             )}
         </div>
@@ -676,7 +676,7 @@ export default function MentorTraineesDirectoryPage() {
 
 function TraineeCardSkeleton() {
     return (
-        <div className="min-w-0 bg-[#121214] border border-white/5 rounded-2xl p-3 sm:p-5 flex flex-col justify-between min-h-[192px]">
+        <div className="min-w-0 bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] p-3 sm:p-5 flex flex-col justify-between min-h-[192px]">
             <div>
                 {/* Header: avatar + pills */}
                 <div className="flex items-center justify-between gap-3 mb-4">
@@ -702,7 +702,7 @@ function TraineeCardSkeleton() {
                 </div>
             </div>
             {/* Footer */}
-            <div className="mt-3 pt-2 sm:mt-5 sm:pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+            <div className="mt-3 pt-2 sm:mt-5 sm:pt-3 border-t border-[var(--color-line)] flex items-center justify-between gap-2">
                 <Skeleton className="h-3 w-24 rounded" />
                 <Skeleton className="h-3 w-24 rounded" />
             </div>

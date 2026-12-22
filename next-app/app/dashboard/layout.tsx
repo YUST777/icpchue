@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useLayoutEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
@@ -10,14 +11,34 @@ import { SidebarLogo } from '@/components/dashboard/SidebarLogo';
 import {
     LayoutDashboard, ListOrdered, Code, LogOut,
     BookOpen, Bell, Home, Menu, X, Play, Settings, User,
-    ChevronRight, ChevronLeft, GraduationCap, Flame, Star, Award
+    ChevronRight, ChevronLeft, GraduationCap, Star, Award, Swords
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePageTracking } from '@/hooks/usePageTracking';
 import AutoBackfillTrigger from '@/components/codeforces/AutoBackfillTrigger';
 import QuickSyncTrigger from '@/components/codeforces/QuickSyncTrigger';
 import CodeBackfillTrigger from '@/components/codeforces/CodeBackfillTrigger';
+import { markSeen, recapSeason, SHOW_WELCOME, WELCOME_KEY, WELCOME_SEEN, welcomeWaits } from '@/lib/welcome';
 import { resolveNotificationBadge } from '@/lib/achievements/catalog';
+
+const onWelcomeSeen = (tell: () => void) => { window.addEventListener(WELCOME_SEEN, tell); return () => window.removeEventListener(WELCOME_SEEN, tell); };
+const Welcome = dynamic(() => import('@/components/welcome/Welcome'), { ssr: false });
+/** Opens the year in review, beside the support button. */
+const RecapButton = ({ className = '' }: { className?: string }) => recapSeason() && (
+    <Link href="/recap" title="Watch your 2026 recap" className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--color-line)] bg-white/[0.04] px-3 text-xs font-medium text-white transition-colors hover:border-[#E8C15A]/30 hover:bg-[#E8C15A]/10 ${className}`}>
+        <Play size={12} className="fill-[#E8C15A] text-[#E8C15A]" aria-hidden />My 2026
+    </Link>
+);
+/** Its code is only loaded for a member who has not seen it, or who asks for it again. */
+function WelcomeGate() {
+    const [on, setOn] = useState(welcomeWaits);
+    useEffect(() => {
+        const show = () => setOn(true);
+        window.addEventListener(SHOW_WELCOME, show);
+        return () => window.removeEventListener(SHOW_WELCOME, show);
+    }, []);
+    return on && <Welcome />;
+}
 
 function NavItem({ icon, label, id, active = false, collapsed = false, onClick, className = '', badge }: { icon: React.ReactNode; label: string; id?: string; active?: boolean; collapsed?: boolean; onClick: () => void; className?: string; badge?: React.ReactNode }) {
     const [showTooltip, setShowTooltip] = useState(false);
@@ -40,13 +61,13 @@ function NavItem({ icon, label, id, active = false, collapsed = false, onClick, 
             onClick={onClick}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
-            className={`group relative flex cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2.5 transition-colors duration-150 ${active ? 'bg-[#E8C15A]/10 text-[#E8C15A]' : 'text-[#A0A0A0] hover:bg-white/5 hover:text-[#F2F2F2]'} ${collapsed ? 'justify-center' : ''} ${className}`}
+            className={`group relative flex cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2.5 transition-colors duration-150 ${active ? 'bg-[#E8C15A]/10 text-[#E8C15A]' : 'text-[var(--color-text-secondary)] hover:bg-white/[0.08] hover:text-[var(--color-text)]'} ${collapsed ? 'justify-center' : ''} ${className}`}
         >
             {active && <div className={`absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-[#E8C15A] ${collapsed ? 'left-1' : ''}`}></div>}
-            <span className={`relative ${active ? 'text-[#E8C15A]' : 'transition-colors group-hover:text-[#F2F2F2]'}`}>
+            <span className={`relative ${active ? 'text-[#E8C15A]' : 'transition-colors group-hover:text-[var(--color-text)]'}`}>
                 {icon}
                 {badge && (
-                    <span className="absolute -right-2.5 -top-1.5 inline-flex items-center rounded-[5px] border border-[#E8C15A]/40 bg-[#E8C15A] px-1 py-px text-[7px] font-medium leading-none text-[#0B0B0C]">
+                    <span className="absolute -right-2.5 -top-1.5 inline-flex items-center rounded-[5px] border border-[#E8C15A]/40 bg-[#E8C15A] px-1 py-px text-[7px] font-medium leading-none text-[var(--color-page)]">
                         {badge}
                     </span>
                 )}
@@ -62,10 +83,10 @@ function NavItem({ icon, label, id, active = false, collapsed = false, onClick, 
                         animate={{ opacity: 1, x: 0, scale: 1 }}
                         exit={{ opacity: 0, x: -5, scale: 0.95 }}
                         transition={{ duration: 0.2, ease: "easeOut" }}
-                        className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-[8px] border border-white/10 bg-[#202327] px-3 py-1.5 text-xs font-medium text-white"
+                        className="pointer-events-none absolute left-full z-50 ml-3 whitespace-nowrap rounded-[8px] border border-[var(--color-line)] bg-[var(--color-raised)] px-3 py-1.5 text-xs font-medium text-white"
                     >
                         {/* Arrow pointing left */}
-                        <div className="absolute top-1/2 -left-1.5 -translate-y-1/2 w-3 h-3 bg-[#171718] border-l border-b border-white/10 rotate-45 transform"></div>
+                        <div className="absolute top-1/2 -left-1.5 -translate-y-1/2 w-3 h-3 bg-[var(--color-surface)] border-l border-b border-[var(--color-line)] rotate-45 transform"></div>
                         <span className="relative z-10">{label}</span>
                     </motion.div>
                 )}
@@ -76,7 +97,7 @@ function NavItem({ icon, label, id, active = false, collapsed = false, onClick, 
 
 function MobileNavItem({ icon, label, id, active = false, onClick }: { icon: React.ReactNode; label: string; id?: string; active?: boolean; onClick: () => void }) {
     return (
-        <button id={id} onClick={onClick} className={`flex w-full flex-col items-center justify-center gap-1.5 py-3.5 transition-colors duration-150 ${active ? 'text-[#E8C15A]' : 'text-[#666]'}`}>
+        <button id={id} onClick={onClick} className={`flex w-full flex-col items-center justify-center gap-1.5 py-3.5 transition-colors duration-150 ${active ? 'text-[#E8C15A]' : 'text-[var(--color-text-muted)]'}`}>
             {icon}
             <span className="text-xs font-medium text-center leading-none px-0.5">{label}</span>
         </button>
@@ -124,13 +145,13 @@ function NotificationsDropdown({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.12, ease: 'easeOut' }}
-            className="notification-dropdown fixed left-4 right-4 top-16 sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-84 max-w-sm mx-auto sm:mx-0 bg-[#111113] border border-white/10 rounded-xl shadow-2xl z-50 overflow-hidden"
+            className="notification-dropdown fixed left-4 right-4 top-16 sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-84 max-w-sm mx-auto sm:mx-0 bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[9px] shadow-2xl z-50 overflow-hidden"
         >
-            <div className="px-4 py-3 border-b border-white/[0.08] flex items-center justify-between">
+            <div className="px-4 py-3 border-b border-[var(--color-line)] flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-white tracking-tight">Notifications</span>
+                    <span className="text-xs font-medium text-white tracking-tight">Notifications</span>
                     {totalUnread > 0 && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-white/80 font-mono">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.08] text-white font-mono">
                             {totalUnread}
                         </span>
                     )}
@@ -138,7 +159,7 @@ function NotificationsDropdown({
                 {(notifications.length > 0 || !hasSeenUpdate) && (
                     <button
                         onClick={onMarkAllAsRead}
-                        className="text-[11px] text-white/40 hover:text-white transition-colors"
+                        className="text-[11px] text-[var(--color-text-secondary)] hover:text-white transition-colors"
                     >
                         Mark all as read
                     </button>
@@ -146,35 +167,35 @@ function NotificationsDropdown({
             </div>
 
             <div className="max-h-[380px] overflow-y-auto divide-y divide-white/[0.05] scrollbar-thin scrollbar-thumb-white/10">
-                {/* 3D Achievements System Video Announcement */}
+                {/* The new year update, to open it again */}
                 <div
                     onClick={() => {
                         onNotificationClick({
-                            id: 'update-achievements-v3',
+                            id: 'update-2027',
                             type: 'announcement',
-                            title: '3D Achievements',
-                            message: 'Watch the video & explore interactive 3D badges on ICPC HUE',
+                            title: 'The new year update',
+                            message: 'Take the tour and watch your 2026',
                         });
                     }}
                     className={`px-4 py-3 flex items-start gap-3 transition-colors cursor-pointer group ${
                         !hasSeenUpdate
                             ? 'bg-[#E8C15A]/[0.05] hover:bg-[#E8C15A]/[0.1] border-b border-[#E8C15A]/20'
-                            : 'hover:bg-white/[0.04]'
+                            : 'hover:bg-white/[0.08]'
                     }`}
                 >
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform ${
+                    <div className={`w-10 h-10 rounded-[9px] flex items-center justify-center shrink-0 transition-transform ${
                         !hasSeenUpdate
                             ? 'bg-[#E8C15A]/20 border border-[#E8C15A]/35 text-[#E8C15A]'
-                            : 'bg-white/5 border border-white/10 text-white/60'
+                            : 'bg-white/[0.04] border border-[var(--color-line)] text-[var(--color-text-secondary)]'
                     }`}>
                         <Play size={17} fill="currentColor" className="ml-0.5" />
                     </div>
                     <div className="flex-1 min-w-0 pt-0.5">
                         <div className="flex items-baseline justify-between gap-2">
-                            <h4 className={`text-xs font-semibold truncate ${
+                            <h4 className={`text-xs font-medium truncate ${
                                 !hasSeenUpdate ? 'text-[#E8C15A] group-hover:underline' : 'text-white group-hover:text-[#E8C15A]'
                             }`}>
-                                3D Achievements
+                                The new year update
                             </h4>
                             {!hasSeenUpdate && (
                                 <span className="text-[9px] font-mono px-1.5 py-0.5 rounded shrink-0 bg-[#E8C15A]/20 text-[#E8C15A] border border-[#E8C15A]/30">
@@ -182,16 +203,16 @@ function NotificationsDropdown({
                                 </span>
                             )}
                         </div>
-                        <p className="text-[11px] text-white/60 line-clamp-2 leading-relaxed mt-0.5">
-                            Watch the video & explore interactive 3D badges
+                        <p className="text-[11px] text-[var(--color-text-secondary)] line-clamp-2 leading-relaxed mt-0.5">
+                            Take the tour and watch your 2026
                         </p>
                     </div>
                 </div>
 
                 {notifications.length === 0 ? (
                     <div className="p-8 text-center">
-                        <Bell className="w-6 h-6 text-white/20 mx-auto mb-2" />
-                        <p className="text-xs text-white/40">No other notifications</p>
+                        <Bell className="w-6 h-6 text-[var(--color-text-secondary)] mx-auto mb-2" />
+                        <p className="text-xs text-[var(--color-text-secondary)]">No other notifications</p>
                     </div>
                 ) : (
                     notifications.map((n) => {
@@ -204,8 +225,8 @@ function NotificationsDropdown({
                                 key={n.id}
                                 onClick={() => onNotificationClick(n)}
                                 className={`px-4 py-3 flex items-start gap-3 transition-colors cursor-pointer group ${
-                                    !n.is_read ? 'bg-white/[0.02]' : ''
-                                } hover:bg-white/[0.04]`}
+                                    !n.is_read ? 'bg-white/[0.04]' : ''
+                                } hover:bg-white/[0.08]`}
                             >
                                 {/* Badge 3D photo or clean icon */}
                                 {isAchievement && badgeImageSrc ? (
@@ -220,7 +241,7 @@ function NotificationsDropdown({
                                         />
                                     </div>
                                 ) : (
-                                    <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/5 flex items-center justify-center shrink-0 text-white/60">
+                                    <div className="w-10 h-10 rounded-lg bg-white/[0.04] border border-[var(--color-line)] flex items-center justify-center shrink-0 text-[var(--color-text-secondary)]">
                                         {n.type === 'leaderboard' ? <ListOrdered size={16} /> : <Bell size={16} />}
                                     </div>
                                 )}
@@ -228,22 +249,22 @@ function NotificationsDropdown({
                                 {/* Content */}
                                 <div className="flex-1 min-w-0 pt-0.5">
                                     <div className="flex items-baseline justify-between gap-2">
-                                        <h4 className="text-xs font-semibold text-white group-hover:text-[#E8C15A] transition-colors truncate">
+                                        <h4 className="text-xs font-medium text-white group-hover:text-[#E8C15A] transition-colors truncate">
                                             {badge?.meta.name || n.title}
                                         </h4>
-                                        <span className="text-[10px] text-white/40 shrink-0 tabular-nums font-mono">
+                                        <span className="text-[10px] text-[var(--color-text-secondary)] shrink-0 tabular-nums font-mono">
                                             {formatNotificationTime(n.created_at)}
                                         </span>
                                     </div>
 
-                                    <p className="text-[11px] text-white/50 line-clamp-2 leading-relaxed mt-0.5">
+                                    <p className="text-[11px] text-[var(--color-text-secondary)] line-clamp-2 leading-relaxed mt-0.5">
                                         {badge?.meta.desc || n.message}
                                     </p>
 
                                     {(!n.is_read || (isAchievement && badge?.meta.tier)) && (
                                         <div className="mt-1.5 flex items-center gap-2">
                                             {isAchievement && badge?.meta.tier && (
-                                                <span className="text-[9px] font-mono text-white/30">
+                                                <span className="text-[9px] font-mono text-[var(--color-text-secondary)]">
                                                     {badge.meta.tier}
                                                 </span>
                                             )}
@@ -277,24 +298,14 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     const [showNotifications, setShowNotifications] = useState(false);
     const [notifications, setNotifications] = useState<any[]>([]);
     const [unreadCount, setUnreadCount] = useState(0);
-    const [hasSeenUpdate, setHasSeenUpdate] = useState(() => {
-        if (typeof window === 'undefined') return true;
-        try {
-            return Boolean(localStorage.getItem('seen_achievements_v3_update'));
-        } catch {
-            return true;
-        }
-    });
-
-    useEffect(() => {
-        const handleSeen = () => setHasSeenUpdate(true);
-        window.addEventListener('achievements-update-seen', handleSeen);
-        return () => window.removeEventListener('achievements-update-seen', handleSeen);
-    }, []);
+    const hasSeenUpdate = useSyncExternalStore(onWelcomeSeen, () => !welcomeWaits(), () => true);
 
     const totalUnreadCount = unreadCount + (!hasSeenUpdate ? 1 : 0);
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
     const [transitionsEnabled, setTransitionsEnabled] = useState(false);
+    // The proxy already checked the login, so the frame is sent right away. The page itself reads the browser, so it starts there
+    const [started, setStarted] = useState(false);
+    useEffect(() => setStarted(true), []);
     const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' ? window.innerWidth < 768 : false);
     const [starCount, setStarCount] = useState<number | null>(null);
 
@@ -352,6 +363,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
     const toggleSidebar = (collapsed: boolean) => {
         setIsSidebarCollapsed(collapsed);
+        document.documentElement.setAttribute('data-side', collapsed ? 'small' : 'wide');
 
         // SSR-safe localStorage access with error handling
         if (typeof window !== 'undefined') {
@@ -425,8 +437,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
     const markAllAsRead = async () => {
         try {
-            localStorage.setItem('seen_achievements_v3_update', 'true');
-            setHasSeenUpdate(true);
+            markSeen(WELCOME_KEY);
             const res = await fetch('/api/notifications', { method: 'PATCH' });
             if (res.ok) {
                 setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
@@ -452,12 +463,9 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     const handleNotificationClick = (n: any) => {
         setShowNotifications(false);
 
-        if (n.id === 'update-achievements-v3') {
-            try {
-                localStorage.setItem('seen_achievements_v3_update', 'true');
-                setHasSeenUpdate(true);
-            } catch {}
-            window.dispatchEvent(new CustomEvent('open-achievements-update-log'));
+        if (n.id === 'update-2027') {
+            markSeen(WELCOME_KEY);
+            window.dispatchEvent(new Event(SHOW_WELCOME));
             return;
         }
 
@@ -489,14 +497,13 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     }, [showNotifications]);
 
     const getActivePage = () => {
-        if (pathname === '/dashboard' || pathname === '/dashboard/') return 'Dashboard';
-        if (pathname === '/dashboard/profile') return 'My Profile';
+        if (pathname === '/dashboard' || pathname === '/dashboard/') return 'Profile';
         if (pathname === '/dashboard/sessions' || pathname.startsWith('/dashboard/sessions/')) return 'Sessions';
         if (pathname === '/dashboard/sheets' || pathname.startsWith('/dashboard/sheets/')) return 'Training Sheets';
         if (pathname === '/dashboard/leaderboard') return 'Leaderboard';
+        if (pathname === '/dashboard/arena') return 'Arena';
         if (pathname === '/dashboard/achievements') return 'Achievements';
         if (pathname === '/dashboard/news') return 'Team News';
-        if (pathname === '/dashboard/discipline') return 'Self Discipline';
         if (pathname === '/dashboard/mentor' || pathname.startsWith('/dashboard/mentor/')) return 'Mentor Panel';
         if (pathname === '/dashboard/settings') return 'Settings';
         return 'Dashboard';
@@ -515,21 +522,9 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
         }
     }, [loading, isAuthenticated, router]);
 
-    // Remember last visited sub-route for complex nested sections (Sheets, Sessions, Mentor)
-    // so navigating away (e.g. to Leaderboard or Profile) and clicking back returns
-    // the student or mentor directly to their working subroute in 1 click instead of 3.
+    // Remember the last trainee a mentor opened, so clicking back returns there. Sheets and sessions always open their list.
     useEffect(() => {
         if (typeof window === 'undefined') return;
-        if (pathname.startsWith('/dashboard/sheets/') && pathname !== '/dashboard/sheets') {
-            try {
-                sessionStorage.setItem('last_sheets_path', pathname);
-            } catch {}
-        }
-        if (pathname.startsWith('/dashboard/sessions/') && pathname !== '/dashboard/sessions') {
-            try {
-                sessionStorage.setItem('last_sessions_path', pathname);
-            } catch {}
-        }
         if (pathname.startsWith('/dashboard/mentor/') && pathname !== '/dashboard/mentor') {
             try {
                 sessionStorage.setItem('last_mentor_path', pathname);
@@ -550,36 +545,6 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     const handleNav = (path: string) => {
         setMobileMenuOpen(false);
 
-        if (path === '/dashboard/sheets') {
-            // If already inside sheets subroute, clicking Training Sheets toggles back to the root sheets list
-            if (pathname.startsWith('/dashboard/sheets') && pathname !== '/dashboard/sheets') {
-                router.push('/dashboard/sheets');
-                return;
-            }
-            // If coming from another section (e.g. Leaderboard, Profile, Dashboard), restore active sheet
-            const saved = typeof window !== 'undefined' ? sessionStorage.getItem('last_sheets_path') : null;
-            if (saved && saved !== pathname) {
-                router.push(saved);
-                return;
-            }
-            router.push('/dashboard/sheets');
-            return;
-        }
-
-        if (path === '/dashboard/sessions') {
-            if (pathname.startsWith('/dashboard/sessions') && pathname !== '/dashboard/sessions') {
-                router.push('/dashboard/sessions');
-                return;
-            }
-            const saved = typeof window !== 'undefined' ? sessionStorage.getItem('last_sessions_path') : null;
-            if (saved && saved !== pathname) {
-                router.push(saved);
-                return;
-            }
-            router.push('/dashboard/sessions');
-            return;
-        }
-
         if (path === '/dashboard/mentor') {
             if (pathname.startsWith('/dashboard/mentor') && pathname !== '/dashboard/mentor') {
                 router.push('/dashboard/mentor');
@@ -597,23 +562,87 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
         router.push(path);
     };
 
-    // Only a first visit (no remembered login) waits here; returning students
-    // render straight away while the session is checked in the background.
-    if (loading) return (
-        <div className="min-h-screen bg-[#0B0B0C] flex items-center justify-center" role="status" aria-label="Loading">
-            <Image src="/icpchue-logo.webp" alt="" width={56} height={56} priority className="animate-pulse opacity-80" />
-        </div>
+    const sidePanel = (small: boolean, before = '') => (
+        <motion.aside
+                initial={false}
+                animate={{ width: small ? 80 : 256 }}
+                transition={transitionsEnabled ? { duration: 0.22, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
+                className={`fixed z-50 hidden h-full shrink-0 flex-col border-r border-[var(--color-line)] bg-[var(--color-page)] md:flex scrollbar-hide ${before} ${small ? 'overflow-visible' : 'overflow-y-auto'}`}
+                >
+                <div className="flex-1">
+                    <div className={`p-6 flex items-center ${small ? 'justify-center' : 'justify-between'}`}>
+                        <SidebarLogo isCollapsed={small} />
+                        {!small && (
+                            <button aria-label="Collapse the sidebar" onClick={() => toggleSidebar(true)} className="p-1.5 text-[var(--color-text-secondary)] hover:text-white hover:bg-white/[0.08] rounded-lg transition-colors">
+                                <ChevronLeft size={20} strokeWidth={2} />
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="flex flex-col items-center w-full">
+                        {small && (
+                            <button aria-label="Open the sidebar" onClick={() => toggleSidebar(false)} className="mb-4 p-2 text-[var(--color-text-secondary)] hover:text-white hover:bg-white/[0.08] rounded-lg transition-colors">
+                                <ChevronRight size={24} strokeWidth={2} />
+                            </button>
+                        )}
+                    </div>
+
+                    {!small && <div className="px-4 py-2 text-xs font-medium text-[var(--color-text-muted)]">Training</div>}
+                    <nav className="mt-2 space-y-1 px-2">
+                        <NavItem id="onboarding-nav-dashboard" collapsed={small} icon={<LayoutDashboard size={20} />} label="Profile" active={activePage === 'Profile'} onClick={() => handleNav('/dashboard')} />
+                        <NavItem id="onboarding-nav-sessions" collapsed={small} icon={<Play size={20} />} label="Sessions" active={activePage === 'Sessions'} onClick={() => handleNav('/dashboard/sessions')} />
+                        <NavItem id="onboarding-nav-sheets" collapsed={small} icon={<BookOpen size={20} />} label="Training Sheets" active={activePage === 'Training Sheets'} onClick={() => handleNav('/dashboard/sheets')} />
+                        <NavItem id="onboarding-nav-leaderboard" collapsed={small} icon={<ListOrdered size={20} />} label="Leaderboard" active={activePage === 'Leaderboard'} onClick={() => handleNav('/dashboard/leaderboard')} />
+                        <NavItem id="onboarding-nav-arena" collapsed={small} icon={<Swords size={20} />} label="Arena" active={activePage === 'Arena'} onClick={() => handleNav('/dashboard/arena')} />
+                        {isMentor && (
+                            <NavItem id="onboarding-nav-mentor" collapsed={small} icon={<GraduationCap size={20} />} label="Mentor Panel" active={activePage === 'Mentor Panel'} onClick={() => handleNav('/dashboard/mentor')} />
+                        )}
+                    </nav>
+                </div>
+
+                <div className="p-2 border-t border-[var(--color-line)] mt-auto">
+                    <Link href="/" className={`flex items-center gap-2 p-2 rounded-lg hover:bg-white/[0.08] transition-colors group ${small ? 'justify-center' : ''}`}>
+                        <div className="w-8 h-8 rounded-full border flex items-center justify-center overflow-hidden shrink-0">
+                            {user?.profile_picture ? (
+                                <Image
+                                    src={user.profile_picture.startsWith('http') || user.profile_picture.startsWith('/')
+                                        ? user.profile_picture
+                                        : `/pfps/${user.profile_picture}`}
+                                    alt={user.email || 'User'}
+                                    width={32}
+                                    height={32}
+                                    className="w-full h-full object-cover"
+                                    unoptimized
+                                />
+                            ) : (
+                                <User size={16} className="text-[#E8C15A]" />
+                            )}
+                        </div>
+                        {!small && (
+                            <>
+                                <div className="flex-1 min-w-0 text-left">
+                                    <p className="text-xs font-medium text-white truncate">{getDisplayName(profile?.name || user?.email)}</p>
+                                    <p className="text-[10px] text-[var(--color-text-muted)] truncate group-hover:text-[#E8C15A] transition-colors">Back to Home</p>
+                                </div>
+                                <Home size={14} className="text-[var(--color-text-muted)] group-hover:text-white transition-colors" />
+                            </>
+                        )}
+                    </Link>
+                </div>
+
+                </motion.aside>
     );
+
     return (
-        <div dir="ltr" className="relative min-h-screen bg-[#0B0B0C] text-[#DCDCDC] font-sans selection:bg-[#CFA144] selection:text-[#121212] w-full max-w-[100vw]">
+        <div dir="ltr" className="relative min-h-screen bg-[var(--color-page)] text-[var(--color-text)] font-sans selection:bg-[var(--color-accent-hover)] selection:text-[var(--color-surface)] w-full max-w-[100vw]">
             <AutoBackfillTrigger />
             <QuickSyncTrigger />
             <CodeBackfillTrigger />
 
             {/* Mobile Header (hidden on problem page) */}
             {!isProblemPage && (
-                <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-[#0B0B0C] border-b border-white/10 px-4 py-2 flex items-center justify-between h-14">
-                    <Link href="/" className="flex items-center gap-3">
+                <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-[var(--color-page)] border-b border-[var(--color-line)] px-4 py-2 flex items-center justify-between h-14">
+                    <Link href="/" aria-label="ICPC HUE home" className="-ml-2.5 flex h-11 w-11 items-center justify-center">
                         <div className="relative w-6 h-6 flex items-center justify-center">
                             <Image
                                 src="/icons/icpchue.svg"
@@ -625,15 +654,16 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         </div>
                     </Link>
                     <div className="flex items-center gap-2 sm:gap-3">
+                        <RecapButton className="h-11" />
                         <div className="relative">
                             <button
                                 onClick={() => setShowNotifications(!showNotifications)}
                                 aria-label="Notifications"
-                                className={`notification-trigger min-w-[38px] min-h-[38px] p-2 flex items-center justify-center rounded-lg transition-[color,background-color,border-color,opacity,transform] ${showNotifications ? 'bg-[#E8C15A]/20 text-[#E8C15A]' : 'text-[#A0A0A0] hover:text-[#E8C15A] hover:bg-white/5'}`}
+                                className={`notification-trigger min-w-11 min-h-11 p-2 flex items-center justify-center rounded-lg transition-[color,background-color,border-color,opacity,transform] ${showNotifications ? 'bg-[#E8C15A]/20 text-[#E8C15A]' : 'text-[var(--color-text-secondary)] hover:text-[#E8C15A] hover:bg-white/[0.08]'}`}
                             >
                                 <Bell size={20} />
                                 {totalUnreadCount > 0 && (
-                                    <div className="absolute top-0.5 right-0.5 min-w-[14px] h-[14px] px-0.5 bg-red-600 rounded-full border border-[#0B0B0C] flex items-center justify-center text-[8px] font-semibold text-white">
+                                    <div className="absolute top-0.5 right-0.5 min-w-[14px] h-[14px] px-0.5 bg-red-600 rounded-full border border-[var(--color-page)] flex items-center justify-center text-[8px] font-medium text-white">
                                         {totalUnreadCount > 9 ? '9+' : totalUnreadCount}
                                     </div>
                                 )}
@@ -653,7 +683,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         <button
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-                            className="min-w-[40px] min-h-[40px] p-2 flex items-center justify-center text-white/80 hover:text-white rounded-lg hover:bg-white/5 transition-colors"
+                            className="min-w-11 min-h-11 p-2 flex items-center justify-center text-white hover:text-white rounded-lg hover:bg-white/[0.08] transition-colors"
                         >
                             {mobileMenuOpen ? <X size={26} /> : <Menu size={26} />}
                         </button>
@@ -663,12 +693,12 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
             {/* Mobile Bottom Navigation (hidden on problem page) */}
             {!isProblemPage && (
-                <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#0B0B0C] border-t border-white/10 pb-[env(safe-area-inset-bottom)] grid grid-cols-5 w-full items-end">
-                    <MobileNavItem id="mobile-nav-dashboard" icon={<LayoutDashboard size={22} />} label="Home" active={activePage === 'Dashboard'} onClick={() => handleNav('/dashboard')} />
-                    <MobileNavItem id="mobile-nav-profile" icon={<Code size={22} />} label="Profile" active={activePage === 'My Profile'} onClick={() => handleNav('/dashboard/profile')} />
+                <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[var(--color-page)] border-t border-[var(--color-line)] pb-[env(safe-area-inset-bottom)] grid grid-cols-5 w-full items-end">
+                    <MobileNavItem id="mobile-nav-dashboard" icon={<LayoutDashboard size={22} />} label="Profile" active={activePage === 'Profile'} onClick={() => handleNav('/dashboard')} />
                     <MobileNavItem id="mobile-nav-sessions" icon={<Play size={22} />} label="Sessions" active={activePage === 'Sessions'} onClick={() => handleNav('/dashboard/sessions')} />
                     <MobileNavItem id="mobile-nav-sheets" icon={<BookOpen size={22} />} label="Sheets" active={activePage === 'Training Sheets'} onClick={() => handleNav('/dashboard/sheets')} />
                     <MobileNavItem id="mobile-nav-leaderboard" icon={<ListOrdered size={22} />} label="Rank" active={activePage === 'Leaderboard'} onClick={() => handleNav('/dashboard/leaderboard')} />
+                    <MobileNavItem id="mobile-nav-arena" icon={<Swords size={22} />} label="Arena" active={activePage === 'Arena'} onClick={() => handleNav('/dashboard/arena')} />
                 </nav>
             )}
 
@@ -701,15 +731,15 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                         setMobileMenuOpen(false);
                                     }
                                 }}
-                                className="md:hidden fixed bottom-0 right-0 top-0 z-[9999] flex w-72 touch-pan-y flex-col border-l border-white/10 bg-[#111214]"
+                                className="md:hidden fixed bottom-0 right-0 top-0 z-[9999] flex w-72 touch-pan-y flex-col border-l border-[var(--color-line)] bg-[var(--color-page)]"
                                 onClick={e => e.stopPropagation()}
                             >
-                                <div className="flex items-center justify-between border-b border-white/10 p-5">
-                                    <span className="text-xl font-medium text-[#F2F2F2]">Menu</span>
+                                <div className="flex items-center justify-between border-b border-[var(--color-line)] p-5">
+                                    <span className="text-xl font-medium text-[var(--color-text)]">Menu</span>
                                     <button
                                         onClick={() => setMobileMenuOpen(false)}
                                         aria-label="Close menu"
-                                        className="rounded-[8px] p-2 text-white/60 transition-colors hover:bg-white/5 hover:text-white"
+                                        className="rounded-[8px] p-2 text-[var(--color-text-secondary)] transition-colors hover:bg-white/[0.08] hover:text-white"
                                     >
                                         <X size={32} />
                                     </button>
@@ -730,14 +760,6 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                             active={activePage === 'Achievements'}
                                             onClick={() => handleNav('/dashboard/achievements')}
                                             className="text-base font-medium"
-                                        />
-                                        <NavItem
-                                            icon={<Flame size={26} />}
-                                            label="Self Discipline"
-                                            active={activePage === 'Self Discipline'}
-                                            onClick={() => handleNav('/dashboard/discipline')}
-                                            className="text-base font-medium"
-                                           
                                         />
                                         <NavItem
                                             icon={<Settings size={26} />}
@@ -762,10 +784,10 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                             href="https://github.com/YUST777/icpchue"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="group flex items-center justify-between p-3 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-[#E8C15A]/10 hover:border-[#E8C15A]/30 transition-[color,background-color,border-color,opacity,transform] active:scale-[0.98]"
+                                            className="group flex items-center justify-between p-3 rounded-[9px] border border-[var(--color-line)] bg-white/[0.04] hover:bg-[#E8C15A]/10 hover:border-[#E8C15A]/30 transition-[color,background-color,border-color,opacity,transform] active:scale-[0.98]"
                                         >
-                                            <span className="text-sm font-semibold text-white/90">Support us</span>
-                                            <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-white/10 text-[#E8C15A] border border-[#E8C15A]/20">
+                                            <span className="text-sm font-medium text-white">Support us</span>
+                                            <span className="inline-flex items-center gap-1.5 text-xs font-mono font-medium px-2.5 py-1 rounded-md bg-white/[0.08] text-[#E8C15A] border border-[#E8C15A]/20">
                                                 <Star size={13} className="text-[#E8C15A] fill-[#E8C15A]" />
                                                 <span>{starCount !== null ? starCount : ''}</span>
                                             </span>
@@ -773,8 +795,8 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                     </div>
                                 </div>
 
-                                <div className="p-4 border-t border-white/10">
-                                    <div className="flex items-center gap-3 p-2 rounded-lg bg-white/5">
+                                <div className="p-4 border-t border-[var(--color-line)]">
+                                    <div className="flex items-center gap-3 p-2 rounded-lg bg-white/[0.04]">
                                         <div className="w-8 h-8 rounded-full flex items-center justify-center overflow-hidden shrink-0">
                                             {user?.profile_picture ? (
                                                 <Image
@@ -792,12 +814,12 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                             )}
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-semibold text-white truncate">{getDisplayName(profile?.name || user?.email)}</p>
-                                            <p className="text-[10px] text-[#666] truncate">{user?.email}</p>
+                                            <p className="text-xs font-medium text-white truncate">{getDisplayName(profile?.name || user?.email)}</p>
+                                            <p className="text-[10px] text-[var(--color-text-muted)] truncate">{user?.email}</p>
                                         </div>
                                         <button
                                             onClick={() => { logout(); router.push('/'); }}
-                                            className="p-2 text-[#A0A0A0] hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-[color,background-color,border-color,opacity,transform]"
+                                            className="p-2 text-[var(--color-text-secondary)] hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-[color,background-color,border-color,opacity,transform]"
                                             title="Sign Out"
                                         >
                                             <LogOut size={18} />
@@ -811,94 +833,25 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
             </AnimatePresence >
 
             {/* Desktop Sidebar (hidden on problem page) */}
-            {!isProblemPage && (
-                < motion.aside
-                    initial={false}
-                    animate={{ width: isSidebarCollapsed ? 80 : 256 }}
-                    transition={transitionsEnabled ? { duration: 0.22, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
-                    className={`fixed z-50 hidden h-full shrink-0 flex-col border-r border-white/10 bg-[#0f1012] md:flex scrollbar-hide ${isSidebarCollapsed ? 'overflow-visible' : 'overflow-y-auto'}`}
-                >
-                    <div className="flex-1">
-                        <div className={`p-6 flex items-center ${isSidebarCollapsed ? 'justify-center' : 'justify-between'}`}>
-                            <SidebarLogo isCollapsed={isSidebarCollapsed} />
-                            {!isSidebarCollapsed && (
-                                <button onClick={() => toggleSidebar(true)} className="p-1.5 text-white/40 hover:text-white hover:bg-white/5 rounded-lg transition-colors">
-                                    <ChevronLeft size={20} strokeWidth={2} />
-                                </button>
-                            )}
-                        </div>
-
-                        <div className="flex flex-col items-center w-full">
-                            {isSidebarCollapsed && (
-                                <button onClick={() => toggleSidebar(false)} className="mb-4 p-2 text-white/40 hover:text-white hover:bg-white/5 rounded-lg transition-colors">
-                                    <ChevronRight size={24} strokeWidth={2} />
-                                </button>
-                            )}
-                        </div>
-
-                        {!isSidebarCollapsed && <div className="px-4 py-2 text-xs font-medium text-[#85868a]">Training</div>}
-                        <nav className="mt-2 space-y-1 px-2">
-                            <NavItem id="onboarding-nav-dashboard" collapsed={isSidebarCollapsed} icon={<LayoutDashboard size={20} />} label="Dashboard" active={activePage === 'Dashboard'} onClick={() => handleNav('/dashboard')} />
-                            <NavItem id="onboarding-nav-profile" collapsed={isSidebarCollapsed} icon={<Code size={20} />} label="My Profile" active={activePage === 'My Profile'} onClick={() => handleNav('/dashboard/profile')} />
-                            <NavItem id="onboarding-nav-sessions" collapsed={isSidebarCollapsed} icon={<Play size={20} />} label="Sessions" active={activePage === 'Sessions'} onClick={() => handleNav('/dashboard/sessions')} />
-                            <NavItem id="onboarding-nav-sheets" collapsed={isSidebarCollapsed} icon={<BookOpen size={20} />} label="Training Sheets" active={activePage === 'Training Sheets'} onClick={() => handleNav('/dashboard/sheets')} />
-                            <NavItem id="onboarding-nav-leaderboard" collapsed={isSidebarCollapsed} icon={<ListOrdered size={20} />} label="Leaderboard" active={activePage === 'Leaderboard'} onClick={() => handleNav('/dashboard/leaderboard')} />
-                            <NavItem id="onboarding-nav-discipline" collapsed={isSidebarCollapsed} icon={<Flame size={20} />} label="Self Discipline" active={activePage === 'Self Discipline'} onClick={() => handleNav('/dashboard/discipline')} />
-                            {isMentor && (
-                                <NavItem id="onboarding-nav-mentor" collapsed={isSidebarCollapsed} icon={<GraduationCap size={20} />} label="Mentor Panel" active={activePage === 'Mentor Panel'} onClick={() => handleNav('/dashboard/mentor')} />
-                            )}
-                        </nav>
-                    </div>
-
-                    <div className="p-2 border-t border-white/5 mt-auto">
-                        <Link href="/" className={`flex items-center gap-2 p-2 rounded-lg hover:bg-white/5 transition-colors group ${isSidebarCollapsed ? 'justify-center' : ''}`}>
-                            <div className="w-8 h-8 rounded-full border flex items-center justify-center overflow-hidden shrink-0">
-                                {user?.profile_picture ? (
-                                    <Image
-                                        src={user.profile_picture.startsWith('http') || user.profile_picture.startsWith('/')
-                                            ? user.profile_picture
-                                            : `/pfps/${user.profile_picture}`}
-                                        alt={user.email || 'User'}
-                                        width={32}
-                                        height={32}
-                                        className="w-full h-full object-cover"
-                                        unoptimized
-                                    />
-                                ) : (
-                                    <User size={16} className="text-[#E8C15A]" />
-                                )}
-                            </div>
-                            {!isSidebarCollapsed && (
-                                <>
-                                    <div className="flex-1 min-w-0 text-left">
-                                        <p className="text-xs font-semibold text-white truncate">{getDisplayName(profile?.name || user?.email)}</p>
-                                        <p className="text-[10px] text-[#666] truncate group-hover:text-[#E8C15A] transition-colors">Back to Home</p>
-                                    </div>
-                                    <Home size={14} className="text-[#666] group-hover:text-white transition-colors" />
-                                </>
-                            )}
-                        </Link>
-                    </div>
-
-                </motion.aside >
-            )}
+            {/* The server cannot know if this browser keeps the panel small. Until the page runs, both are there and the style of the root picks one */}
+            {!isProblemPage && (started ? sidePanel(isSidebarCollapsed) : <>{sidePanel(false, 'side-wide')}{sidePanel(true, 'side-small')}</>)}
 
             {/* Main Content */}
             < motion.main
                 initial={false}
                 animate={{ marginLeft: isMobile || isProblemPage ? 0 : (isSidebarCollapsed ? 80 : 256) }}
                 transition={transitionsEnabled ? { duration: 0.22, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
-                className={`${isProblemPage ? 'pt-0 pb-0' : 'pt-14 md:pt-0 pb-24 md:pb-0'} max-md:!ml-0 max-md:!w-full max-w-[100vw]`}
+                className={`${isProblemPage ? 'pt-0 pb-0' : 'pt-14 md:pt-0 pb-24 md:pb-0'} max-md:!ml-0 max-md:!w-full max-w-[100vw] ${transitionsEnabled || isProblemPage ? '' : 'side-main'}`}
             >
                 {!isProblemPage && (
-                    <header className="sticky top-0 z-40 w-full h-16 bg-[#0B0B0C] flex items-center justify-between px-4 md:px-8 hidden md:flex border-b border-white/[0.04]">
+                    <header className="sticky top-0 z-40 w-full h-16 bg-[var(--color-page)] flex items-center justify-between px-4 md:px-8 hidden md:flex border-b border-[var(--color-line-subtle)]">
                         {/* Dynamic Breadcrumbs Layout */}
-                        <nav aria-label="Breadcrumbs" className="dashboard-breadcrumbs flex min-w-0 flex-nowrap items-center gap-2 py-1 text-xs font-medium text-[#85868a]">
+                        <nav aria-label="Breadcrumbs" className="dashboard-breadcrumbs flex min-w-0 flex-nowrap items-center gap-2 py-1 text-xs font-medium text-[var(--color-text-muted)]">
                             <button
                                 type="button"
                                 onClick={handleBack}
                                 aria-label="Go back"
-                                className="hover:text-white transition-colors mr-1 shrink-0 p-1 rounded-md hover:bg-white/5 flex items-center justify-center leading-none"
+                                className="hover:text-white transition-colors -ml-3 h-10 w-10 shrink-0 rounded-md hover:bg-white/[0.08] flex items-center justify-center leading-none"
                             >
                                 <ChevronLeft size={16} />
                             </button>
@@ -911,15 +864,15 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                     // Map segments to readable labels
                                     let label = segment;
 
-                                    if (segment === 'dashboard') label = 'Dashboard';
+                                    if (segment === 'dashboard') label = 'Profile';
                                     else if (segment === 'sheets') label = 'Sheets';
                                     else if (segment === 'roadmap') label = 'Roadmap';
                                     else if (segment === 'profile') label = 'Profile';
                                     else if (segment === 'leaderboard') label = 'Leaderboard';
+                                    else if (segment === 'arena') label = 'Arena';
                                     else if (segment === 'sessions') label = 'Sessions';
                                     else if (segment === 'news') label = 'News';
                                     else if (segment === 'admin') label = 'Admin';
-                                    else if (segment === 'discipline') label = 'Self discipline';
                                     else if (segment.startsWith('level-')) label = `Level ${segment.replace('level-', '')}`;
                                     else if (segment.startsWith('level')) label = `Level ${segment.replace('level', '')}`;
                                     else if (segment.startsWith('sheet-')) label = `Sheet ${segment.replace('sheet-', '').toUpperCase()}`;
@@ -931,15 +884,15 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
                                     return (
                                         <div key={href} className="flex items-center gap-2 shrink-0 flex-nowrap whitespace-nowrap">
-                                            {index > 0 && <ChevronRight size={14} className="text-[#444] shrink-0" />}
+                                            {index > 0 && <ChevronRight size={14} className="text-[var(--color-text-muted)] shrink-0" />}
                                             {isLast ? (
-                                                <span className="text-[#F2F2F2] font-semibold shrink-0 cursor-default">
+                                                <span className="text-[var(--color-text)] font-medium shrink-0 cursor-default">
                                                     {label}
                                                 </span>
                                             ) : (
                                                 <Link
                                                     href={href}
-                                                    className="shrink-0 text-[#85868a] no-underline transition-colors hover:text-[#E8C15A]"
+                                                    className="shrink-0 text-[var(--color-text-muted)] no-underline transition-colors hover:text-[#E8C15A]"
                                                 >
                                                     {label}
                                                 </Link>
@@ -951,10 +904,11 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         </nav>
 
                         <div className="flex items-center gap-2">
-                            <a href="https://github.com/YUST777/icpchue" target="_blank" rel="noopener noreferrer" title="Support ICPC HUE on GitHub" aria-label="Support ICPC HUE on GitHub" className="group inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-white/10 bg-white/[0.04] text-xs font-medium text-white/90 hover:bg-[#E8C15A]/10 hover:border-[#E8C15A]/30 transition-[color,background-color,border-color,opacity,transform] active:scale-95">
+                            <RecapButton className="h-9" />
+                            <a href="https://github.com/YUST777/icpchue" target="_blank" rel="noopener noreferrer" title="Support ICPC HUE on GitHub" aria-label="Support ICPC HUE on GitHub" className="group inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[var(--color-line)] bg-white/[0.04] text-xs font-medium text-white hover:bg-[#E8C15A]/10 hover:border-[#E8C15A]/30 transition-[color,background-color,border-color,opacity,transform] active:scale-95">
                                 <span className="hidden sm:inline">Support us</span>
                                 {starCount !== null ? (
-                                    <span className="inline-flex items-center gap-1 text-[11px] font-mono text-white/70 pl-1.5 border-l border-white/15 ml-0.5">
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--color-text-secondary)] pl-1.5 border-l border-[var(--color-line)] ml-0.5">
                                         <Star size={12} className="text-[#E8C15A] fill-[#E8C15A] transition-transform" />
                                         <span>{starCount}</span>
                                     </span>
@@ -964,12 +918,14 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                             </a>
                             <div className="relative">
                                 <button
+                                    aria-label="Notifications"
+                                    aria-expanded={showNotifications}
                                     onClick={() => setShowNotifications(!showNotifications)}
-                                    className={`notification-trigger w-8 h-8 flex items-center justify-center rounded-lg transition-[color,background-color,border-color,opacity,transform] ${showNotifications ? 'bg-[#E8C15A]/20 text-white/60' : 'text-[#A0A0A0] hover:text-white/60 hover:bg-white/5'}`}
+                                    className={`notification-trigger w-10 h-10 flex items-center justify-center rounded-lg transition-[color,background-color,border-color,opacity,transform] ${showNotifications ? 'bg-[#E8C15A]/20 text-[var(--color-text-secondary)]' : 'text-[var(--color-text-secondary)] hover:text-white hover:bg-white/[0.08]'}`}
                                 >
                                     <Bell size={18} />
                                     {totalUnreadCount > 0 && (
-                                        <div className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-0.5 bg-red-600 rounded-full border border-[#0B0B0C] flex items-center justify-center text-[8px] font-semibold text-white">
+                                        <div className="absolute top-0.5 right-0.5 min-w-[14px] h-[14px] px-0.5 bg-red-600 rounded-full border border-[var(--color-page)] flex items-center justify-center text-[8px] font-medium text-white">
                                             {totalUnreadCount > 9 ? '9+' : totalUnreadCount}
                                         </div>
                                     )}
@@ -987,19 +943,22 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                                     )}
                                 </AnimatePresence>
                             </div>
-                            <Link href="/dashboard/settings" className="w-8 h-8 flex items-center justify-center text-[#A0A0A0] hover:text-[#E8C15A] hover:bg-white/5 rounded-lg transition-[color,background-color,border-color,opacity,transform]">
+                            <Link href="/dashboard/settings" aria-label="Settings" className="w-10 h-10 flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[#E8C15A] hover:bg-white/[0.08] rounded-lg transition-[color,background-color,border-color,opacity,transform]">
                                 <Settings size={18} />
                             </Link>
-                            <button onClick={() => { logout(); router.push('/'); }} className="w-8 h-8 flex items-center justify-center text-[#A0A0A0] hover:text-red-500 hover:bg-white/5 rounded-lg transition-[color,background-color,border-color,opacity,transform]">
+                            <button aria-label="Log out" onClick={() => { logout(); router.push('/'); }} className="w-10 h-10 flex items-center justify-center text-[var(--color-text-secondary)] hover:text-red-500 hover:bg-white/[0.08] rounded-lg transition-[color,background-color,border-color,opacity,transform]">
                                 <LogOut size={18} />
                             </button>
                         </div>
                     </header>
                 )}
 
-                <div className="px-4 py-2 md:p-8 max-w-none md:max-w-6xl mx-auto">
-                    {children}
+                {/* These pages run from the top bar to every edge of the screen */}
+                <div className={pathname === '/dashboard' || pathname === '/dashboard/leaderboard' || pathname === '/dashboard/arena' || (pathname.startsWith('/dashboard/sheets') && !isProblemPage) || pathname.startsWith('/dashboard/sessions') ? '' : 'px-4 py-2 md:p-8 max-w-none md:max-w-6xl mx-auto'}>
+                    {started && children}
                 </div>
+                {/* Never over a problem somebody is solving */}
+                {started && !isProblemPage && <WelcomeGate />}
             </motion.main>
 
 

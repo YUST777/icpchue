@@ -50,18 +50,18 @@ const MarkdownRenderer = ({ content }: { content: string }) => {
 
                 // Style based on level
                 if (level === 1) {
-                    return <h1 key={`${keyPrefix}-${idx}`} className="text-3xl font-black text-zinc-900 dark:text-white mb-6 mt-10 tracking-tight">{headerText}</h1>;
+                    return <h1 key={`${keyPrefix}-${idx}`} className="text-3xl font-medium text-zinc-900 dark:text-white mb-6 mt-10 tracking-tight">{headerText}</h1>;
                 }
                 if (level === 2) {
-                    return <h2 key={`${keyPrefix}-${idx}`} className="text-2xl font-black text-zinc-900 dark:text-white mb-5 mt-8 tracking-tight">{headerText}</h2>;
+                    return <h2 key={`${keyPrefix}-${idx}`} className="text-2xl font-medium text-zinc-900 dark:text-white mb-5 mt-8 tracking-tight">{headerText}</h2>;
                 }
                 if (level === 3 || level === 4) {
                     return (
                         <div key={`${keyPrefix}-${idx}`} className="mb-6 mt-8">
-                            <h3 className="text-lg font-bold text-zinc-900 dark:text-[#E8C15A] mb-3 flex items-center gap-2">
+                            <h2 className="text-lg font-medium text-zinc-900 dark:text-[#E8C15A] mb-3 flex items-center gap-2">
                                 <span className="w-1 h-6 bg-[#E8C15A] rounded-full"></span>
                                 {headerText}
-                            </h3>
+                            </h2>
                         </div>
                     );
                 }
@@ -72,10 +72,10 @@ const MarkdownRenderer = ({ content }: { content: string }) => {
             if (legacyHeaderMatch) {
                 return (
                     <div key={`${keyPrefix}-${idx}`} className="mb-6 mt-8">
-                        <h3 className="text-lg font-bold text-zinc-900 dark:text-[#E8C15A] mb-3 flex items-center gap-2">
+                        <h2 className="text-lg font-medium text-zinc-900 dark:text-[#E8C15A] mb-3 flex items-center gap-2">
                             <span className="w-1 h-6 bg-[#E8C15A] rounded-full"></span>
                             {legacyHeaderMatch[1]}
-                        </h3>
+                        </h2>
                     </div>
                 );
             }
@@ -85,7 +85,7 @@ const MarkdownRenderer = ({ content }: { content: string }) => {
                 const rows = trimmed.split('\n').filter(row => row.trim().startsWith('|'));
                 if (rows.length > 1) {
                     return (
-                        <div key={`${keyPrefix}-${idx}`} className="overflow-x-auto mb-8 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 shadow-sm">
+                        <div key={`${keyPrefix}-${idx}`} className="overflow-x-auto mb-8 rounded-[9px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 shadow-sm">
                             <table className="w-full text-sm text-left border-collapse">
                                 <tbody>
                                     {rows.map((row, rowIdx) => {
@@ -100,7 +100,7 @@ const MarkdownRenderer = ({ content }: { content: string }) => {
                                                 {cells.map((cell, cellIdx) => (
                                                     <td
                                                             key={cellIdx}
-                                                        className={`px-4 py-3 ${isHeader ? "font-bold text-zinc-900 dark:text-white" : "text-zinc-600 dark:text-zinc-400"}`}
+                                                        className={`px-4 py-3 ${isHeader ? "font-medium text-zinc-900 dark:text-white" : "text-zinc-600 dark:text-zinc-400"}`}
                                                         dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(cell.trim().replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')) }}
                                                     />
                                                 ))}
@@ -134,12 +134,12 @@ const MarkdownRenderer = ({ content }: { content: string }) => {
                     <ul key={`${keyPrefix}-${idx}`} className="space-y-4 mb-8">
                         {items.map((item, itemIdx) => (
                             <li key={itemIdx} className="flex items-start gap-3 group">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#E8C15A] mt-2.5 shrink-0 group-hover:scale-125 transition-transform shadow-[0_0_8px_rgba(232,193,90,0.4)]"></span>
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#E8C15A] mt-2.5 shrink-0 group-hover:scale-125 transition-transform"></span>
                                 <span
                                     className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300"
                                     dangerouslySetInnerHTML={{
                                         __html: DOMPurify.sanitize(item
-                                            .replace(/\*\*(.*?)\*\*/g, '<strong class="text-zinc-900 dark:text-white font-semibold">$1</strong>')
+                                            .replace(/\*\*(.*?)\*\*/g, '<strong class="text-zinc-900 dark:text-white font-medium">$1</strong>')
                                             .replace(/`([^`]+)`/g, '<code class="bg-[#E8C15A]/10 dark:bg-[#E8C15A]/20 text-[#E8C15A] dark:text-[#E8C15A] px-1.5 py-0.5 rounded text-xs font-mono border border-[#E8C15A]/20">$1</code>'))
                                     }}
                                 />
@@ -156,7 +156,7 @@ const MarkdownRenderer = ({ content }: { content: string }) => {
                     className="mb-6 leading-relaxed text-zinc-700 dark:text-zinc-300"
                     dangerouslySetInnerHTML={{
                         __html: DOMPurify.sanitize(trimmed
-                            .replace(/\*\*(.*?)\*\*/g, '<strong class="text-zinc-900 dark:text-white font-semibold">$1</strong>')
+                            .replace(/\*\*(.*?)\*\*/g, '<strong class="text-zinc-900 dark:text-white font-medium">$1</strong>')
                             .replace(/`([^`]+)`/g, '<code class="bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 px-1.2 py-0.4 rounded text-xs font-mono">$1</code>'))
                     }}
                 />
@@ -176,7 +176,7 @@ const MarkdownRenderer = ({ content }: { content: string }) => {
 
                     <button
                         onClick={() => setIsExpanded(!isExpanded)}
-                        className="mt-4 mb-2 inline-flex items-center gap-2.5 px-6 py-3 bg-gradient-to-r from-zinc-100 to-zinc-50 dark:from-zinc-900 dark:to-zinc-800 hover:from-zinc-200 hover:to-zinc-100 dark:hover:from-zinc-800 dark:hover:to-zinc-700 border border-zinc-200 dark:border-zinc-700 rounded-xl text-sm font-bold text-zinc-900 dark:text-zinc-100 transition-all shadow-sm hover:shadow-md active:scale-[0.98]"
+                        className="mt-4 mb-2 inline-flex items-center gap-2.5 px-6 py-3 bg-gradient-to-r from-zinc-100 to-zinc-50 dark:from-zinc-900 dark:to-zinc-800 hover:from-zinc-200 hover:to-zinc-100 dark:hover:from-zinc-800 dark:hover:to-zinc-700 border border-zinc-200 dark:border-zinc-700 rounded-[9px] text-sm font-medium text-zinc-900 dark:text-zinc-100 transition-all shadow-sm hover:shadow-md active:scale-[0.98]"
                     >
                         {isExpanded ? (
                             <>
@@ -229,7 +229,7 @@ export default function DevLogDetailPage() {
             <header className="sticky top-0 z-50 border-b border-zinc-100 dark:border-zinc-800 bg-white/90 dark:bg-black/90 backdrop-blur-sm">
                 <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                        <Link href="/devlog" className="flex items-center gap-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+                        <Link href="/devlog" aria-label="All updates" className="flex items-center gap-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
                             <ArrowLeft size={18} />
                             <span className="text-sm font-medium hidden sm:inline">Back to Log</span>
                         </Link>
@@ -242,18 +242,18 @@ export default function DevLogDetailPage() {
                     {/* Meta Header */}
                     <div className="mb-10">
                         <div className="flex items-center gap-3 mb-6">
-                            <div className="h-8 px-3 flex items-center justify-center bg-gradient-to-br from-[#f58416] to-[#f8dc6d] rounded-full shadow-sm">
-                                <span className="text-white font-black text-[10px] uppercase tracking-tight">
+                            <div className="h-8 px-3 flex items-center justify-center bg-[#E8C15A] rounded-full">
+                                <span className="text-[#080808] font-medium text-[10px] uppercase tracking-tight">
                                     {entry.version_short}
                                 </span>
                             </div>
-                            <div className="text-zinc-400 dark:text-zinc-600 font-medium text-sm flex items-center gap-2">
+                            <div className="text-zinc-400 dark:text-zinc-400 font-medium text-sm flex items-center gap-2">
                                 <Calendar size={14} />
                                 {formatDate(entry.date)}
                             </div>
                         </div>
 
-                        <h1 className="text-4xl md:text-5xl font-black tracking-tight text-zinc-900 dark:text-zinc-50 mb-4 leading-tight">
+                        <h1 className="text-4xl md:text-5xl font-medium tracking-tight text-zinc-900 dark:text-zinc-50 mb-4 leading-tight">
                             {entry.title}
                         </h1>
                         <div className="text-xl text-zinc-500 dark:text-zinc-400 font-medium leading-relaxed">
@@ -284,7 +284,7 @@ export default function DevLogDetailPage() {
                                     {entry.media.map((item, idx) => (
                                         <div key={idx} className="break-inside-avoid">
                                             {item.type === 'image' && (
-                                                <figure className="group relative bg-zinc-50 dark:bg-zinc-900 rounded-2xl overflow-hidden border border-zinc-100 dark:border-zinc-800 shadow-sm transition-all hover:shadow-md">
+                                                <figure className="group relative bg-zinc-50 dark:bg-zinc-900 rounded-[12px] overflow-hidden border border-zinc-100 dark:border-zinc-800 shadow-sm transition-all hover:shadow-md">
                                                     <div
                                                         className="w-full cursor-zoom-in"
                                                         onClick={() => setSelectedImage(item.src)}
@@ -323,13 +323,13 @@ export default function DevLogDetailPage() {
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     download // Added for extra security/usability
-                                                    className="group flex items-center gap-4 p-6 bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-2xl hover:border-[#E8C15A] dark:hover:border-[#E8C15A] transition-colors"
+                                                    className="group flex items-center gap-4 p-6 bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-[12px] hover:border-[#E8C15A] dark:hover:border-[#E8C15A] transition-colors"
                                                 >
-                                                    <div className="h-12 w-12 bg-red-100 dark:bg-red-900/20 text-red-600 dark:text-red-500 rounded-xl flex items-center justify-center shrink-0">
+                                                    <div className="h-12 w-12 bg-red-100 dark:bg-red-900/20 text-red-600 dark:text-red-500 rounded-[9px] flex items-center justify-center shrink-0">
                                                         <FileText size={24} />
                                                     </div>
                                                     <div className="flex-1">
-                                                        <div className="font-bold text-zinc-900 dark:text-zinc-100 mb-1 group-hover:text-[#E8C15A] transition-colors">
+                                                        <div className="font-medium text-zinc-900 dark:text-zinc-100 mb-1 group-hover:text-[#E8C15A] transition-colors">
                                                             {item.alt}
                                                         </div>
                                                         <div className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -349,13 +349,13 @@ export default function DevLogDetailPage() {
 
                         {entry.highlights && entry.highlights.length > 0 && (
                             <div className="not-prose mt-12">
-                                <div className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest mb-6">
+                                <div className="text-xs font-medium text-zinc-400 dark:text-zinc-500 uppercase tracking-widest mb-6">
                                     Technical Highlights
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     {entry.highlights.map((highlight, idx) => (
-                                        <div key={idx} className="flex items-start gap-3 p-4 bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-xl">
-                                            <div className="w-2 h-2 rounded-full bg-[#E8C15A] mt-2 shrink-0 shadow-[0_0_8px_rgba(232,193,90,0.5)]" />
+                                        <div key={idx} className="flex items-start gap-3 p-4 bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-[9px]">
+                                            <div className="w-2 h-2 rounded-full bg-[#E8C15A] mt-2 shrink-0" />
                                             <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                                                 {highlight}
                                             </span>
@@ -376,7 +376,7 @@ export default function DevLogDetailPage() {
                 >
                     {/* Close button with high z-index and fixed position relative to viewport */}
                     <button
-                        className="fixed top-6 right-6 z-[110] bg-zinc-900/50 hover:bg-zinc-800 text-white rounded-full p-3 backdrop-blur-md transition-all border border-white/10"
+                        className="fixed top-6 right-6 z-[110] bg-zinc-900/50 hover:bg-zinc-800 text-white rounded-full p-3 backdrop-blur-md transition-all border border-[var(--color-line)]"
                         onClick={(e) => {
                             e.stopPropagation();
                             setSelectedImage(null);

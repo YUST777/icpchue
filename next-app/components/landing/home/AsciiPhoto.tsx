@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { BLUE_MAX, RAMP, hash, makePainter, sizeCanvas } from './ascii';
+import { BLUE_MAX, RAMP, hash, makePainter, sizeCanvas, soon } from './ascii';
 import styles from './landing.module.css';
 
 /** A photo drawn in blue characters. The pointer flips blocks of it into the real photo, and they flip back behind it; a click or tap opens all of it. */
@@ -14,6 +14,8 @@ export default function AsciiPhoto({ src, alt, cols, className = '' }: { src: st
     useEffect(() => {
         const canvas = ref.current;
         if (!canvas) return;
+        // Hides the photo underneath until the characters are there
+        canvas.style.background = '#080808';
         let raf = 0;
         let cancelled = false;
         let entered = false;
@@ -34,12 +36,13 @@ export default function AsciiPhoto({ src, alt, cols, className = '' }: { src: st
             const small = document.createElement('canvas');
             small.width = cols;
             small.height = rows;
-            const g = small.getContext('2d')!;
+            const g = small.getContext('2d', { willReadFrequently: true })!;
             const fit = Math.max(width / image.naturalWidth, height / image.naturalHeight);
             const sw = width / fit;
             const sh = height / fit;
             g.drawImage(image, (image.naturalWidth - sw) / 2, (image.naturalHeight - sh) / 2, sw, sh, 0, 0, cols, rows);
-            const px = g.getImageData(0, 0, cols, rows).data;
+            const cells = g.getImageData(0, 0, cols, rows);
+            const px = cells.data;
             const light = new Float32Array(cols * rows);
             for (let i = 0; i < light.length; i++) light[i] = px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11;
             // Equalize: a cell's tone is its rank among all cells, so one bright wall cannot use up the whole range
@@ -50,7 +53,7 @@ export default function AsciiPhoto({ src, alt, cols, className = '' }: { src: st
             const blurred = document.createElement('canvas');
             blurred.width = cols;
             blurred.height = rows;
-            const b = blurred.getContext('2d')!;
+            const b = blurred.getContext('2d', { willReadFrequently: true })!;
             b.filter = `blur(${cols / 14}px)`;
             b.drawImage(small, 0, 0);
             const around = b.getImageData(0, 0, cols, rows).data;
@@ -59,39 +62,45 @@ export default function AsciiPhoto({ src, alt, cols, className = '' }: { src: st
                 const rank = (seenAt[Math.floor(l)] + seenAt[Math.floor(l) + 1]) / 2 / light.length;
                 return Math.min(1, Math.max(0, rank * 0.62 + (l / 255) * 0.24 + (l - base) / 170));
             });
-            const paint = makePainter(ctx, RAMP, cw, ch, dpr, getComputedStyle(canvas).fontFamily);
+            // The finished picture is drawn once, out of sight, and the canvas only ever copies from it
+            drawn.width = canvas.width;
+            drawn.height = canvas.height;
+            const out = drawn.getContext('2d')!;
+            tone.forEach((v, i) => {
+                px.set([26 * v * v * 0.5 + 8 * (1 - v * v * 0.5), 92 * v * v * 0.5 + 8 * (1 - v * v * 0.5), 214 * v * v * 0.5 + 8 * (1 - v * v * 0.5), 255], i * 4);
+            });
+            g.putImageData(cells, 0, 0);
+            out.imageSmoothingEnabled = false;
+            out.drawImage(small, 0, 0, cols * cw * dpr, rows * ch * dpr);
+            const paint = makePainter(out, RAMP, cw, ch, dpr, getComputedStyle(canvas).fontFamily);
+            tone.forEach((v, i) => {
+                const n = Math.round(v * 9);
+                if (n > 0) paint(RAMP[n], Math.max(1, Math.round(v * BLUE_MAX)), (i % cols) * cw, Math.floor(i / cols) * ch);
+            });
 
-            const render = (progress: number) => {
-                ctx.fillStyle = '#080808';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                for (let r = 0; r < rows; r++) {
-                    for (let c = 0; c < cols; c++) {
-                        const v = tone[r * cols + c];
-                        const settled = hash(c, r) < progress;
-                        const n = settled ? Math.round(v * 9) : Math.floor(Math.random() * 6);
-                        ctx.fillStyle = `rgb(26 92 214 / ${settled ? v * v * 0.5 : 0.08})`;
-                        ctx.fillRect(Math.floor(c * cw * dpr), Math.floor(r * ch * dpr), Math.ceil(cw * dpr), Math.ceil(ch * dpr));
-                        if (n > 0) paint(RAMP[n], settled ? Math.max(1, Math.round(v * BLUE_MAX)) : 2, c * cw, r * ch);
-                    }
-                }
-            };
+            const size = Math.max(9, Math.round(width / 36));
+            const across = Math.ceil(width / size);
+            const count = across * Math.ceil(height / size);
+            const side = size * dpr;
             const finish = () => {
-                render(1);
-                drawn.width = canvas.width;
-                drawn.height = canvas.height;
-                drawn.getContext('2d')!.drawImage(canvas, 0, 0);
-                const size = Math.max(9, Math.round(width / 36));
-                const across = Math.ceil(width / size);
-                const down = Math.ceil(height / size);
-                blocks = { across, size: size * dpr, heat: new Float32Array(across * down) };
+                canvas.style.background = '';
+                blocks = { across, size: side, heat: new Float32Array(count) };
                 wake();
             };
             if (!animate) return finish();
             const begin = performance.now();
+            let before = 0;
             const step = (now: number) => {
                 const p = Math.min(1, (now - begin) / 420);
                 if (p === 1) return finish();
-                render(p);
+                for (let i = 0; i < count; i++) {
+                    const when = hash(i % across, Math.floor(i / across));
+                    if (when < before || when >= p) continue;
+                    const x = (i % across) * side;
+                    const y = Math.floor(i / across) * side;
+                    ctx.drawImage(drawn, x, y, side, side, x, y, side, side);
+                }
+                before = p;
                 raf = requestAnimationFrame(step);
             };
             raf = requestAnimationFrame(step);
@@ -149,10 +158,10 @@ export default function AsciiPhoto({ src, alt, cols, className = '' }: { src: st
             entered = true;
             image.src = src;
             Promise.all([image.decode(), document.fonts.ready])
-                .then(() => { if (!cancelled) { draw(true); resize.observe(canvas); } })
+                .then(() => soon(() => { if (!cancelled) { draw(true); resize.observe(canvas); } }))
                 // Without the source there is nothing to draw: leave the plain <img> and its alt text.
                 .catch(() => { canvas.style.display = 'none'; });
-        }, { rootMargin: '300px' });
+        }, { rootMargin: '80% 0px' });
         let first = true;
         const resize = new ResizeObserver(() => {
             if (first) { first = false; return; }

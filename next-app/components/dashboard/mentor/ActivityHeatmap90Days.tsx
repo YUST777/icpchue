@@ -82,11 +82,11 @@ export function ActivityHeatmap90Days({ data }: ActivityHeatmapProps) {
     }, [data]);
 
     const getIntensityClass = (count: number) => {
-        if (count === 0) return 'bg-white/[0.03] border border-white/[0.02]';
+        if (count === 0) return 'bg-white/[0.04] border border-[var(--color-line-subtle)]';
         if (count === 1) return 'bg-[#E8C15A]/25 border border-[#E8C15A]/35';
         if (count <= 3) return 'bg-[#E8C15A]/55 border border-[#E8C15A]/65';
         if (count <= 6) return 'bg-[#E8C15A]/85 border border-[#E8C15A]';
-        return 'bg-[#FDE047] border border-[#FEF08A]';
+        return 'bg-[#E8C15A] border border-[#E8C15A]';
     };
 
     const formatTooltipDate = (dateStr?: string) => {
@@ -106,45 +106,45 @@ export function ActivityHeatmap90Days({ data }: ActivityHeatmapProps) {
                 pointerEvents: 'none',
                 zIndex: 999999,
             }}
-            className="bg-[#18181B] border border-white/20 rounded-xl px-3 py-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.15)] flex flex-col items-center gap-0.5"
+            className="bg-[var(--color-raised)] border border-white/20 rounded-[9px] px-3 py-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.15)] flex flex-col items-center gap-0.5"
         >
-            <div className="text-[11px] font-semibold font-mono">
+            <div className="text-[11px] font-medium font-mono">
                 {hoveredDay.count > 0 ? (
                     <span className="text-[#E8C15A]">{hoveredDay.count} solve{hoveredDay.count === 1 ? '' : 's'}</span>
                 ) : (
-                    <span className="text-white/50">No practice</span>
+                    <span className="text-[var(--color-text-secondary)]">No practice</span>
                 )}
             </div>
-            <div className="text-[10px] text-white/70 font-mono whitespace-nowrap">
+            <div className="text-[10px] text-[var(--color-text-secondary)] font-mono whitespace-nowrap">
                 {formatTooltipDate(hoveredDay.date)}
             </div>
             {/* Pointer arrow */}
-            <div className="w-2 h-2 bg-[#18181B] border-r border-b border-white/20 rotate-45 -mb-2 mt-0.5" />
+            <div className="w-2 h-2 bg-[var(--color-raised)] border-r border-b border-white/20 rotate-45 -mb-2 mt-0.5" />
         </div>,
         document.body
     ) : null;
 
     return (
-        <div className="min-w-0 bg-[#121214] border border-white/[0.08] rounded-2xl p-4 flex flex-col w-full">
+        <div className="min-w-0 bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] p-4 flex flex-col w-full">
             {/* Header */}
-            <div className="flex flex-wrap items-center justify-between pb-3 mb-2 border-b border-white/[0.06] gap-2">
+            <div className="flex flex-wrap items-center justify-between pb-3 mb-2 border-b border-[var(--color-line)] gap-2">
                 <div className="flex items-center gap-2.5">
-                    <div className="w-6 h-6 rounded-lg text-white/60 flex items-center justify-center">
+                    <div className="w-6 h-6 rounded-lg text-[var(--color-text-secondary)] flex items-center justify-center">
                         <Flame size={13} />
                     </div>
-                    <h2 className="text-xs font-semibold text-white/90 tracking-tight">
+                    <h2 className="text-xs font-medium text-white tracking-tight">
                         Yearly Practice Consistency
                     </h2>
                 </div>
 
                 <div className="flex items-center gap-4 text-xs">
                     <div className="flex items-center gap-1.5 font-mono">
-                        <span className="text-white/40 text-[10px]">Solves:</span>
-                        <span className="text-[#E8C15A] font-semibold">{totalSolves}</span>
+                        <span className="text-[var(--color-text-secondary)] text-[10px]">Solves:</span>
+                        <span className="text-[#E8C15A] font-medium">{totalSolves}</span>
                     </div>
                     <div className="flex items-center gap-1.5 font-mono">
-                        <span className="text-white/40 text-[10px]">Active:</span>
-                        <span className="text-white/90 font-semibold">{activeDays}d</span>
+                        <span className="text-[var(--color-text-secondary)] text-[10px]">Active:</span>
+                        <span className="text-white font-medium">{activeDays}d</span>
                     </div>
                 </div>
             </div>
@@ -153,7 +153,7 @@ export function ActivityHeatmap90Days({ data }: ActivityHeatmapProps) {
             <div ref={calendarRef} role="region" aria-label="Yearly practice calendar, scroll to view all dates" tabIndex={0} onScroll={() => setHoveredDay(null)} className="min-w-0 w-full overflow-x-auto overscroll-x-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70">
                 <div className="min-w-[720px] relative">
                     {/* Month labels along the top */}
-                    <div className="flex text-[10px] text-white/40 font-mono mb-1 pl-6 justify-between pr-2">
+                    <div className="flex text-[10px] text-[var(--color-text-secondary)] font-mono mb-1 pl-6 justify-between pr-2">
                         {monthLabels.map((m, i) => (
                             <span key={i}>{m.name}</span>
                         ))}
@@ -161,7 +161,7 @@ export function ActivityHeatmap90Days({ data }: ActivityHeatmapProps) {
 
                     <div className="flex items-center gap-2">
                         {/* Day labels */}
-                        <div className="flex flex-col justify-between text-[8px] text-white/30 h-24 pr-1 font-mono shrink-0">
+                        <div className="flex flex-col justify-between text-[8px] text-[var(--color-text-secondary)] h-24 pr-1 font-mono shrink-0">
                             <span>Mon</span>
                             <span>Wed</span>
                             <span>Fri</span>
@@ -196,15 +196,15 @@ export function ActivityHeatmap90Days({ data }: ActivityHeatmapProps) {
             </div>
 
             {/* Minimalist Legend */}
-            <div className="flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-white/[0.06] text-[10px] text-white/40 font-mono sm:justify-end">
+            <div className="flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-[var(--color-line)] text-[10px] text-[var(--color-text-secondary)] font-mono sm:justify-end">
                 <span className="sm:hidden">Swipe for earlier activity</span>
                 <div className="flex items-center gap-1.5">
                     <span>Less</span>
-                    <div className="w-2.5 h-2.5 rounded-xs bg-white/[0.03] border border-white/5" />
+                    <div className="w-2.5 h-2.5 rounded-xs bg-white/[0.04] border border-[var(--color-line)]" />
                     <div className="w-2.5 h-2.5 rounded-xs bg-[#E8C15A]/25 border border-[#E8C15A]/35" />
                     <div className="w-2.5 h-2.5 rounded-xs bg-[#E8C15A]/55 border border-[#E8C15A]/65" />
                     <div className="w-2.5 h-2.5 rounded-xs bg-[#E8C15A]/85 border border-[#E8C15A]" />
-                    <div className="w-2.5 h-2.5 rounded-xs bg-[#FDE047]" />
+                    <div className="w-2.5 h-2.5 rounded-xs bg-[#E8C15A]" />
                     <span>More</span>
                 </div>
             </div>

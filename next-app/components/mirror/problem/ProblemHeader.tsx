@@ -61,7 +61,7 @@ export default function ProblemHeader({
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
     return (
-        <div className="flex flex-col gap-4 border-b border-white/10 bg-[#121212] px-2 sm:px-4 py-1.5 sm:py-2 shrink-0 relative z-[100]">
+        <div className="flex flex-col gap-4 border-b border-[var(--color-line)] bg-[var(--color-surface)] px-2 sm:px-4 py-1.5 sm:py-2 shrink-0 relative z-[100]">
             <div className="h-12 sm:h-14 flex items-center justify-between px-1 sm:px-4 w-full min-h-[48px] relative">
                 {/* Left Side: Logo + Navigation */}
                 <div className="flex items-center gap-2">
@@ -93,17 +93,18 @@ export default function ProblemHeader({
                     zoom report widths under 1024px and lost the Submit button. Below
                     lg it sits in the header flow so it cannot overlap the navigation. */}
                 <div className="hidden md:flex flex-col min-w-0 flex-1 items-center justify-center lg:absolute lg:left-1/2 lg:-translate-x-1/2">
-                    <div className="flex items-center gap-1.5 p-1 rounded-xl bg-white/[0.02] border border-white/5">
+                    <div className="flex items-center gap-1.5 p-1 rounded-[9px] bg-white/[0.04] border border-[var(--color-line)]">
                         <Tooltip content="Quick Search" shortcut={["Ctrl", "K"]} position="bottom">
                             <button
+                                aria-label="Quick search"
                                 onClick={toggleSearch}
-                                className="p-2 w-10 h-10 hidden lg:flex items-center justify-center bg-[#1e1e1e] hover:bg-[#2a2a2a] text-white/40 hover:text-[#E8C15A] rounded-lg transition-all border border-white/5 hover:border-[#E8C15A]/20"
+                                className="p-2 w-10 h-10 hidden lg:flex items-center justify-center bg-[var(--color-raised)] hover:bg-[var(--color-raised)] text-[var(--color-text-secondary)] hover:text-[#E8C15A] rounded-lg transition-all border border-[var(--color-line)] hover:border-[#E8C15A]/20"
                             >
                                 <Search size={18} />
                             </button>
                         </Tooltip>
 
-                        <div className="hidden lg:block w-px h-4 bg-white/5 mx-0.5" />
+                        <div className="hidden lg:block w-px h-4 bg-white/[0.04] mx-0.5" />
 
                         <Tooltip content={isRunningTests ? "Judging test cases..." : "Run Local Tests"} shortcut={["Ctrl", "'"]} position="bottom">
                             <button
@@ -112,8 +113,8 @@ export default function ProblemHeader({
                                 aria-label="Run Local Tests"
                                 className={`p-2 w-10 h-10 flex items-center justify-center rounded-lg transition-all border ${
                                     isRunningTests
-                                        ? 'bg-[#E8C15A]/15 border-[#E8C15A]/40 text-[#E8C15A] shadow-[0_0_12px_rgba(232,193,90,0.2)]'
-                                        : 'bg-[#1e1e1e] hover:bg-[#2a2a2a] disabled:opacity-50 disabled:cursor-not-allowed text-white/70 hover:text-white border-white/5 hover:border-white/10'
+                                        ? 'bg-[#E8C15A]/15 border-[#E8C15A]/40 text-[#E8C15A]'
+                                        : 'bg-[var(--color-raised)] hover:bg-[var(--color-raised)] disabled:opacity-50 disabled:cursor-not-allowed text-[var(--color-text-secondary)] hover:text-white border-[var(--color-line)] hover:border-[var(--color-line)]'
                                 }`}
                             >
                                 {isRunningTests ? (
@@ -129,10 +130,10 @@ export default function ProblemHeader({
                                 onClick={onSubmit}
                                 disabled={submitting}
                                 aria-label="Submit to Codeforces"
-                                className={`flex items-center gap-2 px-3 lg:px-5 h-10 font-semibold rounded-lg transition-all border lg:min-w-[120px] justify-center ${
+                                className={`flex items-center gap-2 px-3 lg:px-5 h-10 font-medium rounded-lg transition-all border lg:min-w-[120px] justify-center ${
                                     isSubmittingCF
-                                        ? 'bg-[#E8C15A]/15 border-[#E8C15A]/40 text-[#E8C15A] shadow-[0_0_12px_rgba(232,193,90,0.2)]'
-                                        : 'bg-[#1e1e1e] hover:bg-[#2a2a2a] disabled:opacity-50 disabled:cursor-not-allowed text-white border-white/5 hover:border-white/10'
+                                        ? 'bg-[#E8C15A]/15 border-[#E8C15A]/40 text-[#E8C15A]'
+                                        : 'bg-[var(--color-raised)] hover:bg-[var(--color-raised)] disabled:opacity-50 disabled:cursor-not-allowed text-white border-[var(--color-line)] hover:border-[var(--color-line)]'
                                 }`}
                             >
                                 {isSubmittingCF ? (
@@ -146,11 +147,12 @@ export default function ProblemHeader({
 
                         <Tooltip content="Problem Notes" position="bottom">
                             <button
+                                aria-label="Problem notes"
                                 onClick={() => setShowNotes(!showNotes)}
                                 className={`p-2 w-10 h-10 flex items-center justify-center rounded-lg transition-all border ${
                                     showNotes
                                     ? 'bg-[#E8C15A]/10 border-[#E8C15A]/30 text-[#E8C15A]'
-                                    : 'bg-[#1e1e1e] border-white/5 text-white/40 hover:text-white hover:bg-[#2a2a2a] hover:border-white/10'
+                                    : 'bg-[var(--color-raised)] border-[var(--color-line)] text-[var(--color-text-secondary)] hover:text-white hover:bg-[var(--color-raised)] hover:border-[var(--color-line)]'
                                 }`}
                             >
                                 <StickyNote size={18} />

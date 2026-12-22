@@ -41,23 +41,23 @@ const SECTIONS: { title: string; items: string[] }[] = [
 
 export default function PrivacyPolicy() {
     return (
-        <div className="min-h-screen bg-[#0B0B0C] text-white px-5 pb-16 pt-32 font-sans sm:px-8">
+        <main className="min-h-screen bg-[var(--color-page)] text-white px-5 pb-16 pt-32 font-sans sm:px-8">
             <div className="mx-auto max-w-3xl">
-                <h1 className="mb-3 text-4xl font-bold text-[#E8C15A]">Privacy Policy</h1>
-                <p className="text-sm text-white/50">Last updated: December 2026</p>
-                <p className="mt-6 text-white/80">This policy covers the ICPC HUE website (icpchue.com), a student-led competitive programming community, and its Verdict Helper browser extension.</p>
+                <h1 className="mb-3 text-4xl font-medium text-[#E8C15A]">Privacy Policy</h1>
+                <p className="text-sm text-[var(--color-text-secondary)]">Last updated: December 2026</p>
+                <p className="mt-6 text-white">This policy covers the ICPC HUE website (icpchue.com), a student-led competitive programming community, and its Verdict Helper browser extension.</p>
                 {SECTIONS.map(section => (
                     <section key={section.title} className="mt-10">
-                        <h2 className="mb-3 text-xl font-semibold text-white">{section.title}</h2>
-                        <ul className="list-disc space-y-2 pl-5 leading-relaxed text-white/75">
+                        <h2 className="mb-3 text-xl font-medium text-white">{section.title}</h2>
+                        <ul className="list-disc space-y-2 pl-5 leading-relaxed text-[var(--color-text-secondary)]">
                             {section.items.map(item => <li key={item}>{item}</li>)}
                         </ul>
                     </section>
                 ))}
-                <p className="mt-10 text-white/75">
+                <p className="mt-10 text-[var(--color-text-secondary)]">
                     Questions: <a href="mailto:contact@icpchue.com" className="text-[#E8C15A] underline underline-offset-4">contact@icpchue.com</a>
                 </p>
             </div>
-        </div>
+        </main>
     );
 }

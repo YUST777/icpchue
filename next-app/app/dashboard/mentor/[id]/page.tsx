@@ -211,15 +211,15 @@ export default function TraineeDossierPage() {
 
     if (loading) {
         return (
-            <div className="min-w-0 space-y-4 max-w-7xl mx-auto" role="status" aria-label="Loading trainee dossier">
+            <div key="loading" className="min-w-0 space-y-4 max-w-7xl mx-auto" role="status" aria-label="Loading trainee dossier">
                 {/* Back link */}
                 <Skeleton className="h-4 w-28 rounded" />
 
                 {/* TraineeProfileCard skeleton */}
-                <div className="bg-[#121214] border border-white/5 rounded-2xl p-5 md:p-6">
+                <div className="bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] p-5 md:p-6">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                            <Skeleton className="w-16 h-16 rounded-2xl shrink-0" />
+                            <Skeleton className="w-16 h-16 rounded-[12px] shrink-0" />
                             <div className="min-w-0 flex-1 space-y-2">
                                 <div className="flex flex-wrap items-center gap-2">
                                     <Skeleton className="h-6 w-36 max-w-full rounded-lg sm:w-44" />
@@ -231,7 +231,7 @@ export default function TraineeDossierPage() {
                         </div>
                         <div className="grid grid-cols-3 gap-3">
                             {[1, 2, 3].map(i => (
-                                <div key={i} className="min-w-0 bg-white/[0.03] border border-white/5 rounded-xl p-2 sm:p-3 text-center space-y-1">
+                                <div key={i} className="min-w-0 bg-white/[0.04] border border-[var(--color-line)] rounded-[9px] p-2 sm:p-3 text-center space-y-1">
                                     <Skeleton className="h-6 w-12 mx-auto rounded" />
                                     <Skeleton className="h-3 w-16 mx-auto rounded" />
                                 </div>
@@ -243,19 +243,19 @@ export default function TraineeDossierPage() {
                 {/* Tabs nav skeleton */}
                 <div className="flex gap-2 overflow-x-auto pb-1">
                     {[1, 2, 3, 4, 5, 6].map(i => (
-                        <Skeleton key={i} className="h-9 w-24 rounded-xl shrink-0" />
+                        <Skeleton key={i} className="h-9 w-24 rounded-[9px] shrink-0" />
                     ))}
                 </div>
 
                 {/* Heatmap & content skeleton */}
                 <div className="space-y-4">
-                    <div className="bg-[#121214] border border-white/5 rounded-2xl p-5">
+                    <div className="bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] p-5">
                         <Skeleton className="h-4 w-36 rounded mb-4" />
-                        <Skeleton className="h-32 w-full rounded-xl" />
+                        <Skeleton className="h-32 w-full rounded-[9px]" />
                     </div>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <Skeleton className="h-64 rounded-2xl" />
-                        <Skeleton className="h-64 rounded-2xl" />
+                        <Skeleton className="h-64 rounded-[12px]" />
+                        <Skeleton className="h-64 rounded-[12px]" />
                     </div>
                 </div>
             </div>
@@ -268,11 +268,11 @@ export default function TraineeDossierPage() {
                 <div className="p-3 rounded-full bg-red-500/10 border border-red-500/20 text-red-400">
                     <AlertTriangle size={24} />
                 </div>
-                <h1 className="text-base font-semibold text-white">{loadError ? 'Could not load dossier' : 'Trainee Not Found'}</h1>
-                <p className="text-xs text-white/50">{loadError || `No trainee records matched identifier: ${studentIdParam}`}</p>
+                <h1 className="text-base font-medium text-white">{loadError ? 'Could not load dossier' : 'Trainee Not Found'}</h1>
+                <p className="text-xs text-[var(--color-text-secondary)]">{loadError || `No trainee records matched identifier: ${studentIdParam}`}</p>
                 <button
                     onClick={() => router.push('/dashboard/mentor')}
-                    className="px-3 py-1.5 rounded-lg bg-[#E8C15A] text-black font-semibold text-xs transition-[color,background-color,border-color,opacity,transform] hover:bg-[#d4ad45]"
+                    className="px-3 py-1.5 rounded-lg bg-[var(--color-action)] text-black font-medium text-xs transition-[color,background-color,border-color,opacity,transform] hover:bg-[var(--color-action-hover)]"
                 >
                     Return to Trainees Directory
                 </button>
@@ -299,13 +299,13 @@ export default function TraineeDossierPage() {
 
         if (st === 'SOLVED') {
             return (
-                <div className="p-2.5 rounded-xl text-xs flex items-center justify-between border bg-[#E8C15A]/10 border-[#E8C15A]/30 text-white transition-[color,background-color,border-color,opacity,transform]">
+                <div className="p-2.5 rounded-[9px] text-xs flex items-center justify-between border bg-[#E8C15A]/10 border-[#E8C15A]/30 text-white transition-[color,background-color,border-color,opacity,transform]">
                     <div className="flex items-center gap-2 truncate pr-1">
                         <CheckCircle2 size={13} className="text-[#E8C15A] shrink-0" />
-                        <span className="font-semibold text-[#E8C15A]">{prob.problem_letter}.</span>
+                        <span className="font-medium text-[#E8C15A]">{prob.problem_letter}.</span>
                         <span className="truncate font-medium">{prob.title}</span>
                     </div>
-                    <span className="text-[10px] font-mono font-semibold text-[#E8C15A] shrink-0">
+                    <span className="text-[10px] font-mono font-medium text-[#E8C15A] shrink-0">
                         Accepted{attempts}
                     </span>
                 </div>
@@ -314,13 +314,13 @@ export default function TraineeDossierPage() {
 
         if (st === 'WRONG_ANSWER') {
             return (
-                <div className="p-2.5 rounded-xl text-xs flex items-center justify-between border bg-red-500/10 border-red-500/30 text-white transition-[color,background-color,border-color,opacity,transform]">
+                <div className="p-2.5 rounded-[9px] text-xs flex items-center justify-between border bg-red-500/10 border-red-500/30 text-white transition-[color,background-color,border-color,opacity,transform]">
                     <div className="flex items-center gap-2 truncate pr-1">
                         <XCircle size={13} className="text-red-400 shrink-0" />
-                        <span className="font-semibold text-red-400">{prob.problem_letter}.</span>
+                        <span className="font-medium text-red-400">{prob.problem_letter}.</span>
                         <span className="truncate font-medium">{prob.title}</span>
                     </div>
-                    <span className="text-[10px] font-mono font-semibold text-red-400 shrink-0">
+                    <span className="text-[10px] font-mono font-medium text-red-400 shrink-0">
                         Wrong Answer{attempts}
                     </span>
                 </div>
@@ -329,13 +329,13 @@ export default function TraineeDossierPage() {
 
         if (st === 'TIME_LIMIT') {
             return (
-                <div className="p-2.5 rounded-xl text-xs flex items-center justify-between border bg-amber-500/10 border-amber-500/30 text-white transition-[color,background-color,border-color,opacity,transform]">
+                <div className="p-2.5 rounded-[9px] text-xs flex items-center justify-between border bg-amber-500/10 border-amber-500/30 text-white transition-[color,background-color,border-color,opacity,transform]">
                     <div className="flex items-center gap-2 truncate pr-1">
                         <Clock size={13} className="text-amber-400 shrink-0" />
-                        <span className="font-semibold text-amber-400">{prob.problem_letter}.</span>
+                        <span className="font-medium text-amber-400">{prob.problem_letter}.</span>
                         <span className="truncate font-medium">{prob.title}</span>
                     </div>
-                    <span className="text-[10px] font-mono font-semibold text-amber-400 shrink-0">
+                    <span className="text-[10px] font-mono font-medium text-amber-400 shrink-0">
                         Time Limit{attempts}
                     </span>
                 </div>
@@ -344,13 +344,13 @@ export default function TraineeDossierPage() {
 
         if (st === 'MEMORY_LIMIT' || st === 'RUNTIME_ERROR') {
             return (
-                <div className="p-2.5 rounded-xl text-xs flex items-center justify-between border bg-purple-500/10 border-purple-500/30 text-white transition-[color,background-color,border-color,opacity,transform]">
+                <div className="p-2.5 rounded-[9px] text-xs flex items-center justify-between border bg-purple-500/10 border-purple-500/30 text-white transition-[color,background-color,border-color,opacity,transform]">
                     <div className="flex items-center gap-2 truncate pr-1">
                         <AlertTriangle size={13} className="text-purple-400 shrink-0" />
-                        <span className="font-semibold text-purple-400">{prob.problem_letter}.</span>
+                        <span className="font-medium text-purple-400">{prob.problem_letter}.</span>
                         <span className="truncate font-medium">{prob.title}</span>
                     </div>
-                    <span className="text-[10px] font-mono font-semibold text-purple-300 shrink-0">
+                    <span className="text-[10px] font-mono font-medium text-purple-300 shrink-0">
                         {st === 'MEMORY_LIMIT' ? 'Memory Limit' : 'Runtime Error'}{attempts}
                     </span>
                 </div>
@@ -359,13 +359,13 @@ export default function TraineeDossierPage() {
 
         if (st === 'ATTEMPTED') {
             return (
-                <div className="p-2.5 rounded-xl text-xs flex items-center justify-between border bg-amber-500/10 border-amber-500/25 text-white/90 transition-[color,background-color,border-color,opacity,transform]">
+                <div className="p-2.5 rounded-[9px] text-xs flex items-center justify-between border bg-amber-500/10 border-amber-500/25 text-white transition-[color,background-color,border-color,opacity,transform]">
                     <div className="flex items-center gap-2 truncate pr-1">
                         <Clock size={13} className="text-amber-400 shrink-0" />
-                        <span className="font-semibold text-amber-400">{prob.problem_letter}.</span>
+                        <span className="font-medium text-amber-400">{prob.problem_letter}.</span>
                         <span className="truncate font-medium">{prob.title}</span>
                     </div>
-                    <span className="text-[10px] font-mono font-semibold text-amber-400 shrink-0">
+                    <span className="text-[10px] font-mono font-medium text-amber-400 shrink-0">
                         Attempted{attempts}
                     </span>
                 </div>
@@ -374,13 +374,13 @@ export default function TraineeDossierPage() {
 
         // NOT_STARTED
         return (
-            <div className="p-2.5 rounded-xl text-xs flex items-center justify-between border bg-white/[0.015] border-white/5 text-white/40 transition-[color,background-color,border-color,opacity,transform]">
+            <div className="p-2.5 rounded-[9px] text-xs flex items-center justify-between border bg-white/[0.04] border-[var(--color-line)] text-[var(--color-text-secondary)] transition-[color,background-color,border-color,opacity,transform]">
                 <div className="flex items-center gap-2 truncate pr-1">
-                    <Circle size={11} className="text-white/20 shrink-0" />
-                    <span className="font-semibold text-white/50">{prob.problem_letter}.</span>
+                    <Circle size={11} className="text-[var(--color-text-secondary)] shrink-0" />
+                    <span className="font-medium text-[var(--color-text-secondary)]">{prob.problem_letter}.</span>
                     <span className="truncate font-medium">{prob.title}</span>
                 </div>
-                <span className="text-[10px] font-mono text-white/30 shrink-0">
+                <span className="text-[10px] font-mono text-[var(--color-text-secondary)] shrink-0">
                     Not Started
                 </span>
             </div>
@@ -392,7 +392,7 @@ export default function TraineeDossierPage() {
             {/* 1. Single Unified Profile & KPI Bento Widget */}
             <Link
                 href="/dashboard/mentor"
-                className="inline-flex min-h-11 items-center gap-1.5 text-xs text-white/50 hover:text-white px-1 py-2 transition-colors sm:min-h-0 sm:py-1"
+                className="inline-flex min-h-11 items-center gap-1.5 text-xs text-[var(--color-text-secondary)] hover:text-white px-1 py-2 transition-colors sm:min-h-0 sm:py-1"
             >
                 <ArrowLeft size={14} /> All trainees
             </Link>
@@ -404,7 +404,7 @@ export default function TraineeDossierPage() {
             />
 
             {/* 2. Navigation Tabs & Time Horizon Selector */}
-            <div className="sticky top-14 z-30 flex flex-col items-stretch justify-between gap-2 rounded-2xl bg-[#0B0B0C]/95 py-1 sm:static sm:z-auto sm:bg-transparent sm:py-0 sm:backdrop-blur-none xl:flex-row xl:items-start">
+            <div className="sticky top-14 z-30 flex flex-col items-stretch justify-between gap-2 rounded-[12px] bg-[var(--color-page)]/95 py-1 sm:static sm:z-auto sm:bg-transparent sm:py-0 sm:backdrop-blur-none xl:flex-row xl:items-start">
                 <TraineeTabNav 
                     activeTab={activeTab} 
                     onChange={handleTabChange} 
@@ -412,8 +412,8 @@ export default function TraineeDossierPage() {
                 />
 
                 {/* Global Time Filter Pills */}
-                <div role="group" aria-label="Time range" className="flex w-full min-w-0 items-center gap-1 bg-[#121214] border border-white/[0.08] p-1 rounded-2xl shadow-xs sm:w-auto sm:self-end xl:self-auto shrink-0">
-                    <span className="hidden text-[10px] text-white/40 font-mono px-2 sm:flex items-center gap-1">
+                <div role="group" aria-label="Time range" className="flex w-full min-w-0 items-center gap-1 bg-[var(--color-surface)] border border-[var(--color-line)] p-1 rounded-[12px] shadow-xs sm:w-auto sm:self-end xl:self-auto shrink-0">
+                    <span className="hidden text-[10px] text-[var(--color-text-secondary)] font-mono px-2 sm:flex items-center gap-1">
                         <Clock size={11} className="text-[#E8C15A]" /> Time:
                     </span>
                     {(['all', '24h', '7d', '30d', '90d'] as const).map((t) => {
@@ -425,10 +425,10 @@ export default function TraineeDossierPage() {
                                 type="button"
                                 aria-pressed={isActive}
                                 onClick={() => setTimeHorizon(t)}
-                                className={`min-h-11 min-w-0 flex-1 px-1 py-2 rounded-xl text-xs font-mono transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70 sm:min-h-8 sm:flex-none sm:px-2.5 sm:py-1 ${
+                                className={`min-h-11 min-w-0 flex-1 px-1 py-2 rounded-[9px] text-xs font-mono transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70 sm:min-h-8 sm:flex-none sm:px-2.5 sm:py-1 ${
                                     isActive
-                                        ? 'text-[#E8C15A] bg-[#E8C15A]/15 border border-[#E8C15A]/30 font-semibold shadow-xs'
-                                        : 'text-white/40 hover:text-white/80 border border-transparent'
+                                        ? 'text-[#E8C15A] bg-[#E8C15A]/15 border border-[#E8C15A]/30 font-medium shadow-xs'
+                                        : 'text-[var(--color-text-secondary)] hover:text-white border border-transparent'
                                 }`}
                             >
                                 {label}
@@ -462,14 +462,14 @@ export default function TraineeDossierPage() {
 
             {/* Tab 2: Full Curriculum Progress Matrix with Minimalist Header & Level Pills */}
             {activeTab === 'progress' && (
-                <div className="bg-[#121214] border border-white/[0.08] rounded-2xl p-4 space-y-3">
+                <div className="bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] p-4 space-y-3">
                     {/* Minimalist Widget Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-white/[0.06]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-[var(--color-line)]">
                         <div className="flex items-center gap-2.5">
-                            <div className="w-6 h-6 rounded-lg text-white/60 flex items-center justify-center">
+                            <div className="w-6 h-6 rounded-lg text-[var(--color-text-secondary)] flex items-center justify-center">
                                 <BarChart3 size={13} />
                             </div>
-                            <h2 className="text-xs font-semibold text-white/90 tracking-tight">
+                            <h2 className="text-xs font-medium text-white tracking-tight">
                                 Curriculum Progress Matrix
                             </h2>
                         </div>
@@ -487,7 +487,7 @@ export default function TraineeDossierPage() {
                                             className={`px-2 py-0.5 rounded-md text-[11px] transition-[color,background-color,border-color,opacity,transform] ${
                                                 isActive
                                                     ? 'text-[#E8C15A] bg-[#E8C15A]/10 border border-[#E8C15A]/30 font-medium'
-                                                    : 'text-white/40 hover:text-white/80 border border-transparent'
+                                                    : 'text-[var(--color-text-secondary)] hover:text-white border border-transparent'
                                             }`}
                                         >
                                             {label}
@@ -498,12 +498,12 @@ export default function TraineeDossierPage() {
 
                             {/* Minimalist Search Bar */}
                             <div className="relative w-full sm:w-56">
-                                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/30 w-3 h-3" />
+                                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)] w-3 h-3" />
                                 <input
                                     value={progressSearch}
                                     onChange={(e) => setProgressSearch(e.target.value)}
                                     placeholder="Search sheet or problem..."
-                                    className="w-full bg-[#0B0B0C] border border-white/10 rounded-lg pl-7 pr-2.5 py-1 text-xs text-white placeholder-white/30 focus:outline-none focus:border-[#E8C15A] transition-colors"
+                                    className="w-full bg-[var(--color-page)] border border-[var(--color-line)] rounded-lg pl-7 pr-2.5 py-1 text-xs text-white placeholder-white/30 focus:outline-none focus:border-[#E8C15A] transition-colors"
                                 />
                             </div>
                         </div>
@@ -511,7 +511,7 @@ export default function TraineeDossierPage() {
 
                     <div className="space-y-2">
                         {filteredSheets.length === 0 ? (
-                            <div className="text-center py-8 text-xs text-white/30 font-mono">
+                            <div className="text-center py-8 text-xs text-[var(--color-text-secondary)] font-mono">
                                 No sheets or problems matched your filter.
                             </div>
                         ) : (
@@ -524,31 +524,31 @@ export default function TraineeDossierPage() {
                                 const attemptedPct = total > 0 ? Math.min(100, Math.max(0, Math.round((attempted / total) * 100))) : 0;
 
                                 return (
-                                    <div key={sheet.id || index} className="rounded-xl border border-white/[0.06] bg-white/[0.015] overflow-hidden transition-[color,background-color,border-color,opacity,transform]">
+                                    <div key={sheet.id || index} className="rounded-[9px] border border-[var(--color-line)] bg-white/[0.04] overflow-hidden transition-[color,background-color,border-color,opacity,transform]">
                                         {/* Sheet Header Row */}
                                         <div 
                                             onClick={() => toggleSheet(sheet.id || index)}
-                                            className="p-3 flex flex-wrap items-center justify-between cursor-pointer hover:bg-white/[0.03] active:bg-white/[0.05] transition-colors gap-2"
+                                            className="p-3 flex flex-wrap items-center justify-between cursor-pointer hover:bg-white/[0.08] active:bg-white/[0.04] transition-colors gap-2"
                                         >
                                             <div className="flex items-center gap-2.5 min-w-0">
                                                 {isExpanded ? (
                                                     <ChevronDown size={14} className="text-[#E8C15A] shrink-0" />
                                                 ) : (
-                                                    <ChevronRight size={14} className="text-white/40 shrink-0" />
+                                                    <ChevronRight size={14} className="text-[var(--color-text-secondary)] shrink-0" />
                                                 )}
-                                                <span className="font-semibold text-[#E8C15A] text-xs">{sheet.sheet_letter}</span>
-                                                <span className="text-white font-semibold text-xs truncate">{sheet.name}</span>
-                                                <span className="text-[10px] text-white/40 bg-white/5 px-1.5 py-0.2 rounded font-mono">
+                                                <span className="font-medium text-[#E8C15A] text-xs">{sheet.sheet_letter}</span>
+                                                <span className="text-white font-medium text-xs truncate">{sheet.name}</span>
+                                                <span className="text-[10px] text-[var(--color-text-secondary)] bg-white/[0.04] px-1.5 py-0.2 rounded font-mono">
                                                     {sheet.level_name}
                                                 </span>
                                             </div>
 
                                             <div className="flex items-center gap-3 shrink-0">
-                                                <div className="text-xs text-white/60">
-                                                    <strong className="text-[#E8C15A] font-semibold">{solved}</strong>
+                                                <div className="text-xs text-[var(--color-text-secondary)]">
+                                                    <strong className="text-[#E8C15A] font-medium">{solved}</strong>
                                                     <span>/{total} Solved</span>
                                                 </div>
-                                                <div className="w-24 h-2 bg-white/10 rounded-full overflow-hidden flex">
+                                                <div className="w-24 h-2 bg-white/[0.08] rounded-full overflow-hidden flex">
                                                     {solvedPct > 0 && (
                                                         <div style={{ width: `${solvedPct}%` }} className="h-full bg-[#E8C15A]" />
                                                     )}
@@ -556,7 +556,7 @@ export default function TraineeDossierPage() {
                                                         <div style={{ width: `${attemptedPct}%` }} className="h-full bg-amber-400" />
                                                     )}
                                                 </div>
-                                                <span className="text-xs font-semibold text-white w-8 text-right">
+                                                <span className="text-xs font-medium text-white w-8 text-right">
                                                     {solvedPct}%
                                                 </span>
                                             </div>
@@ -564,7 +564,7 @@ export default function TraineeDossierPage() {
 
                                         {/* Expanded Problems Grid (Showing exact situation / verdict for every problem) */}
                                         {isExpanded && sheet.problems && sheet.problems.length > 0 && (
-                                            <div className="p-3 bg-black/40 border-t border-white/[0.06] grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                                            <div className="p-3 bg-black/40 border-t border-[var(--color-line)] grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                                                 {sheet.problems.map((p: any) => (
                                                     <React.Fragment key={p.id}>
                                                         {renderProblemBadge(p)}
@@ -591,7 +591,7 @@ export default function TraineeDossierPage() {
                             traineeName={profile.name} 
                         />
                     ) : (
-                        <p className="text-xs text-white/40 p-4">This trainee has not created an account yet, so there is no study log.</p>
+                        <p className="text-xs text-[var(--color-text-secondary)] p-4">This trainee has not created an account yet, so there is no study log.</p>
                     )}
                 </div>
             )}

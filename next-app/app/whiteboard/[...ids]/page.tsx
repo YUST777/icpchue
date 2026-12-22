@@ -11,8 +11,8 @@ const Excalidraw = dynamic(
     {
         ssr: false,
         loading: () => (
-            <div className="flex items-center justify-center h-screen bg-[#121212]">
-                <div className="text-[#666]">Loading Whiteboard...</div>
+            <div className="flex items-center justify-center h-screen bg-[var(--color-surface)]">
+                <div className="text-[var(--color-text-muted)]">Loading Whiteboard...</div>
             </div>
         )
     }
@@ -116,12 +116,12 @@ export default function WhiteboardPage() {
     // Ensure we have at least contestId and problemIndex - render error after hooks
     if (!ids || ids.length < 2) {
         return (
-            <div className="flex flex-col items-center justify-center h-screen bg-[#121212] text-white gap-4">
-                <h1 className="text-xl font-bold">Invalid Whiteboard URL</h1>
-                <p className="text-[#888]">Expected format: /whiteboard/contestId/problemIndex/whiteboardId</p>
+            <div className="flex flex-col items-center justify-center h-screen bg-[var(--color-surface)] text-white gap-4">
+                <h1 className="text-xl font-medium">Invalid Whiteboard URL</h1>
+                <p className="text-[var(--color-text-muted)]">Expected format: /whiteboard/contestId/problemIndex/whiteboardId</p>
                 <button
                     onClick={() => router.back()}
-                    className="px-4 py-2 bg-[#10B981] text-[#121212] rounded font-bold"
+                    className="px-4 py-2 bg-[#10B981] text-[var(--color-surface)] rounded font-medium"
                 >
                     Go Back
                 </button>
@@ -131,20 +131,20 @@ export default function WhiteboardPage() {
 
 
     return (
-        <div className="flex flex-col h-screen w-full bg-[#121212]">
+        <div className="flex flex-col h-screen w-full bg-[var(--color-surface)]">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 bg-[#1a1a1a] border-b border-white/10 shrink-0">
+            <div className="flex items-center justify-between px-6 py-4 bg-[var(--color-raised)] border-b border-white/10 shrink-0">
                 <div className="flex items-center gap-4">
                     <button
                         onClick={() => router.back()}
-                        className="p-2 text-[#666] hover:text-white transition-colors rounded-lg hover:bg-white/5"
+                        className="p-2 text-[var(--color-text-muted)] hover:text-white transition-colors rounded-lg hover:bg-white/5"
                     >
                         <ArrowLeft size={20} />
                     </button>
                     <div>
-                        <h1 className="text-white font-bold text-lg flex items-center gap-2">
+                        <h1 className="text-white font-medium text-lg flex items-center gap-2">
                             Problem {contestId}{problemIndex}
-                            <span className="text-[#666] text-sm font-normal">/</span>
+                            <span className="text-[var(--color-text-muted)] text-sm font-normal">/</span>
                             <span className="text-[#10B981] text-sm px-2 py-0.5 bg-[#10B981]/10 rounded border border-[#10B981]/20 font-mono">
                                 {whiteboardId === 'primary' ? 'Solo' : whiteboardId}
                             </span>
@@ -154,14 +154,14 @@ export default function WhiteboardPage() {
                 <div className="flex items-center gap-3">
                     <button
                         onClick={handleClear}
-                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#666] hover:text-red-400 transition-colors rounded-lg hover:bg-white/5"
+                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-[var(--color-text-muted)] hover:text-red-400 transition-colors rounded-lg hover:bg-white/5"
                     >
                         <Trash2 size={16} />
                         Clear
                     </button>
                     <button
                         onClick={handleExport}
-                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#121212] bg-[#10B981] hover:bg-[#059669] transition-colors rounded-lg"
+                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-[var(--color-surface)] bg-[#10B981] hover:bg-[#059669] transition-colors rounded-lg"
                     >
                         <Download size={16} />
                         Export

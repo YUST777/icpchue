@@ -34,6 +34,8 @@ interface CurriculumMapping {
     sheetContestId: string;
     canonicalContestId: string;
     problemIndex: string;
+    /** The letter on our sheet. */
+    letter: string;
     problemId: string;
     urlType: BackfillUrlType;
     groupId: string | null;
@@ -133,7 +135,7 @@ function sheetContestProblemKey(sheetId: string, contestId: string, index: strin
  * metadata has historically contained stale/placeholder contest IDs, while
  * the problem URL still points at the real contest. The URL is authoritative.
  */
-export function parseCodeforcesUrl(url: unknown): { contestId: string; urlType: BackfillUrlType; groupId: string | null } | null {
+export function parseCodeforcesUrl(url: unknown): { contestId: string; urlType: BackfillUrlType; groupId: string | null; problemIndex?: string } | null {
     const raw = String(url || '').trim();
     if (!raw) return null;
 
@@ -152,12 +154,12 @@ export function parseCodeforcesUrl(url: unknown): { contestId: string; urlType: 
     let match = path.match(/\/group\/([^/]+)\/contest\/(\d+)/i);
     if (match) return { contestId: match[2], urlType: 'group', groupId: match[1] };
 
-    match = path.match(/\/(gym|contest)\/(\d+)/i);
-    if (match) return { contestId: match[2], urlType: match[1].toLowerCase() as BackfillUrlType, groupId: null };
+    match = path.match(/\/(gym|contest)\/(\d+)(?:\/problem\/([A-Za-z][A-Za-z0-9]*))?/i);
+    if (match) return { contestId: match[2], urlType: match[1].toLowerCase() as BackfillUrlType, groupId: null, problemIndex: match[3]?.toUpperCase() };
 
     // Some links use /problemset/problem/<contest>/<letter>.
     match = path.match(/\/problemset\/problem\/(\d+)\/([A-Za-z][A-Za-z0-9]?)/i);
-    if (match) return { contestId: match[1], urlType: 'contest', groupId: null };
+    if (match) return { contestId: match[1], urlType: 'contest', groupId: null, problemIndex: match[2].toUpperCase() };
 
     return null;
 }
@@ -173,8 +175,10 @@ function deriveMapping(row: any): CurriculumMapping | null {
     const fromUrl = fromProblemUrl || parseCodeforcesUrl(row.contest_url);
     if (!fromUrl) return null;
     const canonicalContestId = fromUrl.contestId || problemContestId || sheetContestId;
-    const problemIndex = normalizeProblemIndex(row.problem_letter);
-    if (!canonicalContestId || !problemIndex || !row.sheet_id) return null;
+    const letter = normalizeProblemIndex(row.problem_letter);
+    if (!canonicalContestId || !letter || !row.sheet_id) return null;
+    // Problem D of a mixed sheet can be 216B on Codeforces: match submissions by B, save progress as D.
+    const problemIndex = fromUrl.problemIndex || letter;
 
     const urlType = fromUrl.urlType;
     const groupId = fromUrl.groupId || normalizeGroupId(row.sheet_group_id);
@@ -184,7 +188,8 @@ function deriveMapping(row: any): CurriculumMapping | null {
         sheetContestId: sheetContestId || canonicalContestId,
         canonicalContestId,
         problemIndex,
-        problemId: `${sheetContestId || canonicalContestId}:${problemIndex}`,
+        letter,
+        problemId: `${sheetContestId || canonicalContestId}:${letter}`,
         urlType,
         groupId,
     };
@@ -235,7 +240,7 @@ export async function loadCurriculumIndex(): Promise<CurriculumIndex> {
         };
         add(index.exact, exact);
         add(index.byContestAndProblem, byContest);
-        add(index.bySheetContestAndProblem, sheetContestProblemKey(mapping.sheetId, mapping.sheetContestId, mapping.problemIndex));
+        add(index.bySheetContestAndProblem, sheetContestProblemKey(mapping.sheetId, mapping.sheetContestId, mapping.letter));
         if (mapping.urlType === 'group') {
             index.groupTargets.add(targetKey(mapping.urlType, mapping.groupId, mapping.canonicalContestId, mapping.problemIndex));
         }
@@ -297,6 +302,14 @@ export function isPrivateCurriculumProblem(
     if (index.exact.has(targetKey('gym', null, contest, idx))) return true;
     const group = normalizeGroupId(groupId);
     return Boolean(group && index.exact.has(targetKey('group', group, contest, idx)));
+}
+
+/** Where a solve of this Codeforces problem is saved: every sheet that has it, or the problem itself when none does. */
+export async function progressTargets(contestId: string, problemIndex: string, sheetId: string | null): Promise<{ problemId: string; sheetId: string | null }[]> {
+    const found = (await loadCurriculumIndex()).byContestAndProblem.get(contestProblemKey(contestId, problemIndex));
+    return found?.length
+        ? found.map(({ problemId, sheetId }) => ({ problemId, sheetId }))
+        : [{ problemId: `${contestId}:${problemIndex}`, sheetId }];
 }
 
 function resolveMappings(

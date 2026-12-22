@@ -95,17 +95,37 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
     // button: open the problem, solve on CF, come back and sync — no Submit needed.
     const showSyncPanel = isExtensionInstalled && (!cfStatus || cfStatus.status === 'idle' || isVerifyPending);
 
+    if (cfStatus?.joinGroup || cfStatus?.vjudgeUrl) {
+        const { joinGroup, vjudgeUrl, onJoined } = cfStatus;
+        return (
+            <div role="status" className="flex w-full max-w-2xl flex-col items-start gap-3 py-1 text-left">
+                <h3 className="!text-base font-medium text-white">{joinGroup ? 'Join the Assiut group first' : 'Paste your code on Vjudge'}</h3>
+                <p className="max-w-lg !text-sm !leading-relaxed text-[var(--color-text-secondary)]">
+                    {joinGroup
+                        ? 'This sheet is in a private Codeforces group of ICPC Assiut, and only its members can submit. Open the group, press Join on the right as a Participant, then come back. They may need to accept you first.'
+                        : 'Your code is copied. Paste it in the tab that opened and submit it there. We cannot read Vjudge yet, so this problem will not turn green here.'}
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                    <a href={joinGroup ? `https://codeforces.com/group/${joinGroup}/contests` : vjudgeUrl} target="_blank" rel="noopener noreferrer" className="ui-button-primary">
+                        {joinGroup ? 'Open the group' : 'Open Vjudge again'}<ExternalLink size={14} aria-hidden />
+                    </a>
+                    {onJoined && <button type="button" onClick={onJoined} className="ui-button-secondary">I joined, submit my code</button>}
+                </div>
+            </div>
+        );
+    }
+
     // ── Phone: browsers there cannot install extensions ──
     const isPhone = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
     if ((!cfStatus || cfStatus.status === 'idle') && !isExtensionInstalled && isPhone) {
         return (
-            <div className="flex flex-col items-center justify-center h-full text-[#888] gap-3 p-4 text-center">
+            <div className="flex flex-col items-center justify-center h-full text-[var(--color-text-muted)] gap-3 p-4 text-center">
                 <div className="w-14 h-14 rounded-full bg-[#E8C15A]/10 text-[#E8C15A] flex items-center justify-center border border-[#E8C15A]/20">
-                    <span className="text-[11px] font-black tracking-tight">CF</span>
+                    <span className="text-[11px] font-medium tracking-tight">CF</span>
                 </div>
-                <p className="text-base font-bold text-white">Submitting from your phone</p>
+                <p className="text-base font-medium text-white">Submitting from your phone</p>
                 <p className="text-sm leading-relaxed max-w-xs">
-                    Press <span className="text-white font-semibold">Submit</span>: your code is copied and Codeforces opens. Paste it there and submit.
+                    Press <span className="text-white font-medium">Submit</span>: your code is copied and Codeforces opens. Paste it there and submit.
                     Your verdict and code sync to ICPC HUE the next time you open it on a computer with Verdict Helper.
                 </p>
                 {contestId && problemId && (
@@ -125,20 +145,20 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
     // ── Extension missing: prompt to install ──
     if ((!cfStatus || cfStatus.status === 'idle') && !isExtensionInstalled) {
         return (
-            <div className="flex flex-col items-center justify-center h-full text-[#666] gap-4 p-4 text-center">
+            <div className="flex flex-col items-center justify-center h-full text-[var(--color-text-muted)] gap-4 p-4 text-center">
                 <div className="w-16 h-16 rounded-full bg-red-500/10 text-red-400 flex items-center justify-center border border-red-500/20">
                     <AlertTriangle size={28} />
                 </div>
                 <div>
-                    <p className="text-base font-bold text-white mb-1">Extension Required</p>
-                    <p className="text-sm text-[#888] mb-4">
+                    <p className="text-base font-medium text-white mb-1">Extension Required</p>
+                    <p className="text-sm text-[var(--color-text-muted)] mb-4">
                         You need the ICPC HUE Helper extension to sync your Codeforces submissions to this page.
                     </p>
                 </div>
                 <a
                     href="https://chromewebstore.google.com/detail/verdict-helper/jeiffogppnpnefphgpglagmgbcnifnhj"
                     target="_blank"
-                    className="flex items-center gap-2 px-4 py-2 bg-[#E8C15A] hover:bg-[#F0D06A] text-black font-semibold rounded-lg transition-colors text-sm"
+                    className="flex items-center gap-2 px-4 py-2 bg-[var(--color-action)] hover:bg-[var(--color-action-hover)] text-black font-medium rounded-lg transition-colors text-sm"
                 >
                     Download Extension
                     <ExternalLink size={14} />
@@ -168,8 +188,8 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
                 : checkingSession ? 'Detecting your signed-in account automatically.'
                     : sessionState === 'unavailable' ? 'Open Codeforces in this browser, then try again.'
                         : visibleError || 'After a final verdict on Codeforces, sync your attempts here. Accepted solutions mark the problem solved.';
-        const secondaryActionClass = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md px-1 text-xs text-white/50 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C15A] disabled:cursor-wait disabled:opacity-50';
-        const primaryActionClass = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[#E8C15A] px-3 text-xs font-semibold text-black transition-colors hover:bg-[#F0D06A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C15A] disabled:cursor-wait disabled:opacity-50';
+        const secondaryActionClass = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md px-1 text-xs text-[var(--color-text-secondary)] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C15A] disabled:cursor-wait disabled:opacity-50';
+        const primaryActionClass = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-[var(--color-action)] px-3 text-xs font-medium text-black transition-colors hover:bg-[var(--color-action-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C15A] disabled:cursor-wait disabled:opacity-50';
 
         const runVerify = async () => {
             const verifyFn = (window as any).__verdict_verify_cf;
@@ -180,7 +200,7 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
 
         return (
             <div className="flex w-full min-w-0 max-w-2xl shrink-0 items-start gap-3 py-1 text-left">
-                <div className="mt-0.5 shrink-0 text-white/40" aria-hidden="true">
+                <div className="mt-0.5 shrink-0 text-[var(--color-text-secondary)]" aria-hidden="true">
                     {busy ? <Loader2 size={18} className="animate-spin" />
                         : needsLogin ? <LogIn size={18} />
                             : visibleError || sessionState === 'unavailable' ? <AlertTriangle size={18} className="text-[#E8C15A]" />
@@ -189,14 +209,14 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
                 <div className="min-w-0 flex-1">
                     <div role={needsLogin || visibleError ? 'alert' : 'status'} className="space-y-1">
                         <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-                            <h3 className="!text-sm !leading-5 font-semibold text-white">{title}</h3>
+                            <h3 className="!text-sm !leading-5 font-medium text-white">{title}</h3>
                             {knownHandle && !needsLogin && !busy && (
-                                <span className="min-w-0 break-all text-xs text-white/45" title="Detected from your Codeforces session. Switch accounts on Codeforces to change it.">
-                                    as <span className="font-mono text-white/65">{knownHandle}</span>
+                                <span className="min-w-0 break-all text-xs text-[var(--color-text-secondary)]" title="Detected from your Codeforces session. Switch accounts on Codeforces to change it.">
+                                    as <span className="font-mono text-[var(--color-text-secondary)]">{knownHandle}</span>
                                 </span>
                             )}
                         </div>
-                        <p className={`max-w-lg !text-xs !leading-relaxed ${visibleError ? 'text-[#E8C15A]/90' : 'text-white/50'}`}>{description}</p>
+                        <p className={`max-w-lg !text-xs !leading-relaxed ${visibleError ? 'text-[#E8C15A]/90' : 'text-[var(--color-text-secondary)]'}`}>{description}</p>
                     </div>
 
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -248,13 +268,13 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
         <div className="h-full flex flex-col space-y-2 animate-fade-in">
             {/* Login/Captcha Required Warning */}
             {(cfStatus.needsCaptcha || cfStatus.needsLogin) && (
-                <div className="flex flex-col gap-3 p-4 rounded-xl border bg-orange-500/10 border-orange-500/20 text-orange-400">
+                <div className="flex flex-col gap-3 p-4 rounded-[9px] border bg-orange-500/10 border-orange-500/20 text-orange-400">
                     <div className="flex items-center gap-3">
                         <div className="p-2 rounded-full bg-orange-500/20">
                             {cfStatus.needsLogin ? <AlertTriangle size={18} /> : <XCircle size={18} />}
                         </div>
                         <div className="flex-1">
-                            <div className="font-bold text-lg">
+                            <div className="font-medium text-lg">
                                 {cfStatus.needsLogin ? 'Login Required' : 'Captcha Required'}
                             </div>
                             <div className="text-xs opacity-70 mt-0.5">
@@ -293,12 +313,12 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
 
             {/* Duplicate Submission Warning */}
             {cfStatus.isDuplicate && (
-                <div className="flex items-center gap-3 p-4 rounded-xl border bg-yellow-500/10 border-yellow-500/20 text-yellow-400">
+                <div className="flex items-center gap-3 p-4 rounded-[9px] border bg-yellow-500/10 border-yellow-500/20 text-yellow-400">
                     <div className="p-2 rounded-full bg-yellow-500/20">
                         <XCircle size={18} />
                     </div>
                     <div className="flex-1">
-                        <div className="font-bold text-lg">Duplicate Submission</div>
+                        <div className="font-medium text-lg">Duplicate Submission</div>
                         <div className="text-xs opacity-70 mt-0.5">
                             You have submitted exactly the same code before!
                         </div>
@@ -308,7 +328,7 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
 
             {/* Status Card */}
             {!cfStatus.isDuplicate && (
-                <div className={`flex items-center gap-3 p-4 rounded-xl border ${statusBg} ${statusColor}`}>
+                <div className={`flex items-center gap-3 p-4 rounded-[9px] border ${statusBg} ${statusColor}`}>
                     <div className={`p-2 rounded-full ${statusBg}`}>
                         {cfStatus.status === 'submitting' || cfStatus.status === 'waiting' || cfStatus.status === 'testing' ? (
                             <Loader2 size={18} className="animate-spin" />
@@ -321,7 +341,7 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
                         )}
                     </div>
                     <div className="flex-1">
-                        <div className="font-bold text-lg">
+                        <div className="font-medium text-lg">
                             {cfStatus.status === 'submitting' && (cfStatus.substatus || 'Submitting to Codeforces...')}
                             {cfStatus.status === 'waiting' && (cfStatus.substatus || 'In Queue...')}
                             {cfStatus.status === 'testing' && `Testing on test ${!!cfStatus.testNumber ? cfStatus.testNumber : '?'}...`}
@@ -363,7 +383,7 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
                         href={getSubmitUrl(contestId, problemId, urlType || 'contest', groupId)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-[#E8C15A] hover:bg-[#F0D06A] text-black font-semibold rounded-lg transition-colors text-sm shadow-md"
+                        className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-[var(--color-action)] hover:bg-[var(--color-action-hover)] text-black font-medium rounded-lg transition-colors text-sm"
                     >
                         Open Codeforces Submit Page
                         <ExternalLink size={14} />
@@ -373,12 +393,12 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
 
             {/* Failed Test Case Info — hide for Compilation Error */}
             {cfStatus.status === 'done' && !!cfStatus.failedTestCase && cfStatus.verdict !== 'Accepted' && cfStatus.verdict !== 'Compilation Error' && (
-                <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
+                <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-[9px]">
                     <div className="flex items-center gap-2 text-red-400 mb-2">
                         <XCircle size={16} />
-                        <span className="font-semibold text-sm">Failed on Test {cfStatus.failedTestCase}</span>
+                        <span className="font-medium text-sm">Failed on Test {cfStatus.failedTestCase}</span>
                     </div>
-                    <div className="text-xs text-[#888]">
+                    <div className="text-xs text-[var(--color-text-muted)]">
                         {!!cfStatus.testNumber && cfStatus.testNumber > 0 && (
                             <span>Passed {cfStatus.testNumber} test{cfStatus.testNumber !== 1 ? 's' : ''} before failing</span>
                         )}
@@ -388,26 +408,26 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
 
             {/* The newest submission failed, but the problem was solved before */}
             {cfStatus.status === 'done' && cfStatus.solvedEarlier && (
-                <div className="flex items-center gap-2 p-3 bg-green-500/10 border border-green-500/20 rounded-xl text-green-400 text-sm">
+                <div className="flex items-center gap-2 p-3 bg-green-500/10 border border-green-500/20 rounded-[9px] text-green-400 text-sm">
                     <CheckCircle2 size={16} />
-                    <span><span className="font-semibold">Solved.</span> Your earlier Accepted submission still counts; this is your newest attempt.</span>
+                    <span><span className="font-medium">Solved.</span> Your earlier Accepted submission still counts; this is your newest attempt.</span>
                 </div>
             )}
 
             {/* Accepted - All Tests Passed */}
             {cfStatus.status === 'done' && cfStatus.verdict === 'Accepted' && !!cfStatus.testNumber && (
-                <div className="p-4 bg-green-500/10 border border-green-500/20 rounded-xl">
+                <div className="p-4 bg-green-500/10 border border-green-500/20 rounded-[9px]">
                     <div className="flex items-center gap-2 text-green-400">
                         <CheckCircle2 size={16} />
-                        <span className="font-semibold text-sm">All {cfStatus.testNumber} tests passed!</span>
+                        <span className="font-medium text-sm">All {cfStatus.testNumber} tests passed!</span>
                     </div>
                 </div>
             )}
 
             {/* Judgement Protocol — Compilation Error */}
             {cfStatus.compilationError && (
-                <div className="bg-orange-500/10 border border-orange-500/30 rounded-xl overflow-hidden">
-                    <div className="px-3 py-2 text-orange-400 text-sm font-semibold border-b border-orange-500/20">
+                <div className="bg-orange-500/10 border border-orange-500/30 rounded-[9px] overflow-hidden">
+                    <div className="px-3 py-2 text-orange-400 text-sm font-medium border-b border-orange-500/20">
                         Judgement protocol
                     </div>
                     <pre className="p-3 text-xs text-orange-300 max-h-60 overflow-auto whitespace-pre-wrap font-mono leading-relaxed">
@@ -418,8 +438,8 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
 
             {/* Judgement Protocol — Test Details (WA, TLE, RE, etc.) */}
             {cfStatus.details && (
-                <div className="bg-orange-500/10 border border-orange-500/30 rounded-xl overflow-hidden">
-                    <div className="px-3 py-2 text-orange-400 text-sm font-semibold border-b border-orange-500/20">
+                <div className="bg-orange-500/10 border border-orange-500/30 rounded-[9px] overflow-hidden">
+                    <div className="px-3 py-2 text-orange-400 text-sm font-medium border-b border-orange-500/20">
                         Judgement protocol
                     </div>
                     <pre className="p-3 text-xs text-orange-300 max-h-60 overflow-auto whitespace-pre-wrap font-mono leading-relaxed">
@@ -430,8 +450,8 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
 
             {/* Submission ID & Link */}
             {cfStatus.submissionId && (
-                <div className="flex items-center justify-between p-3 bg-[#252526] rounded-lg border border-white/5">
-                    <div className="text-xs text-[#888]">
+                <div className="flex items-center justify-between p-3 bg-[#1B1B1B] rounded-lg border border-[var(--color-line)]">
+                    <div className="text-xs text-[var(--color-text-muted)]">
                         Submission ID: <span className="text-white font-mono">#{cfStatus.submissionId}</span>
                     </div>
                     <a
@@ -451,7 +471,7 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
                 <button
                     type="button"
                     onClick={() => (window as any).__verdict_verify_cf?.()}
-                    className="w-full flex items-center justify-center gap-2 p-2 bg-[#E8C15A]/10 hover:bg-[#E8C15A]/20 rounded-lg border border-[#E8C15A]/30 text-xs font-semibold text-[#E8C15A] transition-colors"
+                    className="w-full flex items-center justify-center gap-2 p-2 bg-[#E8C15A]/10 hover:bg-[#E8C15A]/20 rounded-lg border border-[#E8C15A]/30 text-xs font-medium text-[#E8C15A] transition-colors"
                 >
                     Check again
                 </button>
@@ -464,7 +484,7 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
                         href={`${contestBase}/my`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 flex items-center justify-center gap-2 p-2 bg-[#252526] hover:bg-[#2d2d2d] rounded-lg border border-white/5 text-xs text-[#888] hover:text-white transition-colors"
+                        className="flex-1 flex items-center justify-center gap-2 p-2 bg-[#1B1B1B] hover:bg-[#2d2d2d] rounded-lg border border-[var(--color-line)] text-xs text-[var(--color-text-muted)] hover:text-white transition-colors"
                     >
                         My Submissions
                         <ExternalLink size={10} />
@@ -473,7 +493,7 @@ export default function CFStatusTab({ cfStatus, contestId, problemId, urlType, g
                         href={`${contestBase}/status/${problemId}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 flex items-center justify-center gap-2 p-2 bg-[#252526] hover:bg-[#2d2d2d] rounded-lg border border-white/5 text-xs text-[#888] hover:text-white transition-colors"
+                        className="flex-1 flex items-center justify-center gap-2 p-2 bg-[#1B1B1B] hover:bg-[#2d2d2d] rounded-lg border border-[var(--color-line)] text-xs text-[var(--color-text-muted)] hover:text-white transition-colors"
                     >
                         All Submissions
                         <ExternalLink size={10} />

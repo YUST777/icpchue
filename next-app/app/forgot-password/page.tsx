@@ -68,9 +68,9 @@ export default function ForgotPassword() {
     };
 
     return (
-        <div dir="ltr" className="flex min-h-[100dvh] w-full flex-row-reverse bg-[#0b0b0c]">
+        <main dir="ltr" className="flex min-h-[100dvh] w-full flex-row-reverse bg-[var(--color-page)]">
             {/* Right Side - Form */}
-            <div className="relative flex min-h-[100dvh] w-full flex-col justify-center bg-[#111214] px-6 py-10 sm:px-16 lg:w-[40%] lg:px-20 lg:py-12">
+            <div className="relative flex min-h-[100dvh] w-full flex-col justify-center bg-[var(--color-page)] px-6 py-10 sm:px-16 lg:w-[40%] lg:px-20 lg:py-12">
 
                 <div className="w-full max-w-[400px] mx-auto z-10">
                     <div className="mb-10 lg:hidden">
@@ -80,7 +80,7 @@ export default function ForgotPassword() {
                     </div>
 
                     <h1 className="mb-2 text-3xl font-medium tracking-tight text-white">Reset Password</h1>
-                    <p className="mb-8 text-sm text-white/50">Enter your email to receive recovery instructions</p>
+                    <p className="mb-8 text-sm text-[var(--color-text-secondary)]">Enter your email to receive recovery instructions</p>
 
                     {status === 'success' ? (
                         <div className="space-y-6">
@@ -89,12 +89,12 @@ export default function ForgotPassword() {
                                     <CheckCircle className="w-7 h-7" />
                                 </div>
                                 <h3 className="mb-2 text-lg font-medium text-white">Check your email</h3>
-                                <p className="text-sm leading-relaxed text-white/55">{message}</p>
+                                <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">{message}</p>
                             </div>
 
                             <Link
                                 href="/login"
-                                className="group flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#E8C15A] py-4 text-sm font-semibold text-black transition-colors hover:bg-[#F0CE76]"
+                                className="group flex w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--color-action)] py-4 text-sm font-medium text-black transition-colors hover:bg-[var(--color-action-hover)]"
                             >
                                 Back to Sign In
                                 <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
@@ -109,15 +109,15 @@ export default function ForgotPassword() {
                             )}
 
                             <div>
-                                <label className="mb-2 ml-1 block text-xs font-medium text-white/60">Email or ID</label>
+                                <label className="mb-2 ml-1 block text-xs font-medium text-[var(--color-text-secondary)]">Email or ID</label>
                                 <input
                                     type="text"
                                     value={email}
                                     onChange={handleEmailChange}
                                     inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
                                     placeholder="Enter your email or Horus ID"
-                                    className={`w-full rounded-[10px] border bg-[#0b0b0c] px-4 py-3.5 text-sm text-white placeholder-white/25 transition-colors focus:outline-none focus:ring-1 ${
-                                        errors.email ? 'border-red-500/50 focus:ring-red-500/50' : 'border-white/10 focus:border-[#E8C15A]/50 focus:ring-[#E8C15A]/30'
+                                    className={`w-full rounded-[10px] border bg-[var(--color-page)] px-4 py-3.5 text-sm text-white placeholder-white/25 transition-colors focus:outline-none focus:ring-1 ${
+                                        errors.email ? 'border-red-500/50 focus:ring-red-500/50' : 'border-[var(--color-line)] focus:border-[#E8C15A]/50 focus:ring-[#E8C15A]/30'
                                     }`}
                                     required
                                     dir="ltr"
@@ -128,7 +128,7 @@ export default function ForgotPassword() {
                             <button
                                 type="submit"
                                 disabled={status === 'loading'}
-                                className="group flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#E8C15A] py-4 text-sm font-semibold text-black transition-colors hover:bg-[#F0CE76] disabled:cursor-not-allowed disabled:opacity-50"
+                                className="group flex w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--color-action)] py-4 text-sm font-medium text-black transition-colors hover:bg-[var(--color-action-hover)] disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {status === 'loading' ? <Loader2 className="animate-spin" size={20} /> : 'Send Reset Link'}
                                 <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
@@ -137,22 +137,22 @@ export default function ForgotPassword() {
                     )}
 
                     <div className="mt-8 space-y-4 text-center">
-                        <p className="text-white/30 text-xs font-medium">
+                        <p className="text-[var(--color-text-secondary)] text-xs font-medium">
                             Remember your password?{' '}
-                            <Link href="/login" className="inline-block py-2 text-white hover:text-[#E8C15A] transition-colors font-bold underline underline-offset-4 decoration-white/10 hover:decoration-[#E8C15A]/40">
+                            <Link href="/login" className="inline-block py-2 text-white hover:text-[#E8C15A] transition-colors font-medium underline underline-offset-4 decoration-white/10 hover:decoration-[#E8C15A]/40">
                                 Sign in
                             </Link>
                         </p>
-                        <p className="text-white/30 text-xs font-medium">
+                        <p className="text-[var(--color-text-secondary)] text-xs font-medium">
                             Don&apos;t have an account?{' '}
-                            <Link href="/register" className="inline-block py-2 text-[#E8C15A] hover:text-[#D59928] transition-colors font-bold underline underline-offset-4 decoration-[#E8C15A]/40">
+                            <Link href="/register" className="inline-block py-2 text-[#E8C15A] hover:text-[#F3CD68] transition-colors font-medium underline underline-offset-4 decoration-[#E8C15A]/40">
                                 Create one
                             </Link>
                         </p>
                     </div>
 
                     <div className="mt-12 text-center lg:hidden">
-                        <Link href="/" className="inline-block py-3 text-xs text-white/50 transition-colors hover:text-white/80">
+                        <Link href="/" className="inline-block py-3 text-xs text-[var(--color-text-secondary)] transition-colors hover:text-white">
                             &larr; Back to Home
                         </Link>
                     </div>
@@ -160,7 +160,7 @@ export default function ForgotPassword() {
             </div>
 
             {/* Left Side - Branding */}
-            <div className="relative hidden min-h-[100dvh] w-[60%] items-center justify-center overflow-hidden border-r border-white/10 bg-[#0b0b0c] px-20 lg:flex">
+            <div className="relative hidden min-h-[100dvh] w-[60%] items-center justify-center overflow-hidden border-r border-[var(--color-line)] bg-[var(--color-page)] px-20 lg:flex">
                 <div className="absolute top-8 left-8 z-20">
                     <Link href="/" className="inline-block hover:opacity-80 transition-opacity">
                         <Image src="/icons/icon-512.webp" alt="ICPC HUE" width={32} height={32} className="h-8 w-auto" />
@@ -172,18 +172,18 @@ export default function ForgotPassword() {
                 <div className="max-w-xl relative">
                     <div className="mb-6 h-px w-16 bg-[#E8C15A]" />
 
-                    <blockquote className="mb-12 text-3xl font-medium leading-tight tracking-tight text-white/90 xl:text-4xl">
-                        &quot;Don&apos;t worry, we&apos;ve all been there. Reset your password and get back to <span className="text-[#E8C15A] italic font-bold">solving problems</span>.&quot;
+                    <blockquote className="mb-12 text-3xl font-medium leading-tight tracking-tight text-white xl:text-4xl">
+                        &quot;Don&apos;t worry, we&apos;ve all been there. Reset your password and get back to <span className="text-[#E8C15A] italic font-medium">solving problems</span>.&quot;
                     </blockquote>
 
                     <div className="space-y-0.5 ml-1">
-                        <h4 className="text-base font-medium tracking-tight text-white/80">ICPC HUE Team</h4>
-                        <p className="text-xs text-white/35">First ICPC Community at Horus University</p>
+                        <p className="text-base font-medium tracking-tight text-white">ICPC HUE Team</p>
+                        <p className="text-xs text-[var(--color-text-secondary)]">First ICPC Community at Horus University</p>
                     </div>
                 </div>
 
                 <div className="absolute bottom-12 left-20 right-20 flex items-center justify-between">
-                    <p className="text-xs text-white/25">© 2026 Horus University</p>
+                    <p className="text-xs text-[var(--color-text-secondary)]">© 2026 Horus University</p>
                 </div>
             </div>
 
@@ -197,6 +197,6 @@ export default function ForgotPassword() {
                     animation: shake 0.2s ease-in-out 0s 2;
                 }
             `}</style>
-        </div>
+        </main>
     );
 }

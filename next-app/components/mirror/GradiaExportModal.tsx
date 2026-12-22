@@ -75,16 +75,16 @@ export default function GradiaExportModal({
             <div className="relative w-full max-w-4xl flex flex-col gap-6">
                 {/* Header Controls */}
                 <div className="flex items-center justify-between text-white">
-                    <h2 className="text-xl font-bold flex items-center gap-2">
+                    <h2 className="text-xl font-medium flex items-center gap-2">
                         <Share2 size={20} className="text-[#E8C15A]" />
                         Export Snippet
-                        <span className="px-1.5 py-0.5 bg-white/5 border border-white/10 rounded text-[9px] font-mono text-white/40 uppercase">Alt + G</span>
+                        <span className="px-1.5 py-0.5 bg-white/5 border border-white/10 rounded text-[9px] font-mono text-white/55 uppercase">Alt + G</span>
                     </h2>
                     <button
                         onClick={onClose}
                         className="flex items-center gap-3 p-2 hover:bg-white/10 rounded-full transition-colors group"
                     >
-                        <span className="text-[10px] font-bold text-white/20 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">Esc</span>
+                        <span className="text-[10px] font-medium text-white/55 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">Esc</span>
                         <X size={24} />
                     </button>
                 </div>
@@ -92,7 +92,7 @@ export default function GradiaExportModal({
                 {/* Export Container (The part that gets captured) */}
                 <div
                     ref={exportRef}
-                    className="w-full aspect-[16/10] sm:aspect-video rounded-3xl overflow-hidden shadow-2xl flex items-center justify-center p-8 sm:p-20 relative"
+                    className="w-full aspect-[16/10] sm:aspect-video rounded-[12px] overflow-hidden shadow-2xl flex items-center justify-center p-8 sm:p-20 relative"
                     style={{
                         background: 'radial-gradient(circle at center, #f6d32d 0%, #f5c211 50%, #e5a50a 100%)',
                     }}
@@ -106,7 +106,7 @@ export default function GradiaExportModal({
                     <div className="absolute inset-0 bg-black/5 pointer-events-none" />
                     
                     {/* Fake Window */}
-                    <div className="w-full max-w-2xl bg-[#1e1e1e] rounded-xl shadow-2xl overflow-hidden border border-white/5 flex flex-col">
+                    <div className="w-full max-w-2xl bg-[var(--color-raised)] rounded-[9px] shadow-2xl overflow-hidden border border-white/5 flex flex-col">
                         {/* Title Bar */}
                         <div className="h-10 px-4 flex items-center justify-between border-b border-white/5 bg-[#252526]">
                             <div className="flex items-center gap-2">
@@ -152,7 +152,7 @@ export default function GradiaExportModal({
                 <div className="flex items-center justify-center gap-4">
                     <button
                         onClick={handleCopy}
-                        className="flex items-center gap-2 px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl transition-all border border-white/10 backdrop-blur-sm"
+                        className="flex items-center gap-2 px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-medium rounded-[9px] transition-all border border-white/10 backdrop-blur-sm"
                     >
                         {isCopied ? <Check size={18} className="text-green-400" /> : <Copy size={18} />}
                         {isCopied ? 'Copied!' : 'Copy Image'}
@@ -160,7 +160,7 @@ export default function GradiaExportModal({
                     <button
                         onClick={handleDownload}
                         disabled={isExporting}
-                        className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-[#E8C15A] to-[#CFA144] hover:from-[#CFA15A] hover:to-[#B8913A] text-black font-bold rounded-xl shadow-lg transition-all active:scale-95 disabled:opacity-50"
+                        className="flex items-center gap-2 px-8 py-3 bg-[var(--color-action)] hover:bg-[var(--color-action-hover)] text-black font-medium rounded-[9px] transition-all active:scale-95 disabled:opacity-50"
                     >
                         {isExporting ? <X size={18} className="animate-spin" /> : <Download size={18} />}
                         {isExporting ? 'Exporting...' : 'Download PNG'}

@@ -115,8 +115,8 @@ export default function TestCaseTab({
                                 cancelEditing();
                             }}
                             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all flex items-center gap-2 ${selectedTestCase === index
-                                ? 'bg-[#252526] text-white shadow-sm'
-                                : 'text-[#666] hover:text-[#A0A0A0] hover:bg-[#252526]/50'
+                                ? 'bg-[#1B1B1B] text-white shadow-sm'
+                                : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:bg-[#1B1B1B]/50'
                                 } ${tc.isCustom ? 'pr-7' : ''}`}
                         >
                             {result && result.results[index] && (
@@ -166,14 +166,14 @@ export default function TestCaseTab({
 
             {/* Add/Edit Form */}
             {(showAddForm || editingIndex !== null) && (
-                <div className="bg-[#252526] rounded-xl p-3 border border-white/10 space-y-3 animate-fade-in flex flex-col min-h-0">
+                <div className="bg-[#1B1B1B] rounded-[9px] p-3 border border-[var(--color-line)] space-y-3 animate-fade-in flex flex-col min-h-0">
                     <div className="flex items-center justify-between">
                         <h3 className="text-sm font-medium text-white">
                             {editingIndex !== null ? `Edit Test Case ${editingIndex + 1}` : 'Add Custom Test Case'}
                         </h3>
                         <button
                             onClick={cancelEditing}
-                            className="p-1 text-[#666] hover:text-white transition-colors"
+                            className="p-1 text-[var(--color-text-muted)] hover:text-white transition-colors"
                         >
                             <X size={16} />
                         </button>
@@ -187,25 +187,25 @@ export default function TestCaseTab({
 
                     <div className="flex flex-col md:grid md:grid-cols-2 gap-3 md:gap-4 flex-1 min-h-0">
                         <div className="flex flex-col min-h-0">
-                            <label className="text-[10px] md:text-xs font-medium text-[#888] mb-1.5 md:mb-2 block uppercase tracking-wider">
+                            <label className="text-[10px] md:text-xs font-medium text-[var(--color-text-muted)] mb-1.5 md:mb-2 block uppercase tracking-wider">
                                 Input <span className="text-red-400">*</span>
                             </label>
                             <textarea
                                 value={formInput}
                                 onChange={(e) => setFormInput(e.target.value)}
                                 placeholder="Enter test input..."
-                                className="w-full h-28 md:h-40 bg-[#252526] border border-white/10 rounded-lg p-2.5 md:p-3 text-xs md:text-sm font-mono text-[#d4d4d4] placeholder-[#555] focus:outline-none focus:border-[#E8C15A]/50 resize-none scrollbar-thin scrollbar-thumb-white/10"
+                                className="w-full h-28 md:h-40 bg-[#1B1B1B] border border-[var(--color-line)] rounded-lg p-2.5 md:p-3 text-xs md:text-sm font-mono text-[#d4d4d4] placeholder-[#555] focus:outline-none focus:border-[#E8C15A]/50 resize-none scrollbar-thin scrollbar-thumb-white/10"
                             />
                         </div>
                         <div className="flex flex-col min-h-0">
-                            <label className="text-[10px] md:text-xs font-medium text-[#888] mb-1.5 md:mb-2 block uppercase tracking-wider">
-                                Expected Output <span className="text-[#555]">(optional)</span>
+                            <label className="text-[10px] md:text-xs font-medium text-[var(--color-text-muted)] mb-1.5 md:mb-2 block uppercase tracking-wider">
+                                Expected Output <span className="text-[var(--color-text-muted)]">(optional)</span>
                             </label>
                             <textarea
                                 value={formOutput}
                                 onChange={(e) => setFormOutput(e.target.value)}
                                 placeholder="Enter expected output..."
-                                className="w-full h-28 md:h-40 bg-[#252526] border border-white/10 rounded-lg p-2.5 md:p-3 text-xs md:text-sm font-mono text-[#d4d4d4] placeholder-[#555] focus:outline-none focus:border-[#E8C15A]/50 resize-none scrollbar-thin scrollbar-thumb-white/10"
+                                className="w-full h-28 md:h-40 bg-[#1B1B1B] border border-[var(--color-line)] rounded-lg p-2.5 md:p-3 text-xs md:text-sm font-mono text-[#d4d4d4] placeholder-[#555] focus:outline-none focus:border-[#E8C15A]/50 resize-none scrollbar-thin scrollbar-thumb-white/10"
                             />
                         </div>
                     </div>
@@ -213,13 +213,13 @@ export default function TestCaseTab({
                     <div className="flex justify-end gap-2">
                         <button
                             onClick={cancelEditing}
-                            className="px-4 py-2 text-xs font-medium text-[#888] hover:text-white transition-colors"
+                            className="px-4 py-2 text-xs font-medium text-[var(--color-text-muted)] hover:text-white transition-colors"
                         >
                             Cancel
                         </button>
                         <button
                             onClick={editingIndex !== null ? handleUpdateTestCase : handleAddTestCase}
-                            className="px-4 py-2 bg-[#E8C15A] hover:bg-[#059669] text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-2"
+                            className="px-4 py-2 bg-[var(--color-action)] hover:bg-[var(--color-action-hover)] text-black text-xs font-medium rounded-lg transition-colors flex items-center gap-2"
                         >
                             <Save size={14} />
                             {editingIndex !== null ? 'Update' : 'Add Test Case'}
@@ -233,45 +233,45 @@ export default function TestCaseTab({
                 <div className="flex flex-col md:grid md:grid-cols-3 gap-3 md:gap-3 flex-1 md:min-h-0">
                     <div className="flex flex-col shrink-0 md:shrink md:flex-1 md:min-h-0">
                         <div className="flex items-center justify-between mb-1.5 shrink-0">
-                            <label className="text-[10px] md:text-xs font-semibold text-[#888] uppercase tracking-wider">Input</label>
+                            <label className="text-[10px] md:text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Input</label>
                             {isCustomTestCase(selectedTestCase) && onUpdateTestCase && (
                                 <button
                                     onClick={() => startEditing(selectedTestCase)}
-                                    className="p-1 text-[#666] hover:text-[#E8C15A] transition-colors"
+                                    className="p-1 text-[var(--color-text-muted)] hover:text-[#E8C15A] transition-colors"
                                     title="Edit test case"
                                 >
                                     <Edit2 size={12} />
                                 </button>
                             )}
                         </div>
-                        <div className="bg-[#252526] rounded-lg p-2.5 border border-white/5 font-mono text-xs text-[#d4d4d4] whitespace-pre-wrap leading-relaxed overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 min-h-[44px] max-h-[140px] md:max-h-none md:flex-1">
-                            {testCases[selectedTestCase].input || <span className="italic text-[#555]">Empty input</span>}
+                        <div className="bg-[#1B1B1B] rounded-lg p-2.5 border border-[var(--color-line)] font-mono text-xs text-[#d4d4d4] whitespace-pre-wrap leading-relaxed overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 min-h-[44px] max-h-[140px] md:max-h-none md:flex-1">
+                            {testCases[selectedTestCase].input || <span className="italic text-[var(--color-text-muted)]">Empty input</span>}
                         </div>
                     </div>
                     <div className="flex flex-col shrink-0 md:shrink md:flex-1 md:min-h-0">
                         <div className="flex items-center justify-between mb-1.5 shrink-0">
-                            <label className="text-[10px] md:text-xs font-semibold text-[#888] uppercase tracking-wider">Expected Output</label>
+                            <label className="text-[10px] md:text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Expected Output</label>
                         </div>
-                        <div className="bg-[#252526] rounded-lg p-2.5 border border-white/5 font-mono text-xs text-[#d4d4d4] whitespace-pre-wrap leading-relaxed overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 min-h-[44px] max-h-[140px] md:max-h-none md:flex-1">
-                            {testCases[selectedTestCase].output || testCases[selectedTestCase].expectedOutput || <span className="italic text-[#555]">No expected output</span>}
+                        <div className="bg-[#1B1B1B] rounded-lg p-2.5 border border-[var(--color-line)] font-mono text-xs text-[#d4d4d4] whitespace-pre-wrap leading-relaxed overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 min-h-[44px] max-h-[140px] md:max-h-none md:flex-1">
+                            {testCases[selectedTestCase].output || testCases[selectedTestCase].expectedOutput || <span className="italic text-[var(--color-text-muted)]">No expected output</span>}
                         </div>
                     </div>
 
                     {/* Actual Output */}
                     <div className="flex flex-col shrink-0 md:shrink md:flex-1 md:min-h-0">
                         <div className="flex items-center justify-between mb-1.5 shrink-0">
-                            <label className="text-[10px] md:text-xs font-semibold text-[#888] uppercase tracking-wider">Actual Output</label>
+                            <label className="text-[10px] md:text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Actual Output</label>
                             {result && result.results[selectedTestCase] && (
-                                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${result.results[selectedTestCase].passed ? 'bg-[#E8C15A]/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
+                                <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${result.results[selectedTestCase].passed ? 'bg-[#E8C15A]/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
                                     {result.results[selectedTestCase].verdict}
                                 </span>
                             )}
                         </div>
-                        <div className={`bg-[#252526] rounded-lg p-2.5 border font-mono text-xs whitespace-pre-wrap leading-relaxed overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 min-h-[44px] max-h-[140px] md:max-h-none md:flex-1 ${result && result.results[selectedTestCase]
+                        <div className={`bg-[#1B1B1B] rounded-lg p-2.5 border font-mono text-xs whitespace-pre-wrap leading-relaxed overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 min-h-[44px] max-h-[140px] md:max-h-none md:flex-1 ${result && result.results[selectedTestCase]
                             ? result.results[selectedTestCase].passed
                                 ? 'border-[#E8C15A]/20 text-[#d4d4d4]'
                                 : 'border-red-500/20 text-red-300'
-                            : 'border-white/5 text-[#666]'
+                            : 'border-[var(--color-line)] text-[var(--color-text-muted)]'
                             }`}>
                             {result && result.results[selectedTestCase]
                                 ? (result.results[selectedTestCase].output || <span className="italic opacity-50">No output</span>)
@@ -285,10 +285,10 @@ export default function TestCaseTab({
             {/* Empty State */}
             {testCases.length === 0 && !showAddForm && (
                 <div className="flex flex-col items-center justify-center h-full text-center py-12">
-                    <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
-                        <Play size={28} className="text-[#444]" />
+                    <div className="w-16 h-16 rounded-full bg-white/[0.04] flex items-center justify-center mb-4">
+                        <Play size={28} className="text-[var(--color-text-muted)]" />
                     </div>
-                    <p className="text-[#666] text-sm mb-4">No test cases available</p>
+                    <p className="text-[var(--color-text-muted)] text-sm mb-4">No test cases available</p>
                     {onAddTestCase && (
                         <button
                             onClick={() => {

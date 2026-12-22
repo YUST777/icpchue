@@ -29,6 +29,7 @@ import { useLocalTestRunner } from '@/hooks/contest/useLocalTestRunner';
 import { useCodeforcesHandle } from '@/hooks/contest/useCodeforcesHandle';
 import { useWhiteboardStore } from '@/hooks/contest/useWhiteboardStore';
 import { fetchWithCache, invalidatePath } from '@/lib/cache/api-cache';
+import { judgeTarget } from '@/lib/utils/codeforcesUtils';
 import { useTrack } from '@/hooks/useTrack';
 import { useProblemTimer } from '@/hooks/useProblemTimer';
 import { useFitZoom } from '@/hooks/useFitZoom';
@@ -112,11 +113,11 @@ export default function ProblemPage() {
     // Error state (only if we don't have meta yet)
     if (error && !meta) {
         return (
-            <div className="min-h-screen bg-[#0B0B0C] flex items-center justify-center p-4">
-                <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-8 text-center max-w-md">
+            <div className="min-h-screen bg-[var(--color-page)] flex items-center justify-center p-4">
+                <div className="bg-red-500/10 border border-red-500/20 rounded-[9px] p-8 text-center max-w-md">
                     <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-                    <h2 className="text-xl font-semibold text-red-400 mb-2">Problem Not Found</h2>
-                    <p className="text-white/60 mb-6">{error || 'This problem is not part of the active curriculum.'}</p>
+                    <h2 className="text-xl font-medium text-red-400 mb-2">Problem Not Found</h2>
+                    <p className="text-[var(--color-text-secondary)] mb-6">{error || 'This problem is not part of the active curriculum.'}</p>
                     <Link href={`/dashboard/sheets/${levelSlug}/${sheetSlug}`} className="text-[#E8C15A] hover:underline">Return to Sheet</Link>
                 </div>
             </div>
@@ -134,10 +135,10 @@ export default function ProblemPage() {
                 </div>
             )}
             <MirrorUI
-                contestId={meta.contestId}
-                groupId={meta.groupId}
+                {...judgeTarget(meta.codeforcesUrl, { contestId: meta.contestId, problemId: problemLetter, groupId: meta.groupId || undefined })}
+                sheetContestId={meta.contestId}
+                letter={problemLetter}
                 sheetId={meta.sheetId}
-                problemId={problemLetter}
                 levelSlug={levelSlug}
                 sheetSlug={sheetSlug}
                 prefetchedCfData={prefetchedCfData}
@@ -157,18 +158,20 @@ export default function ProblemPage() {
 }
 
 function MirrorUI({
-    contestId, groupId, sheetId, problemId, levelSlug, sheetSlug, prefetchedCfData
+    contestId, groupId, urlType, sheetId, problemId, sheetContestId, letter, levelSlug, sheetSlug, prefetchedCfData
 }: {
+    /** Where Codeforces judges it, which on a mixed sheet is not the sheet's own contest and letter. */
     contestId: string;
     groupId?: string;
+    urlType: string;
+    sheetContestId: string;
+    letter: string;
     sheetId: string;
     problemId: string;
     levelSlug: string;
     sheetSlug: string;
     prefetchedCfData: CFProblemData;
 }) {
-    const urlType = groupId ? 'group' : 'contest';
-
     // Problem Data Hook
     const { problem, cfData, loading, error, cfStats, sampleTestCases, fetchCfStats } = useProblemData({
         contestId,
@@ -561,11 +564,11 @@ function MirrorUI({
 
     if (error) {
         return (
-            <div className="min-h-screen bg-[#0B0B0C] flex items-center justify-center p-4">
-                <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-8 text-center max-w-md">
+            <div className="min-h-screen bg-[var(--color-page)] flex items-center justify-center p-4">
+                <div className="bg-red-500/10 border border-red-500/20 rounded-[9px] p-8 text-center max-w-md">
                     <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-                    <h2 className="text-xl font-semibold text-red-400 mb-2">Mirror Failed</h2>
-                    <p className="text-white/60 mb-6">{error || 'Problem not found'}</p>
+                    <h2 className="text-xl font-medium text-red-400 mb-2">Mirror Failed</h2>
+                    <p className="text-[var(--color-text-secondary)] mb-6">{error || 'Problem not found'}</p>
                     <Link href={navigationBaseUrl} className="text-[#E8C15A] hover:underline">Return to Sheet</Link>
                 </div>
             </div>
@@ -574,13 +577,13 @@ function MirrorUI({
 
     return (
         <ExtensionGate>
-            <div className="mirror-ui fixed inset-0 bg-[#0B0B0C] text-[#DCDCDC] z-50 flex flex-col" style={{ zoom: fitZoom }}>
+            <div className="mirror-ui fixed inset-0 bg-[var(--color-page)] text-[var(--color-text)] z-50 flex flex-col" style={{ zoom: fitZoom }}>
                 {/* ProblemDrawer — slides from left */}
                 <ProblemDrawer
                     isOpen={isDrawerOpen}
                     onClose={closeDrawer}
-                    currentContestId={contestId}
-                    currentProblemId={problemId}
+                    currentContestId={sheetContestId}
+                    currentProblemId={letter}
                     urlType={urlType}
                     groupId={groupId}
                     onSheetLoaded={setActiveSheet}
@@ -596,7 +599,7 @@ function MirrorUI({
                     mobileView={mobileView}
                     setMobileView={setMobileView}
                     navigationBaseUrl={navigationBaseUrl}
-                    problemId={problemId}
+                    problemId={letter}
                     onToggleSidebar={openDrawer}
                     onOpenDrawer={openDrawer}
                     sheetProblems={sheetProblems}
@@ -644,7 +647,7 @@ function MirrorUI({
 
                     {/* Panel Resizer */}
                     <div
-                        className="hidden md:block w-1 bg-white/5 hover:bg-[#E8C15A]/50 cursor-col-resize transition-colors relative group shrink-0"
+                        className="hidden md:block w-1 bg-white/[0.04] hover:bg-[#E8C15A]/50 cursor-col-resize transition-colors relative group shrink-0"
                         onMouseDown={handleMouseDown}
                     >
                         <div className="absolute inset-y-0 -left-1 -right-1" />

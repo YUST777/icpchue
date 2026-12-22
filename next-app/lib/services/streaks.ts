@@ -24,10 +24,10 @@ export async function updateStreakOnSolve(userId: number | string) {
 export async function getUserStreak(userId: number | string) {
     try {
         // Days are Cairo days, the same as the database triggers that write these tables.
-        // A streak is alive if the last solve was today or yesterday; otherwise it shows 0.
+        // A streak is alive if the last solve was today, yesterday, or only outage freeze days sit in between.
         const [streakRes, solvesRes] = await Promise.all([
             query(`
-                SELECT COALESCE(MAX(current_streak) FILTER (WHERE last_solve_date >= (now() AT TIME ZONE 'Africa/Cairo')::date - 1), 0)::int AS streak,
+                SELECT COALESCE(MAX(current_streak) FILTER (WHERE public.is_streak_alive(last_solve_date)), 0)::int AS streak,
                        COALESCE(MAX(max_streak), 0)::int AS max_streak,
                        to_char(MAX(last_solve_date), 'YYYY-MM-DD') AS last_solve_date
                   FROM public.user_streaks WHERE user_id = $1

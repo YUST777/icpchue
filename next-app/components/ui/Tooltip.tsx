@@ -125,19 +125,19 @@ export function Tooltip({
                                 left: coords.left,
                             }}
                         >
-                            <div className="bg-[#0b0b0c]/95 backdrop-blur-md border border-white/10 rounded-lg px-3 py-1.5 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] relative flex items-center gap-2.5">
-                                <div className={`absolute w-2 h-2 bg-[#0b0b0c] border-white/10 rotate-45 ${arrowClasses[position]}`}></div>
-                                <span className="relative z-10 text-[11px] font-bold text-white/90 tracking-wide">
+                            <div className="bg-[var(--color-page)]/95 backdrop-blur-md border border-[var(--color-line)] rounded-lg px-3 py-1.5 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] relative flex items-center gap-2.5">
+                                <div className={`absolute w-2 h-2 bg-[var(--color-page)] border-[var(--color-line)] rotate-45 ${arrowClasses[position]}`}></div>
+                                <span className="relative z-10 text-[11px] font-medium text-white tracking-wide">
                                     {content}
                                 </span>
                                 {shortcut && (
                                     <div className="flex items-center gap-1 relative z-10 ml-0.5">
                                         {shortcut.map((key, i) => (
                                             <React.Fragment key={key}>
-                                                <div className="min-w-[18px] h-[18px] px-1.5 flex items-center justify-center bg-white/5 border border-white/10 rounded text-[9px] font-black text-white/40 uppercase shadow-[0_1px_0_rgba(255,255,255,0.05)]">
+                                                <div className="min-w-[18px] h-[18px] px-1.5 flex items-center justify-center bg-white/[0.04] border border-[var(--color-line)] rounded text-[9px] font-medium text-[var(--color-text-secondary)] uppercase shadow-[0_1px_0_rgba(255,255,255,0.05)]">
                                                     {key}
                                                 </div>
-                                                {i < shortcut.length - 1 && <span className="text-[10px] text-white/20 font-bold">+</span>}
+                                                {i < shortcut.length - 1 && <span className="text-[10px] text-[var(--color-text-secondary)] font-medium">+</span>}
                                             </React.Fragment>
                                         ))}
                                     </div>

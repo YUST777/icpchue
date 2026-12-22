@@ -1,23 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { DM_Sans, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 
 import ClientVersionManager from '@/components/core/ClientVersionManager';
 import "./globals.css";
 import Providers from "@/components/core/Providers";
 import AchievementToast from "@/components/achievements/AchievementToast";
-import AchievementsUpdateModal from "@/components/achievements/AchievementsUpdateModal";
 import { Analytics } from "@vercel/analytics/next";
 import ClientErrorReporter from "@/components/core/ClientErrorReporter";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import MicrosoftClarity from "@/components/core/MicrosoftClarity";
 import GoogleAnalytics from "@/components/core/GoogleAnalytics";
 
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-inter",
-});
+const sans = DM_Sans({ subsets: ["latin"], variable: "--lp-sans" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--lp-mono" });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://icpchue.com'),
@@ -195,7 +191,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#E8C15A",
+  themeColor: "#080808",
 };
 
 export default async function RootLayout({
@@ -204,7 +200,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" translate="no" className={`${inter.variable} notranslate`} suppressHydrationWarning data-scroll-behavior="smooth">
+    <html lang="en" translate="no" className={`${sans.variable} ${mono.variable} notranslate`} suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
         {/* Browser auto-translate rewrites text nodes React owns and crashes the page (removeChild NotFoundError). */}
         <meta name="google" content="notranslate" />
@@ -212,6 +208,8 @@ export default async function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `
+              // The dashboard's side panel is small from the first paint, see .side-small
+              try { if (localStorage.getItem('sidebarCollapsed') === 'true') document.documentElement.dataset.side = 'small'; } catch (e) {}
               (function() {
                 // If an extension or translator still moves nodes, skip the bad DOM call instead of crashing React.
                 if (typeof Node === 'function' && Node.prototype) {
@@ -259,7 +257,7 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className="antialiased bg-black text-white" suppressHydrationWarning>
+      <body className="antialiased" suppressHydrationWarning>
         <Providers>
           {allJsonLd.map((schema, index) => (
             <script
@@ -271,7 +269,6 @@ export default async function RootLayout({
           <ClientErrorReporter />
           <ClientVersionManager />
           <AchievementToast />
-          <AchievementsUpdateModal />
 
           {children}
           <Analytics />
@@ -282,7 +279,7 @@ export default async function RootLayout({
               beacon must be installed manually (automatic injection never runs). */}
           <Script
             src="https://static.cloudflareinsights.com/beacon.min.js"
-            strategy="afterInteractive"
+            strategy="lazyOnload"
             data-cf-beacon='{"token": "9681b7ceba1b42ab8f0892d5010661ca", "spa": true}'
           />
         </Providers>

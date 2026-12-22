@@ -11,7 +11,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
  */
 
 const ENDPOINT = '/api/track/session-watch';
-const FLUSH_MS = 60_000;
+const FLUSH_MS = 180_000;
 const BUCKET_SECONDS = 10;
 
 interface Pending {
@@ -144,6 +144,7 @@ export function TrackedYouTube({ videoId, title, fallbackSrc }: { videoId: strin
     const host = useRef<HTMLDivElement>(null);
     const [apiFailed, setApiFailed] = useState(false);
     const watch = useSessionWatch();
+    const [ready, setReady] = useState(false);
 
     useEffect(() => {
         let destroyed = false;
@@ -160,7 +161,7 @@ export function TrackedYouTube({ videoId, title, fallbackSrc }: { videoId: strin
                 height: '100%',
                 playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
                 events: {
-                    onReady: () => watch?.registerPlayer(created),
+                    onReady: () => { watch?.registerPlayer(created); if (!destroyed) setReady(true); },
                     onStateChange: (e: { data: number }) => {
                         if (e.data === -1 || e.data === 0 || e.data === 5) started = false;
                         else if (e.data === 1 && !started) { started = true; watch?.countPlay(); }
@@ -180,7 +181,10 @@ export function TrackedYouTube({ videoId, title, fallbackSrc }: { videoId: strin
 
     return (
         <div className="relative w-full h-full">
-            <div ref={host} className="absolute inset-0 [&>iframe]:w-full [&>iframe]:h-full" />
+            {/* YouTube replaces the inner div with its iframe, so the fade has to be on the outer one */}
+            <div className={`absolute inset-0 transition-opacity duration-500 [&>iframe]:w-full [&>iframe]:h-full ${ready ? '' : 'opacity-0'}`}>
+                <div ref={host} className="h-full w-full" />
+            </div>
             {apiFailed && (
                 <iframe src={fallbackSrc} title={title} allow="autoplay; fullscreen" allowFullScreen className="absolute inset-0 w-full h-full" />
             )}

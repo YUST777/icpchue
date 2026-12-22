@@ -123,7 +123,7 @@ export async function GET(req: NextRequest) {
                 -- counts while the last solve was today or yesterday (Cairo).
                 LEFT JOIN (
                     SELECT user_id,
-                           MAX(CASE WHEN last_solve_date >= (now() AT TIME ZONE 'Africa/Cairo')::date - 1 THEN current_streak ELSE 0 END) AS current_streak,
+                           MAX(CASE WHEN public.is_streak_alive(last_solve_date) THEN current_streak ELSE 0 END) AS current_streak,
                            MAX(max_streak) AS max_streak,
                            MAX(last_solve_date) AS last_solve_date
                       FROM user_streaks GROUP BY user_id

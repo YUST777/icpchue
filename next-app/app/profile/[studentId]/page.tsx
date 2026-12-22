@@ -33,25 +33,25 @@ export default async function PublicProfilePage({ params }: Props) {
 
     if (result.status !== 'ok') {
         return (
-            <div className="min-h-screen bg-[#0B0B0C] flex flex-col items-center justify-center text-white px-6 text-center">
-                <Lock className="w-12 h-12 text-white/30 mb-4" />
-                <h1 className="text-xl font-semibold mb-2">{result.status === 'private' ? 'This profile is private' : 'Profile not found'}</h1>
-                <p className="text-sm text-white/45 mb-6">It may be private or the ID doesn&apos;t exist.</p>
-                <Link href="/" className="h-10 px-5 inline-flex items-center bg-[#E8C15A] text-black text-sm font-semibold rounded-xl hover:bg-[#d4ad45]">Go home</Link>
+            <div className="min-h-screen bg-[var(--color-page)] flex flex-col items-center justify-center text-white px-6 text-center">
+                <Lock className="w-12 h-12 text-[var(--color-text-secondary)] mb-4" />
+                <h1 className="text-xl font-medium mb-2">{result.status === 'private' ? 'This profile is private' : 'Profile not found'}</h1>
+                <p className="text-sm text-[var(--color-text-secondary)] mb-6">It may be private or the ID doesn&apos;t exist.</p>
+                <Link href="/" className="h-10 px-5 inline-flex items-center bg-[var(--color-action)] text-black text-sm font-medium rounded-[9px] hover:bg-[var(--color-action-hover)]">Go home</Link>
             </div>
         );
     }
 
     return (
-        <div className="ui-compact min-h-screen bg-[#0B0B0C] text-white">
+        <main className="ui-compact min-h-screen bg-[var(--color-page)] text-white">
             <RedirectIfSignedIn to={`/dashboard/profile/${studentId}`} />
             <div className="max-w-5xl mx-auto px-4 md:px-6 py-6 md:py-10 space-y-6">
                 <div className="flex items-center justify-between">
-                    <Link href="/" className="text-sm font-semibold tracking-tight text-[#E8C15A]">ICPC HUE</Link>
-                    <Link href="/apply" className="text-sm text-white/50 hover:text-white transition-colors">Join the training →</Link>
+                    <Link href="/" className="text-sm font-medium tracking-tight text-[#E8C15A]">ICPC HUE</Link>
+                    <Link href="/apply" className="text-sm text-[var(--color-text-secondary)] hover:text-white transition-colors">Join the training →</Link>
                 </div>
                 <PublicProfileView profile={result.profile} />
             </div>
-        </div>
+        </main>
     );
 }

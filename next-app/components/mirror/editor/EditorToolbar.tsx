@@ -81,14 +81,14 @@ export default function EditorToolbar({
     };
 
     return (
-        <div className="flex flex-col bg-[#1a1a1a] border-b border-white/10 shrink-0 select-none header relative z-[50] overflow-visible">
+        <div className="flex flex-col bg-[var(--color-raised)] border-b border-[var(--color-line)] shrink-0 select-none header relative z-[50] overflow-visible">
             {/* Row: Language and Actions */}
-            <div className={`w-full h-10 px-3 flex items-center justify-between text-neutral-400 bg-[#1a1a1a] overflow-visible`}>
+            <div className={`w-full h-10 px-3 flex items-center justify-between text-neutral-400 bg-[var(--color-raised)] overflow-visible`}>
                 <div className="relative">
                     <button
                         ref={langButtonRef}
                         onClick={() => setIsLangOpen(!isLangOpen)}
-                        className="flex items-center gap-2 outline-none transition-all duration-300 hover:bg-white/5 px-2 py-1 rounded-md cursor-pointer text-[13px] text-white/60 hover:text-white"
+                        className="flex items-center gap-2 outline-none transition-all duration-300 hover:bg-white/[0.08] px-2 py-1 rounded-md cursor-pointer text-[13px] text-[var(--color-text-secondary)] hover:text-white"
                     >
                         {getLanguageById(language)?.name || 'C++'}
                         <ChevronUp className='w-4 rotate-180 opacity-50' />
@@ -97,13 +97,13 @@ export default function EditorToolbar({
                     {isLangOpen && langRect && createPortal(
                         <>
                             <div className="fixed inset-0" style={{ zIndex: 2147482999 }} onClick={() => setIsLangOpen(false)} />
-                            <div className="ui-compact fixed w-44 bg-[#282828] border border-white/10 rounded shadow-2xl py-1.5 max-h-80 overflow-y-auto"
-                                style={{ zIndex: 2147483000, top: langRect.bottom + 4, left: langRect.left, backgroundColor: '#282828' }}>
+                            <div className="ui-compact fixed w-44 bg-[#1B1B1B] border border-[var(--color-line)] rounded shadow-2xl py-1.5 max-h-80 overflow-y-auto"
+                                style={{ zIndex: 2147483000, top: langRect.bottom + 4, left: langRect.left, backgroundColor: '#1B1B1B' }}>
                                 {SUPPORTED_LANGUAGES.map(lang => (
                                     <button
                                         key={lang.id}
                                         onClick={() => handleLanguageChange(lang.id)}
-                                        className={`w-full text-left px-3 py-1.5 text-xs leading-5 hover:bg-white/5 hover:text-white transition-colors ${language === lang.id ? 'text-[#E8C15A] bg-white/5' : 'text-[#A0A0A0]'}`}
+                                        className={`w-full text-left px-3 py-1.5 text-xs leading-5 hover:bg-white/[0.08] hover:text-white transition-colors ${language === lang.id ? 'text-[#E8C15A] bg-white/[0.04]' : 'text-[var(--color-text-secondary)]'}`}
                                     >
                                         {lang.name}
                                     </button>
@@ -117,14 +117,14 @@ export default function EditorToolbar({
                 <div className="flex gap-2 sm:gap-3 md:gap-4 items-center">
                     <span className="hidden md:inline-flex">
                     <Tooltip content="Bookmark" position="bottom">
-                        <Bookmark className='w-4 text-white/40 hover:text-white cursor-pointer transition-colors' />
+                        <Bookmark className='w-4 text-[var(--color-text-secondary)] hover:text-white cursor-pointer transition-colors' />
                     </Tooltip>
                     </span>
                     
                     <Tooltip content={isCopied ? 'Copied!' : 'Copy Code'} position="bottom">
                         {isCopied ? 
                             <Check className='w-4 text-green-500 transition-colors' /> : 
-                            <Copy onClick={handleCopyToClipboard} className='w-4 cursor-pointer text-white/40 hover:text-white transition-colors' />
+                            <Copy onClick={handleCopyToClipboard} className='w-4 cursor-pointer text-[var(--color-text-secondary)] hover:text-white transition-colors' />
                         }
                     </Tooltip>
 
@@ -141,8 +141,8 @@ export default function EditorToolbar({
                     <span className="hidden md:inline-flex">
                     <Tooltip content={isFullScreen ? 'Exit Full Screen' : 'Full screen'} position="bottom">
                         {isFullScreen ?
-                            <Minimize2 onClick={handleExitFullScreen} className='w-4 ml-2 cursor-pointer text-white/40 hover:text-white transition-colors' /> :
-                            <Maximize2 onClick={handleFullScreen} className='w-4 ml-2 cursor-pointer text-white/40 hover:text-white transition-colors' />
+                            <Minimize2 onClick={handleExitFullScreen} className='w-4 ml-2 cursor-pointer text-[var(--color-text-secondary)] hover:text-white transition-colors' /> :
+                            <Maximize2 onClick={handleFullScreen} className='w-4 ml-2 cursor-pointer text-[var(--color-text-secondary)] hover:text-white transition-colors' />
                         }
                     </Tooltip>
                     </span>
@@ -155,10 +155,10 @@ export default function EditorToolbar({
                                 onClick={onRunTests}
                                 disabled={submitting}
                                 aria-label="Run tests"
-                                className={`h-8 px-2 sm:px-3 flex items-center gap-1.5 rounded-lg border text-xs font-semibold transition-all ${
+                                className={`h-8 px-2 sm:px-3 flex items-center gap-1.5 rounded-lg border text-xs font-medium transition-all ${
                                     isRunningTests
                                         ? 'bg-[#E8C15A]/15 border-[#E8C15A]/40 text-[#E8C15A]'
-                                        : 'bg-white/[0.06] border-white/10 text-white/80 active:bg-white/10 disabled:opacity-50'
+                                        : 'bg-white/[0.08] border-[var(--color-line)] text-white active:bg-white/[0.08] disabled:opacity-50'
                                 }`}
                             >
                                 {isRunningTests ? (
@@ -174,10 +174,10 @@ export default function EditorToolbar({
                             onClick={handleSubmitClick}
                             disabled={submitting}
                             aria-label="Submit to Codeforces"
-                            className={`h-8 px-2.5 sm:px-3 flex items-center gap-1.5 rounded-lg text-xs font-bold transition-all ${
+                            className={`h-8 px-2.5 sm:px-3 flex items-center gap-1.5 rounded-lg text-xs font-medium transition-all ${
                                 isSubmittingCF
                                     ? 'bg-[#E8C15A]/80 text-black cursor-wait'
-                                    : 'bg-[#E8C15A] text-black active:bg-[#F0D06A] disabled:opacity-50'
+                                    : 'bg-[var(--color-action)] text-black active:bg-[var(--color-action)] disabled:opacity-50'
                             }`}
                         >
                             {isSubmittingCF ? (

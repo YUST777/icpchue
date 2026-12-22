@@ -8,7 +8,7 @@ const LEVEL0_MONTHLY_START = '2026-10-01';
 const CAIRO = 'Africa/Cairo';
 
 export interface PodiumEntry {
-    rank: 1 | 2 | 3;
+    rank: number;
     userId: number;
     username: string;
     studentId: string | null;
@@ -19,7 +19,8 @@ export interface MonthlyPodium {
     month: string;       // YYYY-MM
     label: string;       // October 2026
     complete: boolean;   // false while the month is still running
-    top: PodiumEntry[];
+    /** Everyone who solved something that month, best first. The first three are the podium. */
+    ranking: PodiumEntry[];
 }
 
 function monthLabel(month: string): string {
@@ -28,7 +29,7 @@ function monthLabel(month: string): string {
 }
 
 /**
- * The three students who solved the most distinct problems in each month, among the
+ * Everyone ranked by the distinct problems they solved in each month, among the
  * Level 0 cohort (everyone not on a Level 1 team). Finished months also award a podium badge.
  */
 export async function getLevel0MonthlyPodiums(): Promise<MonthlyPodium[]> {
@@ -65,12 +66,11 @@ export async function getLevel0MonthlyPodiums(): Promise<MonthlyPodium[]> {
     for (const row of result.rows) {
         if (LEVEL_2_USER_IDS.has(Number(row.id))) continue;
         const list = byMonth.get(row.month) ?? [];
-        if (list.length >= 3) continue;
         const isPublic = row.profile_visibility !== 'private' && row.show_public_profile !== false;
         const studentId = isPublic ? publicStudentId(row.email, row.student_id) : null;
         const raw = decryptName(row.name);
         list.push({
-            rank: (list.length + 1) as 1 | 2 | 3,
+            rank: list.length + 1,
             userId: Number(row.id),
             username: raw ? formatDisplayName(raw) : 'Member',
             studentId,
@@ -79,17 +79,17 @@ export async function getLevel0MonthlyPodiums(): Promise<MonthlyPodium[]> {
         byMonth.set(row.month, list);
     }
 
-    const podiums: MonthlyPodium[] = [...byMonth.entries()].map(([month, top]) => ({
+    const podiums: MonthlyPodium[] = [...byMonth.entries()].map(([month, ranking]) => ({
         month,
         label: monthLabel(month),
         complete: month < currentMonth,
-        top,
+        ranking,
     })).sort((a, b) => b.month.localeCompare(a.month));
 
     // Finished months award their podium badges (idempotent).
     for (const podium of podiums) {
         if (!podium.complete) continue;
-        for (const entry of podium.top) await grantAchievement(entry.userId, `podium-${podium.month}-${entry.rank}`);
+        for (const entry of podium.ranking.slice(0, 3)) await grantAchievement(entry.userId, `podium-${podium.month}-${entry.rank}`);
     }
     return podiums;
 }

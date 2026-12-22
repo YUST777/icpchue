@@ -54,16 +54,16 @@ function BadgeCard({
         <li
             id={`badge-${id}`}
             title={description}
-            className={`relative rounded-xl border p-3 flex flex-col items-center text-center transition-[color,background-color,border-color,opacity,transform] duration-500 ${
+            className={`relative rounded-[9px] border p-3 flex flex-col items-center text-center transition-[color,background-color,border-color,opacity,transform] duration-500 ${
                 isHighlighted
-                    ? 'border-[#E8C15A] scale-[1.02] bg-gradient-to-b from-[#1c1a13] to-[#151412] z-50'
+                    ? 'border-[#E8C15A] scale-[1.02] bg-gradient-to-b from-[#1B1B1B] to-[#111111] z-50'
                     : unlocked
-                    ? 'border-white/[0.1] bg-[#121214] z-0'
-                    : 'border-white/[0.05] bg-white/[0.02] z-0'
+                    ? 'border-[var(--color-line)] bg-[var(--color-surface)] z-0'
+                    : 'border-[var(--color-line)] bg-white/[0.04] z-0'
             }`}
         >
             {isHighlighted && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-50 px-3 py-0.5 rounded-full bg-[#E8C15A] text-black text-[10px] font-semibold flex items-center gap-1.5 whitespace-nowrap">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-50 px-3 py-0.5 rounded-full bg-[#E8C15A] text-black text-[10px] font-medium flex items-center gap-1.5 whitespace-nowrap">
                     <span>Unlocked</span>
                 </div>
             )}
@@ -72,7 +72,7 @@ function BadgeCard({
                 onClick={onOpen}
                 title="How to get this achievement"
                 aria-label={`How to get ${title}`}
-                className="absolute top-2.5 right-2.5 z-10 p-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-white/50 hover:text-[#E8C15A] hover:border-[#E8C15A]/40 hover:bg-white/[0.1] transition-[color,background-color,border-color,opacity,transform] cursor-pointer"
+                className="absolute top-2.5 right-2.5 z-10 p-1.5 rounded-lg bg-white/[0.04] border border-[var(--color-line)] text-[var(--color-text-secondary)] hover:text-[#E8C15A] hover:border-[#E8C15A]/40 hover:bg-white/[0.12] transition-[color,background-color,border-color,opacity,transform] cursor-pointer"
             >
                 <Info size={14} />
             </button>
@@ -88,26 +88,26 @@ function BadgeCard({
                 />
                 {!unlocked && (
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <Lock className="w-6 h-6 text-white/60 drop-shadow" />
+                        <Lock className="w-6 h-6 text-[var(--color-text-secondary)] drop-shadow" />
                     </div>
                 )}
             </div>
-            <h3 className={`text-sm font-medium leading-tight ${unlocked ? 'text-white' : 'text-white/40'}`}>
+            <h3 className={`text-sm font-medium leading-tight ${unlocked ? 'text-white' : 'text-[var(--color-text-secondary)]'}`}>
                 {title}
             </h3>
-            <p className={`text-[11px] mt-1 leading-snug line-clamp-2 ${unlocked ? 'text-white/45' : 'text-white/25'}`}>
+            <p className={`text-[11px] mt-1 leading-snug line-clamp-2 ${unlocked ? 'text-[var(--color-text-secondary)]' : 'text-[var(--color-text-secondary)]'}`}>
                 {description}
             </p>
             {(() => {
                 const shown = share != null ? rarityFromShare(share) : rarity;
                 return (
-                    <span className={`mt-2 text-[10px] capitalize ${unlocked ? RARITY_TEXT[shown] : 'text-white/30'}`}>
-                        {shown}{share != null && <span className="text-white/35"> · {shareLabel(share)} of members</span>}
+                    <span className={`mt-2 text-[10px] capitalize ${unlocked ? RARITY_TEXT[shown] : 'text-[var(--color-text-secondary)]'}`}>
+                        {shown}{share != null && <span className="text-[var(--color-text-secondary)]"> · {shareLabel(share)} of members</span>}
                     </span>
                 );
             })()}
             {unlocked && serial != null && (
-                <span className="mt-1 font-mono text-[10px] tracking-wider text-white/35">
+                <span className="mt-1 font-mono text-[10px] tracking-wider text-[var(--color-text-secondary)]">
                     #{String(serial).padStart(4, '0')}
                 </span>
             )}
@@ -260,9 +260,9 @@ function AchievementsContent() {
                     <div className="flex-1">
                         <div className="flex items-center justify-between mb-2">
                             <h2 className="ui-page-title">My achievements</h2>
-                            <span className="text-sm text-[#A0A0A0]">{unlockedCount} / {achievements.length} Unlocked</span>
+                            <span className="text-sm text-[var(--color-text-secondary)]">{unlockedCount} / {achievements.length} Unlocked</span>
                         </div>
-                        <div className="w-full h-2.5 bg-[#1a1a1a] rounded-full overflow-hidden border border-white/5">
+                        <div className="w-full h-2.5 bg-[var(--color-raised)] rounded-full overflow-hidden border border-[var(--color-line)]">
                             <div
                                 className="h-full bg-[#E8C15A] transition-[color,background-color,border-color,opacity,transform] duration-1000 ease-out"
                                 style={{ width: `${animatedProgress}%` }}
@@ -279,8 +279,8 @@ function AchievementsContent() {
                         return (
                             <div key={group} className={`relative transition-[color,background-color,border-color,opacity,transform] overflow-visible ${items.some(a => highlightedBadgeId === a.id) ? 'z-40' : 'z-0'}`}>
                                 <div className="flex items-baseline justify-between mb-3">
-                                    <h2 className="text-sm font-semibold text-white">{group}</h2>
-                                    <span className="text-xs text-white/40 tabular-nums">{items.filter(a => a.unlocked).length}/{items.length}</span>
+                                    <h2 className="text-sm font-medium text-white">{group}</h2>
+                                    <span className="text-xs text-[var(--color-text-secondary)] tabular-nums">{items.filter(a => a.unlocked).length}/{items.length}</span>
                                 </div>
                                 <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 p-1 -m-1 overflow-visible">
                                     {items.map(achievement => (
@@ -305,7 +305,7 @@ function AchievementsContent() {
 
 function BadgeCardSkeleton() {
     return (
-        <li className="rounded-xl border border-white/10 bg-[#121214] p-3 flex flex-col items-center text-center justify-between min-h-[190px]">
+        <li className="rounded-[9px] border border-[var(--color-line)] bg-[var(--color-surface)] p-3 flex flex-col items-center text-center justify-between min-h-[190px]">
             <Skeleton className="w-20 h-20 rounded-full my-2" />
             <div className="w-full flex flex-col items-center space-y-1.5 mt-auto">
                 <Skeleton className="h-4 w-24 rounded" />

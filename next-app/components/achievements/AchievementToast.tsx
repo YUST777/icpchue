@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -18,7 +18,7 @@ const TIER_RANK = { common: 0, rare: 1, legendary: 2 } as const;
 const POLL_MS = 300000; // 5 minutes (updates immediately on solve events & page navigations)
 
 const TIER_STYLE = {
-    common: { label: 'text-white/60', ring: 'rgba(255,255,255,0.25)', glow: 'bg-white/20' },
+    common: { label: 'text-[var(--color-text-secondary)]', ring: 'rgba(255,255,255,0.25)', glow: 'bg-white/20' },
     rare: { label: 'text-sky-300', ring: 'rgba(56,189,248,0.45)', glow: 'bg-sky-400/30' },
     legendary: { label: 'text-[#E8C15A]', ring: 'rgba(232,193,90,0.6)', glow: 'bg-[#E8C15A]/40' },
 } as const;
@@ -32,9 +32,12 @@ export default function AchievementToast() {
     const { isAuthenticated, loading } = useAuth();
     const onAuthPage = pathname ? AUTH_PAGES.includes(pathname) : false;
     const { unseenAchievements, markAsSeen, refetch } = useAchievements(isAuthenticated && !loading && !onAuthPage);
+    const prevPathRef = useRef<string | null>(pathname);
 
-    // Badges are earned while solving, so look for new ones after every page change.
+    // Badges are earned while solving, so look for new ones on subsequent route changes (not initial mount).
     useEffect(() => {
+        if (prevPathRef.current === pathname) return;
+        prevPathRef.current = pathname;
         if (isAuthenticated && !loading && !onAuthPage) refetch();
     }, [pathname, isAuthenticated, loading, onAuthPage, refetch]);
 
@@ -43,7 +46,7 @@ export default function AchievementToast() {
         if (!isAuthenticated || loading || onAuthPage) return;
         let known = '';
         let stopped = false;
-        let lastRun = 0;
+        let lastRun = Date.now();
         const check = async () => {
             if (stopped || document.visibilityState !== 'visible') return;
             lastRun = Date.now();
@@ -56,11 +59,10 @@ export default function AchievementToast() {
                 known = sig;
             } catch { /* try again on the next tick */ }
         };
-        void check();
         const timer = setInterval(check, POLL_MS);
         const onVisible = () => {
-            // Throttle focus refetches to at most once per minute
-            if (document.visibilityState === 'visible' && Date.now() - lastRun > 60000) {
+            // Throttle focus/visibility refetches to at most once per POLL_MS (5 minutes)
+            if (document.visibilityState === 'visible' && Date.now() - lastRun > POLL_MS) {
                 void check();
             }
         };
@@ -107,7 +109,7 @@ function DigestCard({ achievements, onSeen }: { achievements: Achievement[]; onS
 
     const tier = TIER_STYLE[top.tier];
     return (
-        <div className={`pointer-events-auto relative overflow-hidden rounded-2xl border border-white/[0.1] bg-[#121214]/95 shadow-[0_12px_40px_rgba(0,0,0,0.6)] ${leaving ? 'achievement-toast-out' : 'achievement-toast-in'}`}>
+        <div className={`pointer-events-auto relative overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-[var(--color-surface)]/95 shadow-[0_12px_40px_rgba(0,0,0,0.6)] ${leaving ? 'achievement-toast-out' : 'achievement-toast-in'}`}>
             <div className="relative flex items-center gap-3 p-3 pr-9">
                 <div className="flex shrink-0 -space-x-4">
                     {metas.slice(0, 4).map((m, i) => (
@@ -118,11 +120,11 @@ function DigestCard({ achievements, onSeen }: { achievements: Achievement[]; onS
                 </div>
                 <Link href="/dashboard/achievements" onClick={dismiss} className="min-w-0 flex-1">
                     <div className={`text-[10px] font-mono tracking-[0.18em] ${tier.label}`}>Achievements unlocked</div>
-                    <div className="mt-0.5 text-sm font-semibold text-white leading-tight">{achievements.length} new badges</div>
-                    <div className="text-xs text-white/50 truncate">{metas.slice(0, 3).map(m => m.name).join(', ')}{metas.length > 3 ? ` +${metas.length - 3}` : ''}</div>
+                    <div className="mt-0.5 text-sm font-medium text-white leading-tight">{achievements.length} new badges</div>
+                    <div className="text-xs text-[var(--color-text-secondary)] truncate">{metas.slice(0, 3).map(m => m.name).join(', ')}{metas.length > 3 ? ` +${metas.length - 3}` : ''}</div>
                 </Link>
                 <button type="button" onClick={dismiss} aria-label="Close"
-                    className="absolute top-2 right-2 p-1 rounded-md text-white/30 hover:text-white hover:bg-white/5 cursor-pointer">
+                    className="absolute top-2 right-2 p-1 rounded-md text-[var(--color-text-secondary)] hover:text-white hover:bg-white/[0.08] cursor-pointer">
                     <X size={14} />
                 </button>
             </div>
@@ -153,23 +155,23 @@ function ToastCard({ achievement: current, onSeen }: { achievement: Achievement;
 
     return (
             <div
-                className={`pointer-events-auto relative overflow-hidden rounded-2xl border border-white/[0.1] bg-[#121214]/95 shadow-[0_12px_40px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] ${leaving ? 'achievement-toast-out' : 'achievement-toast-in'}`}>
+                className={`pointer-events-auto relative overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-[var(--color-surface)]/95 shadow-[0_12px_40px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] ${leaving ? 'achievement-toast-out' : 'achievement-toast-in'}`}>
                 <div className="relative flex items-center gap-3 sm:gap-4 p-3 sm:p-3.5 pr-9 sm:pr-10">
                     <div className="relative h-[52px] w-[52px] sm:h-[72px] sm:w-[72px] shrink-0">
                         <div className="absolute inset-0 rounded-full blur-md achievement-badge-glow" style={{ background: `radial-gradient(circle, ${tier.ring}, transparent 70%)` }} aria-hidden />
                         <Image src={meta.imageSrc} alt="" fill sizes="72px" className="object-contain achievement-badge-pop" />
                     </div>
-                    <Link href="/dashboard/profile" onClick={dismiss} className="min-w-0 flex-1">
+                    <Link href="/dashboard" onClick={dismiss} className="min-w-0 flex-1">
                         <div className={`text-[10px] font-mono tracking-[0.18em] ${tier.label}`}>Achievement unlocked</div>
-                        <div className="mt-1 text-[15px] font-semibold text-white leading-tight truncate">{meta.name}</div>
-                        <div className="mt-0.5 text-xs text-white/50 leading-snug line-clamp-1 sm:line-clamp-2">{meta.desc}</div>
+                        <div className="mt-1 text-[15px] font-medium text-white leading-tight truncate">{meta.name}</div>
+                        <div className="mt-0.5 text-xs text-[var(--color-text-secondary)] leading-snug line-clamp-1 sm:line-clamp-2">{meta.desc}</div>
                     </Link>
                     <button type="button" onClick={dismiss} aria-label="Close"
-                        className="absolute top-2.5 right-2.5 p-1 rounded-md text-white/30 hover:text-white hover:bg-white/5 cursor-pointer">
+                        className="absolute top-2.5 right-2.5 p-1 rounded-md text-[var(--color-text-secondary)] hover:text-white hover:bg-white/[0.08] cursor-pointer">
                         <X size={14} />
                     </button>
                 </div>
-                <div className="h-0.5 bg-white/[0.06]">
+                <div className="h-0.5 bg-white/[0.08]">
                     <div className="h-full bg-[#E8C15A] achievement-toast-timer" style={{ animationDuration: `${SHOW_MS}ms` }} />
                 </div>
             </div>

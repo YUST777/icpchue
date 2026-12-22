@@ -134,22 +134,22 @@ export default function SubmissionDetailModal({
             />
 
             {/* Modal */}
-            <div className="relative bg-[#1a1a1b] border border-white/10 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div className="relative bg-[#1B1B1B] border border-[var(--color-line)] rounded-[12px] w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
                 
                 {/* Header */}
-                <div className="p-4 border-b border-white/5 flex items-center justify-between bg-[#1e1e1f]">
+                <div className="p-4 border-b border-[var(--color-line)] flex items-center justify-between bg-[#1B1B1B]">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-white/5">
+                        <div className="p-2 rounded-lg bg-white/[0.04]">
                             <RotateCcw size={18} className="text-[#E8C15A]" />
                         </div>
                         <div>
-                            <h3 className="text-sm font-bold text-white">Submission Detail</h3>
-                            <p className="text-[10px] text-[#888] font-mono">ID: #{submission?.cfSubmissionId || submissionId}</p>
+                            <h3 className="text-sm font-medium text-white">Submission Detail</h3>
+                            <p className="text-[10px] text-[var(--color-text-muted)] font-mono">ID: #{submission?.cfSubmissionId || submissionId}</p>
                         </div>
                     </div>
                     <button 
                         onClick={onClose}
-                        className="p-2 hover:bg-white/5 rounded-lg transition-colors text-[#888] hover:text-white"
+                        className="p-2 hover:bg-white/[0.08] rounded-lg transition-colors text-[var(--color-text-muted)] hover:text-white"
                     >
                         <X size={20} />
                     </button>
@@ -161,7 +161,7 @@ export default function SubmissionDetailModal({
                         <div className="space-y-6">
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                 {[0, 1, 2, 3].map((i) => (
-                                    <div key={i} className="p-3 bg-white/5 rounded-xl border border-white/5 space-y-2">
+                                    <div key={i} className="p-3 bg-white/[0.04] rounded-[9px] border border-[var(--color-line)] space-y-2">
                                         <Skeleton className="h-3 w-12" />
                                         <Skeleton className="h-4 w-16" />
                                     </div>
@@ -172,56 +172,56 @@ export default function SubmissionDetailModal({
                                     <Skeleton className="h-3 w-24" />
                                     <Skeleton className="h-8 w-16 rounded-lg" />
                                 </div>
-                                <Skeleton className="h-[300px] w-full rounded-xl" />
+                                <Skeleton className="h-[300px] w-full rounded-[9px]" />
                             </div>
                         </div>
                     ) : submission ? (
                         <div className="space-y-6">
                             {/* Summary Stats */}
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                <div className="p-3 bg-white/5 rounded-xl border border-white/5">
-                                    <div className="flex items-center gap-2 mb-1 text-[#888]">
+                                <div className="p-3 bg-white/[0.04] rounded-[9px] border border-[var(--color-line)]">
+                                    <div className="flex items-center gap-2 mb-1 text-[var(--color-text-muted)]">
                                         <Tag size={12} />
-                                        <span className="text-[10px] uppercase font-bold tracking-wider">Verdict</span>
+                                        <span className="text-[10px] uppercase font-medium tracking-wider">Verdict</span>
                                     </div>
-                                    <p className={`text-sm font-bold ${
+                                    <p className={`text-sm font-medium ${
                                         submission.verdict === 'Accepted' || submission.verdict === 'OK' 
-                                        ? 'text-[#2cbb5d]' : 'text-[#ef4743]'
+                                        ? 'text-[#4ADE80]' : 'text-[#FF7A66]'
                                     }`}>
                                         {submission.verdict}
                                     </p>
                                 </div>
-                                <div className="p-3 bg-white/5 rounded-xl border border-white/5">
-                                    <div className="flex items-center gap-2 mb-1 text-[#888]">
+                                <div className="p-3 bg-white/[0.04] rounded-[9px] border border-[var(--color-line)]">
+                                    <div className="flex items-center gap-2 mb-1 text-[var(--color-text-muted)]">
                                         <Clock size={12} />
-                                        <span className="text-[10px] uppercase font-bold tracking-wider">Time</span>
+                                        <span className="text-[10px] uppercase font-medium tracking-wider">Time</span>
                                     </div>
-                                    <p className="text-sm font-bold text-white">{submission.timeMs} ms</p>
+                                    <p className="text-sm font-medium text-white">{submission.timeMs} ms</p>
                                 </div>
-                                <div className="p-3 bg-white/5 rounded-xl border border-white/5">
-                                    <div className="flex items-center gap-2 mb-1 text-[#888]">
+                                <div className="p-3 bg-white/[0.04] rounded-[9px] border border-[var(--color-line)]">
+                                    <div className="flex items-center gap-2 mb-1 text-[var(--color-text-muted)]">
                                         <MemoryStick size={12} />
-                                        <span className="text-[10px] uppercase font-bold tracking-wider">Memory</span>
+                                        <span className="text-[10px] uppercase font-medium tracking-wider">Memory</span>
                                     </div>
-                                    <p className="text-sm font-bold text-white">{submission.memoryKb} KB</p>
+                                    <p className="text-sm font-medium text-white">{submission.memoryKb} KB</p>
                                 </div>
-                                <div className="p-3 bg-white/5 rounded-xl border border-white/5">
-                                    <div className="flex items-center gap-2 mb-1 text-[#888]">
+                                <div className="p-3 bg-white/[0.04] rounded-[9px] border border-[var(--color-line)]">
+                                    <div className="flex items-center gap-2 mb-1 text-[var(--color-text-muted)]">
                                         <div className="w-3 h-3 rounded-full border border-white/40" />
-                                        <span className="text-[10px] uppercase font-bold tracking-wider">Language</span>
+                                        <span className="text-[10px] uppercase font-medium tracking-wider">Language</span>
                                     </div>
-                                    <p className="text-sm font-bold text-white truncate">{submission.language}</p>
+                                    <p className="text-sm font-medium text-white truncate">{submission.language}</p>
                                 </div>
                             </div>
 
                             {/* Source Code */}
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold text-[#888] uppercase tracking-wider">Source Code</span>
+                                    <span className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Source Code</span>
                                     <div className="flex items-center gap-2">
                                         <button 
                                             onClick={handleCopy}
-                                            className="flex items-center gap-1.5 px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-xs transition-all active:scale-95"
+                                            className="flex items-center gap-1.5 px-3 py-1.5 bg-white/[0.04] hover:bg-white/[0.12] border border-[var(--color-line)] rounded-lg text-xs transition-all active:scale-95"
                                         >
                                             {copied ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
                                             {copied ? 'Copied!' : 'Copy'}
@@ -242,7 +242,7 @@ export default function SubmissionDetailModal({
                                     </div>
                                 </div>
                                 <div className="relative group">
-                                    <pre className="p-4 bg-[#111] rounded-xl border border-white/5 text-[11px] font-mono leading-relaxed overflow-x-auto max-h-[400px] custom-scrollbar text-gray-300">
+                                    <pre className="p-4 bg-[var(--color-surface)] rounded-[9px] border border-[var(--color-line)] text-[11px] font-mono leading-relaxed overflow-x-auto max-h-[400px] custom-scrollbar text-gray-300">
                                         <code>{submission.sourceCode || (sourceLoading
                                             ? '// Loading source from Codeforces…'
                                             : `// ${sourceError || 'Source code is unavailable. Open “CF Original” to view it on Codeforces.'}`)}</code>
@@ -251,17 +251,17 @@ export default function SubmissionDetailModal({
                             </div>
                         </div>
                     ) : (
-                        <div className="py-20 text-center text-[#888] text-sm italic">
+                        <div className="py-20 text-center text-[var(--color-text-muted)] text-sm italic">
                             Could not load submission details.
                         </div>
                     )}
                 </div>
 
                 {/* Footer Actions */}
-                <div className="p-4 border-t border-white/5 bg-[#1e1e1f] flex gap-3">
+                <div className="p-4 border-t border-[var(--color-line)] bg-[#1B1B1B] flex gap-3">
                     <button 
                         onClick={onClose}
-                        className="flex-1 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-sm font-medium transition-colors"
+                        className="flex-1 py-2.5 bg-white/[0.04] hover:bg-white/[0.12] border border-[var(--color-line)] rounded-[9px] text-sm font-medium transition-colors"
                     >
                         Close
                     </button>
@@ -273,7 +273,7 @@ export default function SubmissionDetailModal({
                             }
                         }}
                         disabled={!submission?.sourceCode}
-                        className="flex-[2] py-2.5 bg-gradient-to-r from-[#E8C15A] to-[#D4A017] hover:from-[#D4A017] hover:to-[#D4A017] text-black font-bold rounded-xl text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-[#E8C15A]/10"
+                        className="flex-[2] py-2.5 bg-[var(--color-action)] hover:bg-[var(--color-action-hover)] text-black font-medium rounded-[9px] text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         Restore to Editor
                     </button>

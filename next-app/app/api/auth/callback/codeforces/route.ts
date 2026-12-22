@@ -120,7 +120,7 @@ export async function GET(req: NextRequest) {
             await invalidateCache('leaderboard:codeforces');
             await invalidateCache('leaderboard:sheets:public');
 
-            const completionUrl = new URL('/dashboard/profile', siteUrl);
+            const completionUrl = new URL('/dashboard', siteUrl);
             return NextResponse.redirect(completionUrl);
         } else {
             // CASE B: User is NOT logged in -> ATTEMPT SIGN IN via Codeforces handle
