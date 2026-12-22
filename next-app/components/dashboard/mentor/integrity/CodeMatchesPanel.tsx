@@ -3,6 +3,7 @@ export interface StudentIntegrity {
     verdict: 'likely' | 'suspicious' | 'clean';
     matches: unknown[];
     traps: unknown[];
+    commentFlags?: unknown[];
 }
 
 export function CodeMatchesPanel(_props: {

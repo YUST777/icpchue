@@ -5,6 +5,7 @@ on:
     paths:
       - 'next-app/app/api/auth/**'
       - 'next-app/app/apply/**'
+      - 'next-app/components/**'
       - 'next-app/scripts/test-otp-contract.mjs'
       - 'next-app/scripts/otp-smoke.mjs'
       - 'next-app/package.json'
@@ -15,6 +16,7 @@ on:
     paths:
       - 'next-app/app/api/auth/**'
       - 'next-app/app/apply/**'
+      - 'next-app/components/**'
       - 'next-app/scripts/test-otp-contract.mjs'
       - 'next-app/scripts/otp-smoke.mjs'
       - 'next-app/package.json'
