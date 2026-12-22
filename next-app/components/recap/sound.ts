@@ -63,7 +63,7 @@ export function createScore(ac: BaseAudioContext) {
     const beat = (step: number, at: number, level: number) => {
         const chord = CHORDS[Math.floor(step / 16) % 4], s = step % 16;
         if (s === 0) for (const n of chord.slice(1)) for (const bend of [-9, 9]) tone(at, n, STEP * 18, level ? 0.045 : 0.085, { type: 'sawtooth', cut: 800 + level * 350, bend, rise: 0.5, into: music, hall: true });
-        if (level === 0 && s % 8 === 4) tone(at, chord[3] + 12, 2, 0.14, { into: music, hall: true, delay: true });
+        if (level === 0 && s % 8 === 0) tone(at, chord[3] + 12, 2, 0.14, { into: music, hall: true, delay: true });
         if (level >= 1 && s % 2 === 0) tone(at, chord[0] + (s === 14 ? 12 : 0), STEP * 1.9, 0.3, { type: 'sawtooth', cut: 260 + level * 70, into: music });
         if (level >= 2) tone(at, chord[1 + [0, 2, 1, 3, 2, 1, 3, 2][s % 8]] + (s % 4 === 3 ? 24 : 12), 0.22, s % 4 ? 0.05 : 0.075, { type: 'square', cut: 1500 + level * 500, into: music, delay: s % 4 === 0 });
         if (level >= 3) {

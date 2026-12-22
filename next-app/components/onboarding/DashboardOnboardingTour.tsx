@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef } from 'react';
 import { driver, type DriveStep } from 'driver.js';
 import 'driver.js/dist/driver.css';
@@ -18,6 +19,7 @@ const en = (text: string) => `<bdi dir="ltr">${text}</bdi>`;
 
 /** The guided tour of the dashboard. It starts by itself on the profile the first time, or when the welcome asks for it. */
 export default function DashboardOnboardingTour({ delay = 1500 }: { delay?: number }) {
+    const router = useRouter();
     const running = useRef<ReturnType<typeof driver>>(undefined);
     const here = useRef(false);
     const startTour = useCallback(async () => {
@@ -55,11 +57,17 @@ export default function DashboardOnboardingTour({ delay = 1500 }: { delay?: numb
             popoverClass: 'icpchue-dashboard-tour-popover',
             steps,
             onDestroyed: () => markSeen(TOUR_KEY),
+            // Opening the recap without a full page load lets its music start by itself
+            onPopoverRender: ({ description }) => description.querySelector('a')?.addEventListener('click', (e) => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+                e.preventDefault();
+                router.push('/recap');
+            }),
         });
 
         running.current = driverInstance;
         driverInstance.drive();
-    }, []);
+    }, [router]);
 
     useEffect(() => {
         here.current = true;

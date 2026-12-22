@@ -136,6 +136,13 @@ function useSound(scene: SceneName | undefined, at: number, recap: Year | null |
         events.forEach((e) => window.addEventListener(e, wake));
         return () => events.forEach((e) => window.removeEventListener(e, wake));
     }, [awake]);
+    // Before the player's effect: it starts on the scene kept here, and arriving from another page both run in the same moment
+    useEffect(() => {
+        const before = now.current;
+        if (before.scene === scene && before.at === at) return;
+        now.current = { scene, at, reveal, since: performance.now() };
+        if (scene && recap && before.scene) player.current?.show(scene, recap, at > before.at, reveal);
+    }, [scene, at, recap, reveal]);
     const ready = on && awake && !!recap && !!scene;
     useEffect(() => {
         if (!ready || !recap || !now.current.scene) return;
@@ -144,12 +151,6 @@ function useSound(scene: SceneName | undefined, at: number, recap: Year | null |
         if (now.current.at) sound?.show(now.current.scene, recap, true, Math.max(0, now.current.reveal - (performance.now() - now.current.since) / 1000));
         return () => { player.current = null; sound?.stop(); };
     }, [ready, recap]);
-    useEffect(() => {
-        const before = now.current;
-        if (before.scene === scene && before.at === at) return;
-        now.current = { scene, at, reveal, since: performance.now() };
-        if (scene && recap && before.scene) player.current?.show(scene, recap, at > before.at, reveal);
-    }, [scene, at, recap, reveal]);
     const toggle = () => { try { localStorage.setItem(SOUND, on ? 'off' : 'on'); } catch { /* it is only for this visit then */ } setOn(!on); };
     return { on, toggle };
 }
