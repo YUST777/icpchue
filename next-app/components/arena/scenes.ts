@@ -99,3 +99,77 @@ export const PRIZE: Record<Prize, (g: G, t: number, family: string) => void> = {
     shield: (g, _t, family) => at(g, 0, 0, 1.08, () => shield(g, family)),
     crown: (g, t) => at(g, 0, 18 + Math.sin(t * 2) * 4, 1.15, () => crown(g)),
 };
+
+/** A heart around (0, 0), about 40 wide. */
+function heart(g: G, x: number, y: number, size: number, style: string) {
+    at(g, x, y, size, () => {
+        g.beginPath(); g.moveTo(0, 18);
+        g.bezierCurveTo(-36, -4, -20, -32, 0, -12); g.bezierCurveTo(20, -32, 36, -4, 0, 18);
+        g.closePath(); g.fillStyle = style; g.fill();
+    });
+}
+const ease = (v: number) => { const k = Math.min(1, Math.max(0, v)); return 1 - (1 - k) ** 3; };
+const word = (g: G, family: string, text: string, x: number, y: number, size: number, style: string) => { g.font = `800 ${size}px ${family}`; g.fillStyle = style; g.fillText(text, x, y); };
+
+const ALL = 5;
+/** On a phone the characters are too big for five small hearts or three prizes next to each other. */
+const narrow = (W: number) => W < 760;
+/** Both sides with their hearts over them. `mine` and `theirs` tell what is left, and a lost heart falls. */
+function duel(g: G, t: number, W: number, family: string, cast: Cast, left: { mine: number; theirs: number }, fell: { mine: number; theirs: number }) {
+    const far = Math.min(W * 0.25, 240), beat = Math.max(0, 1 - Math.min(fell.mine, fell.theirs) * 2.2);
+    crowd(g, W, t, true, 6); ring(g, W, 462);
+    for (const side of [-1, 1] as const) {
+        const me = side < 0, ink = me ? gold : blue, hearts = me ? left.mine : left.theirs, since = me ? fell.mine : fell.theirs, x = W / 2 + side * (far - beat * 34);
+        disc(g, '#000', x, 390, 84, 170); disc(g, ink(140), x, 543, 95, 16);
+        if (hearts) fighter(g, x, 546, 0.62, me, t, true, me ? cast.mine : cast.theirs ?? 'short', beat * 0.5);
+        // Down on the floor
+        else at(g, x, 520, 0.62, () => { g.translate(0, -FEET / 2); person(g, me ? cast.mine : cast.theirs ?? 'short', 1.5, me, false); }, side * -Math.PI / 2);
+        if (narrow(W)) {
+            const hx = W / 2 + side * W * 0.25, k = since < 1.1 ? 1 + (1 - since / 1.1) * 0.35 : 1;
+            heart(g, hx - 52, 76, 2.5 * k, ink(hearts ? 250 : 70)); word(g, family, String(hearts), hx + 50, 78, 112, ink(hearts ? 250 : 110));
+            continue;
+        }
+        for (let i = 0; i < ALL; i++) {
+            const hx = W / 2 + side * (far + (i - (ALL - 1) / 2) * 58), size = 1.25;
+            disc(g, '#000', hx, 74, 34, 34);
+            heart(g, hx, 78, size, i < hearts ? ink(250) : ink(45));
+            if (i === hearts && since < 1.1) heart(g, hx, 78 + since * since * 330, size * (1 - since * 0.4), ink(250 * (1 - since * 0.7)));
+        }
+    }
+    if (beat > 0) for (let i = 0; i < 22; i++) { const a = hash(i, 4) * 6.3, r = 20 + (1 - beat) * 170 * (0.4 + hash(i, 2)); box(g, i % 2 ? gold(240) : silver(230), W / 2 + Math.cos(a) * r, 330 + Math.sin(a) * r * 0.8, 9, 9); }
+}
+
+/** How the arena works, one scene after another. `s` counts the seconds of the scene. Its words are in Trailer.tsx. */
+export const TRAILER: ((g: G, s: number, W: number, family: string, cast: Cast) => void)[] = [
+    // They stand alone, then somebody takes the challenge
+    (g, s, W, family, cast) => {
+        waiting(g, s, W, family, s < 2.4 ? { mine: cast.mine } : { mine: cast.mine, theirs: cast.theirs ?? 'short' });
+        if (s > 2.4) { const k = 1 - ease((s - 2.4) * 2), x = W / 2 + Math.min(W * 0.24, 230); for (let i = 0; k > 0 && i < 26; i++) { const a = hash(i, 7) * 6.3, r = (1 - k) * 230; box(g, blue(240 * k + 15), x + Math.cos(a) * r, 330 + Math.sin(a) * r, 11, 11); } }
+    },
+    // Three solves: yours, theirs, yours
+    (g, s, W, family, cast) => {
+        const hits = [1.2, 3.1, 5].map((at) => s - at), mine = hits[1] > 0 ? 4 : 5, theirs = 5 - Number(hits[0] > 0) - Number(hits[2] > 0);
+        const since = (list: number[]) => Math.min(9, ...list.filter((v) => v > 0));
+        duel(g, s, W, family, cast, { mine, theirs }, { mine: since([hits[1]]), theirs: since([hits[0], hits[2]]) });
+        const i = hits.findLastIndex((v) => v > -0.9);
+        if (i < 0) return;
+        // The solve that hits, over the fighters
+        const up = ease((hits[i] + 0.9) * 2.5), y = 214 - (1 - up) * 40, who = i === 1 ? blue : gold, fit = narrow(W) ? W / 400 : 1;
+        at(g, W / 2, y, fit, () => { box(g, '#000', -190, -52, 380, 104); box(g, who(200), -176, -44, 352, 88); box(g, '#000', -168, -36, 336, 72); word(g, family, i === 1 ? 'THEY SOLVED' : 'YOU SOLVED', 0, 3, 44, who(255 * up)); });
+    },
+    // The last heart
+    (g, s, W, family, cast) => { const done = s - 1.6; duel(g, s, W, family, cast, { mine: 2, theirs: done > 0 ? 0 : 1 }, { mine: 9, theirs: done > 0 ? done : 9 }); },
+    // The three prizes, one after another
+    (g, s, W, family) => {
+        const one = narrow(W), size = one ? 1.35 : Math.min(1.25, W / 960);
+        (['sword', 'shield', 'crown'] as const).forEach((prize, i) => {
+            const k = ease((s - 0.2 - i * (one ? 2.2 : 0.7)) * 1.8), x = one ? W / 2 : W * (1 + i * 2) / 6;
+            if (k <= 0 || (one && i !== Math.min(2, Math.max(0, Math.floor((s - 0.2) / 2.2))))) return;
+            disc(g, blue(34 * k), x, 270, 145 * size, 160 * size);
+            at(g, x, 270 + (1 - k) * 60, size * k, () => PRIZE[prize](g, s, family));
+            const hearts = [5, 10, 25][i];
+            heart(g, x - 52 * size, 508, 1.5 * size, gold(250 * k)); word(g, family, String(hearts), x + 36 * size, 508, 76 * size, gold(250 * k));
+        });
+    },
+    (g, s, W, family, cast) => ended(g, s, W, family, { mine: cast.mine, theirs: cast.theirs ?? 'short' }, 'me', 'NA'),
+];

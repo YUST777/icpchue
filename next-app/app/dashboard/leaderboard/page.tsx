@@ -10,11 +10,12 @@ import { MonthPicker } from '@/components/leaderboard/MonthPicker';
 import { PodiumArt } from '@/components/leaderboard/PodiumArt';
 import { fetchWithCache } from '@/lib/cache/api-cache';
 import { addCacheBust } from '@/lib/cache/cache-version';
+import { countryName } from '@/lib/auth/online';
 import type { MonthlyPodium } from '@/lib/leaderboard/monthly';
 
 const PodiumRewards = dynamic(() => import('@/components/leaderboard/PodiumRewards'), { ssr: false });
 
-type Board = 'monthly' | 'level0' | 'level1' | 'codeforces';
+type Board = 'monthly' | 'level0' | 'level1' | 'codeforces' | 'countries' | 'online';
 interface Row { key: string; name: string; score: number; note?: string; href?: string; me: boolean }
 
 /** The parts of the overall board. The monthly race is apart. */
@@ -23,6 +24,21 @@ const BOARDS: { id: Board; label: string; about: string }[] = [
     { id: 'level1', label: 'Level 1', about: 'Level 1 is the ECPC qualification teams.' },
     { id: 'codeforces', label: 'Codeforces', about: 'Your rating on Codeforces, after your first rated contest.' },
 ];
+/** Online members have boards of their own. `level0` is where everybody's own board opens. */
+const ONLINE_BOARDS: typeof BOARDS = [
+    { id: 'level0', label: 'World', about: 'Everyone who joined with Google, from anywhere.' },
+    { id: 'countries', label: 'Countries', about: 'The solves of everyone from a country, together. Pick yours in the settings.' },
+    { id: 'codeforces', label: 'Codeforces', about: 'Your rating on Codeforces, after your first rated contest.' },
+];
+/** Only the owner and the instructors see this one from the Horus side. */
+const STAFF_BOARD: (typeof BOARDS)[number] = { id: 'online', label: 'Online', about: 'Members who joined with Google. They do not see this side.' };
+
+/** The board with everybody's solves added up by country, best first. */
+function byCountry(rows: Row[], mine?: string): Row[] {
+    const sums = new Map<string, { score: number; people: number }>();
+    for (const { note, score } of rows) if (note) { const c = sums.get(note) ?? { score: 0, people: 0 }; sums.set(note, { score: c.score + score, people: c.people + 1 }); }
+    return [...sums].map(([name, { score, people }]) => ({ key: name, name, score, note: people === 1 ? '1 member' : `${people} members`, me: name === mine })).sort((a, b) => b.score - a.score);
+}
 const PLACE_INK = ['text-[var(--color-accent)]', 'text-[#d3d8e0]', 'text-[#dc9a6a]'];
 
 const muted = 'text-[var(--color-text-secondary)]';
@@ -34,14 +50,14 @@ const handleOf = (value?: string | null) => value?.trim().split('/').filter(Bool
 function useBoard(board: Board | undefined, userId?: number, handle?: string) {
     const [loaded, setLoaded] = useState<{ board: Board; rows: Row[] | null }>();
     useEffect(() => {
-        if (!board || board === 'monthly') return;
+        if (!board || board === 'monthly' || board === 'countries') return;
         let gone = false;
-        const url = board === 'codeforces' ? '/api/leaderboard' : `/api/leaderboard/sheets?level=${board === 'level1' ? 1 : 0}`;
-        fetchWithCache<{ leaderboard?: { userId?: number; username?: string; studentId?: string | null; solvedCount?: number; handle?: string; name?: string; rating?: number }[] }>(board === 'codeforces' ? addCacheBust(url) : url, { credentials: 'include' }, 300)
+        const url = board === 'codeforces' ? '/api/leaderboard' : `/api/leaderboard/sheets?level=${board === 'online' ? 'online' : board === 'level1' ? 1 : 0}`;
+        fetchWithCache<{ leaderboard?: { userId?: number; username?: string; studentId?: string | null; country?: string; solvedCount?: number; handle?: string; name?: string; rating?: number }[] }>(board === 'codeforces' ? addCacheBust(url) : url, { credentials: 'include' }, 300)
             .then(({ leaderboard }) => {
                 const rows = (leaderboard ?? []).map((r): Row => board === 'codeforces'
                     ? { key: r.handle!, name: r.handle!, note: r.name, score: r.rating!, href: `https://codeforces.com/profile/${r.handle}`, me: !!handle && r.handle?.toLowerCase() === handle }
-                    : { key: String(r.userId), name: r.username!, score: r.solvedCount!, href: r.studentId ? `/dashboard/profile/${r.studentId}` : undefined, me: Number(r.userId) === Number(userId) });
+                    : { key: String(r.userId), name: r.username!, note: r.country, score: r.solvedCount!, href: r.studentId ? `/dashboard/profile/${r.studentId}` : undefined, me: Number(r.userId) === Number(userId) });
                 if (!gone) setLoaded({ board, rows });
             })
             .catch(() => { if (!gone) setLoaded({ board, rows: null }); });
@@ -72,7 +88,11 @@ export default function LeaderboardPage() {
     const own: Board | undefined = !first ? (first === null ? 'level0' : undefined) : first.some((r) => r.me) || second === null || (second && !second.some((r) => r.me)) ? 'level0' : second ? 'level1' : undefined;
     const board = picked ?? own;
     const monthly = board === 'monthly';
-    const overall = useBoard(board, user?.id, handle);
+    const listed = useBoard(board, user?.id, handle);
+    const online = !!user?.online;
+    const boards = online ? ONLINE_BOARDS : user?.role === 'owner' || user?.role === 'instructor' ? [...BOARDS, STAFF_BOARD] : BOARDS;
+    const countries = board === 'countries';
+    const overall = countries ? first && byCountry(first, countryName(user?.country)) : listed;
 
     useEffect(() => {
         let gone = false;
@@ -85,8 +105,8 @@ export default function LeaderboardPage() {
     const rated = board === 'codeforces';
 
     const race = monthly ? months?.find((m) => m.month === month) ?? months?.[0] : undefined;
-    const rows = !monthly ? overall : months && (race?.ranking.map((p): Row => ({ key: String(p.userId), name: p.username, score: p.solved, href: p.studentId ? `/dashboard/profile/${p.studentId}` : undefined, me: p.userId === Number(user?.id) })) ?? []);
-    const winners = (rows ?? []).slice(0, 3);
+    const rows = !monthly ? overall : months && (race?.ranking.map((p): Row => ({ key: String(p.userId), name: p.username, note: p.country, score: p.solved, href: p.studentId ? `/dashboard/profile/${p.studentId}` : undefined, me: p.userId === Number(user?.id) })) ?? []);
+    const winners = (rows ?? []).filter((r) => r.score > 0).slice(0, 3);
     const daysLeft = race && !race.complete ? new Date(Number(race.month.slice(0, 4)), Number(race.month.slice(5)), 0).getDate() - new Date().getDate() + 1 : 0;
 
     const at = rows?.findIndex((r) => r.me) ?? -1;
@@ -95,12 +115,13 @@ export default function LeaderboardPage() {
     const toBadge = me && monthly && at > 2 && !race?.complete ? rows![2].score - me.score + 1 : 0;
 
     const points = (n: number) => `${n} more ${rated ? (n === 1 ? 'point' : 'points') : n === 1 ? 'solve' : 'solves'}`;
-    const headline = !me ? (race?.complete ? 'You solved nothing that month' : rated ? 'You have no rating here yet' : board === 'level1' ? 'This board is for the ECPC teams' : own === 'level1' ? (monthly ? 'This race is for Level 0' : 'Your own board is Level 1') : 'Solve one problem to enter')
+    const headline = !me ? (countries ? 'Pick your country to play for it' : board === 'online' ? `${rows?.length} online members` : race?.complete ? 'You solved nothing that month' : rated ? 'You have no rating here yet' : board === 'level1' ? 'This board is for the ECPC teams' : own === 'level1' ? (monthly ? 'This race is for Level 0' : 'Your own board is Level 1') : 'Solve one problem to enter')
         : race?.complete ? `You finished #${at + 1} of ${rows!.length}`
-        : `You are #${at + 1} of ${rows!.length}`;
+        : !me.score && !countries ? 'Solve one problem to climb'
+        : countries ? `${me.name} is #${at + 1} of ${rows!.length}` : `You are #${at + 1} of ${rows!.length}`;
     const above = me && at > 0 && !race?.complete ? `${points(rows![at - 1].score - me.score + 1)} to take #${at}` : '';
     const sheet = stats.currentSheet;
-    const play = rated ? { href: 'https://codeforces.com/contests', text: 'Find a contest' } : { href: sheet ? `/dashboard/sheets/${sheet.levelSlug}/${sheet.slug}` : '/dashboard/sheets', text: sheet ? `Continue sheet ${sheet.letter}` : 'Start solving' };
+    const play = countries && !me ? { href: '/welcome', text: 'Pick your country' } : rated ? { href: 'https://codeforces.com/contests', text: 'Find a contest' } : { href: sheet ? `/dashboard/sheets/${sheet.levelSlug}/${sheet.slug}` : '/dashboard/sheets', text: sheet ? `Continue sheet ${sheet.letter}` : 'Start solving' };
 
     // The list opens on your own place
     const box = useRef<HTMLDivElement>(null);
@@ -152,7 +173,7 @@ export default function LeaderboardPage() {
                         </span>
                     ) : (
                         <div role="group" aria-label="Board" className="ui-tabs">
-                            {BOARDS.map((b) => (
+                            {boards.map((b) => (
                                 <button key={b.id} type="button" aria-pressed={b.id === board} onClick={() => { setPicked(b.id); }} className="ui-tab">{b.label}</button>
                             ))}
                         </div>
@@ -166,7 +187,7 @@ export default function LeaderboardPage() {
                                 {i + 1}
                             </span>
                             <span className="min-w-0 flex-1">
-                                <span className={`block truncate text-[17px] font-medium leading-6 ${r.me ? 'text-[var(--color-accent)]' : ''}`}>{r.name}{r.me && ' (you)'}</span>
+                                <span className={`block truncate text-[17px] font-medium leading-6 ${r.me ? 'text-[var(--color-accent)]' : ''}`}>{r.name}{r.me && !countries && ' (you)'}</span>
                                 {r.note && <span className={`block truncate text-[13px] leading-4 ${muted}`}>{r.note}</span>}
                             </span>
                             <span className="text-lg font-medium tabular-nums">{r.score}</span>
@@ -179,7 +200,7 @@ export default function LeaderboardPage() {
                         </div>
                     )}
                 </div>
-                <p className={`shrink-0 border-t px-4 py-3 text-sm md:px-8 lg:px-7 ${rows?.length ? '' : 'max-lg:hidden'} ${line} ${muted}`}>{monthly ? 'Level 0 only. Everyone starts again from 0 on the 1st.' : BOARDS.find((b) => b.id === board)?.about ?? ' '}</p>
+                <p className={`shrink-0 border-t px-4 py-3 text-sm md:px-8 lg:px-7 ${rows?.length ? '' : 'max-lg:hidden'} ${line} ${muted}`}>{monthly ? `${online ? '' : 'Level 0 only. '}Everyone starts again from 0 on the 1st.` : boards.find((b) => b.id === board)?.about ?? ' '}</p>
             </section>
             {prizes && <PodiumRewards onClose={() => setPrizes(false)} />}
         </div>

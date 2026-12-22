@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { sideClause } from '@/lib/auth/online';
 import { verifyMentor } from '@/lib/auth/auth';
 import { decrypt, createBlindIndex } from '@/lib/security/encryption';
 import { mentorVisibleUserIds, mentorGroupOptions, mentorGroupUserIds } from '@/lib/auth/mentor-scope';
@@ -133,7 +134,7 @@ export async function GET(req: NextRequest) {
                     mgm.student_id = substring(lower(au.email) from '^([0-9]+)@')
                 )
                 LEFT JOIN mentor_groups mg ON mg.id = mgm.group_id
-                WHERE u.role NOT IN ('mentor', 'instructor', 'owner') OR u.role IS NULL
+                WHERE (u.role NOT IN ('mentor', 'instructor', 'owner') OR u.role IS NULL) ${sideClause(false)}
                 ORDER BY u.id DESC
             `);
             const curriculumCount = await query('SELECT COUNT(*)::int AS c FROM curriculum_problems');

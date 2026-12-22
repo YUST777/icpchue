@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
         openGraph: {
             title: `${entry.title} | ICPC HUE DevLog`,
             description: entry.subtitle || entry.description,
-            images: entry.media?.[0]?.type === 'image' ? [entry.media[0].src] : ['/images/ui/metadata.webp'],
+            images: entry.media?.[0]?.type === 'image' ? [entry.media[0].src] : ['/images/ui/link-2027.jpg'],
         }
     };
 }

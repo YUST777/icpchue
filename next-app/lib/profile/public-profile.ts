@@ -1,5 +1,7 @@
 import { query } from '@/lib/db/db';
 import { createBlindIndex, decrypt } from '@/lib/security/encryption';
+import { countryName, isPublicId, isUsername, usernameOf } from '@/lib/auth/online';
+import { idOfUsername } from './identity';
 import { getCachedData } from '@/lib/cache/cache';
 import { formatDisplayName } from '@/lib/names';
 import { getAchievementMeta } from '@/lib/achievements/catalog';
@@ -38,9 +40,14 @@ export interface PublicAchievement {
 }
 
 export interface PublicProfile {
+    /** What the link carries: the username, or the ID of a member without one. */
     studentId: string;
+    username: string | null;
     name: string;
     role: string;
+    /** Signed up with Google from outside Horus. */
+    online: boolean;
+    country?: string;
     faculty: string | null;
     studentLevel: string | null;
     joinedAt: string | null;
@@ -75,16 +82,22 @@ function yearFromStudentId(studentId: string): string | null {
     return INTAKE_LEVEL[studentId.slice(0, 3)] ?? null;
 }
 
-export async function getPublicProfile(studentId: string): Promise<PublicProfileResult> {
-    if (!/^\d{7,10}$/.test(studentId)) return { status: 'not_found' };
+/** `handle` is a username or an ID. Links with an ID keep working after someone picks a username. */
+export async function getPublicProfile(handle: string): Promise<PublicProfileResult> {
+    const asked = handle.toLowerCase();
+    const studentId = isPublicId(asked) ? asked : isUsername(asked) ? await idOfUsername(asked) : null;
+    if (!studentId) return { status: 'not_found' };
 
-    return getCachedData(`public-profile:v7:${studentId}`, 60, async (): Promise<PublicProfileResult> => {
+    return getCachedData(`public-profile:v8:${studentId}`, 60, async (): Promise<PublicProfileResult> => {
         const email = `${studentId}@horus.edu.eg`;
         const bi = createBlindIndex(email);
         const columns = `u.id, u.role, u.profile_visibility, u.show_public_profile, u.created_at, u.application_id,
                     u.profile_picture, u.codeforces_data, u.codeforces_handle, u.is_shadow_banned, u.cheating_flags,
-                    to_jsonb(u) -> 'social_links' AS social_links`;
-        const userResult = await query(
+                    to_jsonb(u) -> 'social_links' AS social_links,
+                    ${usernameOf()} AS username, (SELECT mn.shown_name FROM member_names mn WHERE mn.user_id = u.id) AS shown_name`;
+        const userResult = await (studentId[0] === 'g' ? query(
+            `SELECT ${columns}, o.display_name, o.country FROM online_members o JOIN users u ON u.id = o.user_id WHERE o.public_id = $1`, [studentId]
+        ) : query(
             `SELECT ${columns}
              FROM users u
              LEFT JOIN auth.users au ON au.id = u.supabase_uid
@@ -96,7 +109,7 @@ export async function getPublicProfile(studentId: string): Promise<PublicProfile
                       (a.student_id = $3) DESC, u.id
              LIMIT 1`,
             [bi, email, studentId]
-        );
+        ));
 
         if (userResult.rows.length === 0) return { status: 'not_found' };
 
@@ -193,20 +206,23 @@ export async function getPublicProfile(studentId: string): Promise<PublicProfile
             })
             .sort((a, b) => RARITY_ORDER[b.rarity] - RARITY_ORDER[a.rarity]);
 
-        let name = '';
-        try { name = decrypt(application.name) || ''; } catch { name = ''; }
+        let name = user.display_name ?? user.shown_name ?? '';
+        if (!name) try { name = decrypt(application.name) || ''; } catch { name = ''; }
         let leetcode: string | null = null;
         try { leetcode = decrypt(application.leetcode_profile) || null; } catch { leetcode = null; }
 
         return {
             status: 'ok',
             profile: {
-                studentId,
+                studentId: user.username ?? studentId,
+                username: user.username ?? null,
                 // The browser saves the room, so a crown nobody won is taken off here
                 room: String(roomResult.rows[0]?.value ?? '').replace('"crown"', trophies?.prizes.crown ? '"crown"' : '"none"'),
                 won: trophies && { wins: trophies.wins, prizes: trophies.prizes, flags: trophies.flags.slice(0, 2).map((f) => f.name.split(' ').slice(0, 2).map((w) => w[0]).join(' ')) },
                 name: name ? formatDisplayName(name) : '',
                 role: user.role,
+                online: Boolean(user.display_name),
+                country: countryName(user.country),
                 faculty: application.faculty || null,
                 studentLevel: yearFromStudentId(studentId) || application.student_level || null,
                 joinedAt: user.created_at ? new Date(user.created_at).toISOString() : null,

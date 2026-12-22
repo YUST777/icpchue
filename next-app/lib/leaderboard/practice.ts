@@ -1,4 +1,5 @@
 import { query } from '@/lib/db/db';
+import { shownName } from '@/lib/auth/online';
 import { kindOf, FIGHTS } from '@/lib/leaderboard/fight';
 import { outcome, stateOf, type ArenaState, type Move, type Row } from '@/lib/leaderboard/arena';
 
@@ -41,7 +42,7 @@ export async function practicePlay(user: number, move: Move): Promise<string | n
     if (move.action === 'ask') {
         if (move.rival === user) return 'You cannot fight yourself.';
         if (now.mine || now.asked) return 'Finish your fight first.';
-        const { rows } = await query<{ id: string; name: string | null }>('SELECT u.id, a.name FROM users u LEFT JOIN applications a ON a.id = u.application_id WHERE u.id IN ($1, $2)', [user, move.rival]);
+        const { rows } = await query<{ id: string; name: string | null }>(`SELECT u.id, ${shownName()} AS name FROM users u LEFT JOIN applications a ON a.id = u.application_id LEFT JOIN online_members om ON om.user_id = u.id WHERE u.id IN ($1, $2)`, [user, move.rival]);
         const raw = (id: number) => rows.find((r) => Number(r.id) === id)?.name ?? null;
         tries.push(fresh(user, move.rival, [raw(user), raw(move.rival)], FIGHTS.find((f) => f.id === move.fight)!.hearts, Date.now()));
         return null;

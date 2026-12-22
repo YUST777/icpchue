@@ -1,5 +1,5 @@
 import { query } from '@/lib/db/db';
-import { invalidateCache } from '@/lib/cache/cache';
+import { invalidateCache, invalidateCachePrefix } from '@/lib/cache/cache';
 import { extractUsername } from '@/lib/services/codeforces';
 import { grantCodeforcesRankBadges } from '@/lib/services/achievements';
 
@@ -74,6 +74,6 @@ export async function refreshCodeforcesRatings(maxAgeHours = 6): Promise<{ check
         if (i + CHUNK < handles.length) await new Promise(r => setTimeout(r, 2200));
     }
 
-    if (updated > 0) await invalidateCache('leaderboard:codeforces:v2');
+    if (updated > 0) await invalidateCachePrefix('leaderboard:codeforces:');
     return { checked: handles.length, updated };
 }

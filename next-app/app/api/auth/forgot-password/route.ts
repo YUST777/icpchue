@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { rateLimit } from '@/lib/cache/rate-limit';
 import { getClientIp } from '@/lib/security/request';
 import { findAuthUserByEmail } from '@/lib/supabase/admin';
+import { sideClause } from '@/lib/auth/online';
 import { query } from '@/lib/db/db';
 
 const MAX_BODY_BYTES = 8 * 1024;
@@ -40,13 +41,13 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'A reset link was already sent. Please check your inbox and Junk folder, or wait a few minutes.' }, { status: 429 });
         }
 
-        // Only completed ICPC HUE accounts can reset a password. Pending OTP
+        // Only completed ICPC HUE accounts can reset a password. Online members have none, they use Google. Pending OTP
         // registrations and unknown addresses get the same generic answer.
         const authUser = await findAuthUserByEmail(normalizedEmail);
         if (!authUser || authUser.user_metadata?.icpchue_registration === true) {
             return NextResponse.json({ success: true, message: GENERIC_MESSAGE });
         }
-        const linked = await query('SELECT 1 FROM users WHERE supabase_uid = $1 LIMIT 1', [authUser.id]);
+        const linked = await query(`SELECT 1 FROM users u WHERE u.supabase_uid = $1 ${sideClause(false)} LIMIT 1`, [authUser.id]);
         if (linked.rows.length === 0) {
             return NextResponse.json({ success: true, message: GENERIC_MESSAGE });
         }

@@ -7,6 +7,8 @@ const SECTIONS: { title: string; items: string[] }[] = [
         title: 'What the website collects',
         items: [
             'Account and application details: name, student ID, email, phone number and the other answers you submit when you apply or register.',
+            'If you sign up with Google: your name, your email address and the account number Google gives us, and the country you choose. We never see your Google password and get no access to your mail, files or contacts.',
+            'The feedback you send us about the site, with your name.',
             'Training activity: your Codeforces handle, solved problems, submissions and the code you save or run.',
             'Usage of the training dashboard: pages visited, clicks, time on each problem, and the code you type, paste and run. Mentors use this to help you and to check that submitted solutions are your own work. Screen recordings and click maps are processed by Microsoft Clarity and are tied to your account number, not your name or email. Password fields are never recorded.',
         ],

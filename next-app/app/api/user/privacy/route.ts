@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuth } from '@/lib/auth/auth';
 import { query } from '@/lib/db/db';
 import { rateLimit } from '@/lib/cache/rate-limit';
+import { invalidateCache, invalidateCachePrefix } from '@/lib/cache/cache';
 
 // GET: Fetch current privacy settings
 export async function GET(req: NextRequest) {
@@ -52,6 +53,9 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
         }
 
+        // Who hides is gone from the boards at once, not when the saved copies run out
+        const forget = () => Promise.all([invalidateCachePrefix('leaderboard:'), invalidateCache(`public-profile:v8:${user.publicId}`)]);
+
         // Support both old format (visibility: 'public'/'private') and new format (individual toggles)
         if (body.visibility !== undefined) {
             // Legacy: single visibility toggle
@@ -65,6 +69,7 @@ export async function POST(req: NextRequest) {
                  WHERE id = $3`,
                 [body.visibility, isPublic, user.id]
             );
+            await forget();
             return NextResponse.json({ success: true, visibility: body.visibility });
         }
 
@@ -107,6 +112,7 @@ export async function POST(req: NextRequest) {
             values
         );
 
+        await forget();
         return NextResponse.json({ success: true });
 
     } catch (error) {

@@ -6,6 +6,7 @@ import { yearLabel } from '@/lib/utils/levels';
 import { Search, Users, ShieldAlert, CheckCircle2, Clock, ArrowRight, LayoutGrid, Table, Flame, ChevronDown, X } from 'lucide-react';
 import { SiCodeforces } from 'react-icons/si';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { useAuth } from '@/contexts/AuthContext';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 
 interface TraineeSummary {
@@ -64,6 +65,7 @@ interface TraineeItem {
 }
 
 export default function MentorTraineesDirectoryPage() {
+    const { user } = useAuth();
     const [trainees, setTrainees] = useState<TraineeItem[]>([]);
     const [summary, setSummary] = useState<TraineeSummary | null>(null);
     const [loading, setLoading] = useState(true);
@@ -197,7 +199,7 @@ export default function MentorTraineesDirectoryPage() {
     return (
         <div className="min-w-0 space-y-3 animate-fade-in text-white pb-12 lg:space-y-6">
             {/* 1. Header */}
-            <PageHeader title="Mentor command center" subtitle="Live analytics and individual curriculum tracking for your trainees." />
+            <PageHeader title="Mentor command center" subtitle="Live analytics and individual curriculum tracking for your trainees." action={user?.role === 'owner' ? <Link href="/dashboard/feedback" className="ui-button-secondary">Member feedback</Link> : undefined} />
 
             {/* Owners/instructors: pick a mentor to see the group they mentor */}
             {mentorGroups && mentorGroups.length > 0 && (

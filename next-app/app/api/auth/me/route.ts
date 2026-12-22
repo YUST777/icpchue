@@ -45,6 +45,18 @@ export async function GET(req: NextRequest) {
 
         if (!profile) profile = {};
 
+        // An online member has no application. Their name is with their account
+        let country: string | null = null;
+        if (authUser.online) {
+            const { rows: [online] } = await query('SELECT display_name, country FROM online_members WHERE user_id = $1', [user.id]);
+            profile.name = online?.display_name;
+            country = online?.country ?? null;
+        }
+
+        // The username and the name they picked in the settings
+        const { rows: [picked] } = await query('SELECT username, shown_name FROM member_names WHERE user_id = $1', [user.id]);
+        if (picked?.shown_name && !authUser.online) profile.name = picked.shown_name;
+
         // Prioritize live data from 'users' table over stale 'applications' data
         if (user.codeforces_data) {
             profile.codeforces_data = typeof user.codeforces_data === 'string'
@@ -88,6 +100,10 @@ export async function GET(req: NextRequest) {
                 lastLogin: user.last_login_at,
                 createdAt: user.created_at,
                 role: user.role || 'trainee',
+                online: authUser.online,
+                publicId: picked?.username ?? authUser.publicId,
+                username: picked?.username ?? null,
+                country,
                 // Profile pictures are disabled site-wide: pfp files live on the
                 // local filesystem which does not persist on Vercel serverless,
                 // so the URLs 404. Always fall back to the initials avatar.

@@ -236,7 +236,7 @@ export const copy = {
     footer: [
         { name: 'Site', links: [['The path', '#path'], ['Platform', '#platform'], ['What we did', '#log'], ['Sessions', '/sessions'], ['Devlog', '/devlog']] },
         { name: 'Join', links: [['Create an account', '/register'], ['Apply', '/apply'], ['For communities', '#communities'], ['Sign in', '/login']] },
-        { name: 'Legal', links: [['Privacy', '/privacy'], ['Terms', '/terms'], ['Security', '/security.txt']] },
+        { name: 'Legal', links: [['Help', '/help'], ['Privacy', '/privacy'], ['Terms', '/terms'], ['Security', '/security.txt']] },
     ],
     follow: 'Follow',
     legal: 'A student community at Horus University, Egypt. Not affiliated with or endorsed by the global ICPC organization (icpc.global).',

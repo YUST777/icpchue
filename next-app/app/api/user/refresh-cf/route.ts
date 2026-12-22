@@ -79,9 +79,9 @@ export async function POST(request: NextRequest) {
             }
 
             // Invalidate caches
-            const { invalidateCache } = await import('@/lib/cache/cache');
+            const { invalidateCache, invalidateCachePrefix } = await import('@/lib/cache/cache');
             await invalidateCache(`user:${userId}:profile`);
-            await invalidateCache('leaderboard:codeforces');
+            await invalidateCachePrefix('leaderboard:codeforces:');
 
             return NextResponse.json({ success: true, data: codeforcesData });
         } else {

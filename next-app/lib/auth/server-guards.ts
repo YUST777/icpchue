@@ -31,3 +31,10 @@ export async function requireDashboardRole(
         redirect('/dashboard');
     }
 }
+
+export async function isOnlineMember(): Promise<boolean> {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return false;
+    return !!(await query('SELECT 1 FROM online_members o JOIN users u ON u.id = o.user_id WHERE u.supabase_uid = $1', [user.id])).rowCount;
+}

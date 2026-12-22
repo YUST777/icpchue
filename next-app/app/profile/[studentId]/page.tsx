@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
         title,
         description,
-        openGraph: { title, description, url: `/profile/${studentId}`, siteName: 'ICPC HUE', type: 'profile' },
+        openGraph: { title, description, url: `/profile/${profile.studentId}`, siteName: 'ICPC HUE', type: 'profile' },
         twitter: { card: 'summary_large_image', title, description },
     };
 }
@@ -36,7 +36,7 @@ export default async function PublicProfilePage({ params }: Props) {
             <div className="min-h-screen bg-[var(--color-page)] flex flex-col items-center justify-center text-white px-6 text-center">
                 <Lock className="w-12 h-12 text-[var(--color-text-secondary)] mb-4" />
                 <h1 className="text-xl font-medium mb-2">{result.status === 'private' ? 'This profile is private' : 'Profile not found'}</h1>
-                <p className="text-sm text-[var(--color-text-secondary)] mb-6">It may be private or the ID doesn&apos;t exist.</p>
+                <p className="text-sm text-[var(--color-text-secondary)] mb-6">It may be private or the link doesn&apos;t work.</p>
                 <Link href="/" className="h-10 px-5 inline-flex items-center bg-[var(--color-action)] text-black text-sm font-medium rounded-[9px] hover:bg-[var(--color-action-hover)]">Go home</Link>
             </div>
         );
@@ -48,7 +48,7 @@ export default async function PublicProfilePage({ params }: Props) {
             <div className="max-w-5xl mx-auto px-4 md:px-6 py-6 md:py-10 space-y-6">
                 <div className="flex items-center justify-between">
                     <Link href="/" className="text-sm font-medium tracking-tight text-[#E8C15A]">ICPC HUE</Link>
-                    <Link href="/apply" className="text-sm text-[var(--color-text-secondary)] hover:text-white transition-colors">Join the training →</Link>
+                    <Link href="/register" className="text-sm text-[var(--color-text-secondary)] hover:text-white transition-colors">Join the training →</Link>
                 </div>
                 <PublicProfileView profile={result.profile} />
             </div>

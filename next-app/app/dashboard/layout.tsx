@@ -18,10 +18,11 @@ import { usePageTracking } from '@/hooks/usePageTracking';
 import AutoBackfillTrigger from '@/components/codeforces/AutoBackfillTrigger';
 import QuickSyncTrigger from '@/components/codeforces/QuickSyncTrigger';
 import CodeBackfillTrigger from '@/components/codeforces/CodeBackfillTrigger';
-import { markSeen, recapSeason, SHOW_WELCOME, WELCOME_KEY, WELCOME_SEEN, welcomeWaits } from '@/lib/welcome';
+import { countEarlierViews, markSeen, recapSeason, SHOW_WELCOME, WELCOME_KEY, WELCOME_SEEN, welcomeWaits } from '@/lib/welcome';
 import { resolveNotificationBadge } from '@/lib/achievements/catalog';
 
 const onWelcomeSeen = (tell: () => void) => { window.addEventListener(WELCOME_SEEN, tell); return () => window.removeEventListener(WELCOME_SEEN, tell); };
+const Feedback = dynamic(() => import('@/components/feedback/Feedback'), { ssr: false });
 const Welcome = dynamic(() => import('@/components/welcome/Welcome'), { ssr: false });
 /** Opens the year in review, beside the support button. */
 const RecapButton = ({ className = '' }: { className?: string }) => recapSeason() && (
@@ -301,11 +302,13 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     const hasSeenUpdate = useSyncExternalStore(onWelcomeSeen, () => !welcomeWaits(), () => true);
 
     const totalUnreadCount = unreadCount + (!hasSeenUpdate ? 1 : 0);
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+    // Small until this browser opens it
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
     const [transitionsEnabled, setTransitionsEnabled] = useState(false);
     // The proxy already checked the login, so the frame is sent right away. The page itself reads the browser, so it starts there
     const [started, setStarted] = useState(false);
     useEffect(() => setStarted(true), []);
+    useEffect(() => { if (isAuthenticated) countEarlierViews(); }, [isAuthenticated]);
     const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' ? window.innerWidth < 768 : false);
     const [starCount, setStarCount] = useState<number | null>(null);
 
@@ -959,6 +962,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                 </div>
                 {/* Never over a problem somebody is solving */}
                 {started && !isProblemPage && <WelcomeGate />}
+                {started && !isProblemPage && isAuthenticated && <Feedback />}
             </motion.main>
 
 

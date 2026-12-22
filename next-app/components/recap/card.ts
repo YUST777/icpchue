@@ -62,7 +62,7 @@ export async function makeCard(r: Recap, room: Room): Promise<Blob | null> {
     write(thousands(r.solved), SIDE - 8, 350, 230, 'accent', 500, 500);
     write(r.solved === 1 ? 'problem solved' : 'problems solved', SIDE, 412, 44, 'text');
     write(r.name, SIDE, 1050, 40, 'text', 500, W - SIDE * 2);
-    write(`on ICPC HUE in ${r.year}`, SIDE, 1094, 28, 'text-secondary', 400);
+    write(`on ICPC HUE${r.codeforces ? ' and Codeforces' : ''} in ${r.year}`, SIDE, 1094, 28, 'text-secondary', 400);
 
     const total = totalMinutes(r), wide = (W - SIDE * 2) / 4;
     const facts: [string, string][] = [

@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+    // The Google button shows once the keys are set. Adding them needs a new deploy.
+    env: { NEXT_PUBLIC_GOOGLE_OPEN: process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET ? '1' : '' },
     serverExternalPackages: ['pg', 'sharp', 'canvas'],
     images: {
         // Public images are already small webp files; skip Vercel's resizing, which has its own quota.

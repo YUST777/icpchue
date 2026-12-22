@@ -118,7 +118,8 @@ export async function checkProgressAchievements(userId: number, role?: string) {
             `SELECT
                  EXISTS (SELECT 1 FROM season_enrollments WHERE user_id = $1 AND season_year = 2026) AS s2026,
                  EXISTS (SELECT 1 FROM users u JOIN level0_training_registrations r ON r.application_id = u.application_id
-                          WHERE u.id = $1 AND r.season_year = 2027) AS s2027`,
+                          WHERE u.id = $1 AND r.season_year = 2027)
+                 OR EXISTS (SELECT 1 FROM online_members WHERE user_id = $1 AND created_at < '2027-09-01') AS s2027`,
             [userId]
         ),
         query(`SELECT codeforces_data FROM users WHERE id = $1`, [userId]),

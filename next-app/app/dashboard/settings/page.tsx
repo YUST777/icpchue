@@ -1,10 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { clearApiCache } from '@/lib/cache/api-cache';
+import { countryName } from '@/lib/auth/online';
 import { useAuth } from '@/contexts/AuthContext';
 import { Loader2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/Skeleton';
+import IdentityCard from '@/components/settings/IdentityCard';
 import BackfillCard from '@/components/settings/BackfillCard';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 
@@ -52,7 +56,7 @@ function PrivacyToggle({
 }
 
 export default function SettingsPage() {
-    const { user, logout } = useAuth();
+    const { user, profile, logout } = useAuth();
     const router = useRouter();
     const [copied, setCopied] = useState(false);
 
@@ -63,7 +67,10 @@ export default function SettingsPage() {
     const [loadingPrivacy, setLoadingPrivacy] = useState(true);
     const [savingPrivacy, setSavingPrivacy] = useState<string | null>(null);
 
-    const studentId = user?.email?.includes('@') ? user.email.split('@')[0] : 'unknown';
+    const studentId = user?.publicId ?? user?.email?.split('@')[0] ?? '';
+    const handle = profile?.codeforces_data?.handle ?? profile?.codeforces_profile?.trim().split('/').filter(Boolean).pop();
+    const [linking, setLinking] = useState<string | null>(null);
+    useEffect(() => setLinking(new URLSearchParams(window.location.search).get('codeforces')), []);
     const profileUrl = typeof window !== 'undefined' ? `${window.location.origin}/profile/${studentId}` : '';
 
     // Load current privacy settings on mount
@@ -117,7 +124,8 @@ export default function SettingsPage() {
                 body: JSON.stringify({ [field]: value })
             });
 
-            if (!res.ok) {
+            if (res.ok) clearApiCache();
+            else {
                 // Revert on error
                 if (field === 'showOnCfLeaderboard') setShowOnCfLeaderboard(!value);
                 if (field === 'showOnSheetsLeaderboard') setShowOnSheetsLeaderboard(!value);
@@ -151,6 +159,29 @@ export default function SettingsPage() {
                             {copied ? 'Copied' : 'Copy'}
                         </button>
                     </div>
+                </section>
+
+                <IdentityCard />
+
+                {user?.online && (
+                    <section className="ui-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                        <div>
+                            <h3 className="text-lg font-medium text-[var(--color-text)]">Name and country</h3>
+                            <p className="text-sm leading-6 text-[var(--color-text-secondary)]">{[profile?.name, countryName(user.country) ?? 'No country picked'].filter(Boolean).join(', ')}</p>
+                        </div>
+                        <Link href="/welcome" className="ui-button-secondary w-full shrink-0 sm:w-auto">Change</Link>
+                    </section>
+                )}
+
+                <section className="ui-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                    <div>
+                        <h3 className="text-lg font-medium text-[var(--color-text)]">Codeforces</h3>
+                        <p role={linking ? 'status' : undefined} className={`text-sm leading-6 ${linking === 'taken' ? 'text-[var(--color-bad)]' : 'text-[var(--color-text-secondary)]'}`}>
+                            {linking === 'taken' ? 'That Codeforces account belongs to another member. Log in to your own on Codeforces, then try again.'
+                                : handle ? `Connected to ${handle}. Your solves and rating come from there.` : 'Connect it to submit from here and enter the rating board.'}
+                        </p>
+                    </div>
+                    <a href="/api/auth/codeforces/login" className={`${handle ? 'ui-button-secondary' : 'ui-button-primary'} w-full shrink-0 sm:w-auto`}>{handle ? 'Change' : 'Connect'}</a>
                 </section>
 
                 {/* Privacy Settings - 3 Toggles */}

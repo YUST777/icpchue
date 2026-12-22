@@ -2,13 +2,10 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { useToasts } from '@/components/ui/toast';
-
-
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { z } from 'zod';
+import { GoogleButton, Or } from '@/components/auth/Google';
 import TutorialModal from '@/components/onboarding/TutorialModal';
 import { AuthPage, completeEmail, emailField, Field, FormError, Other, PasswordField, Submit } from '@/components/auth/AuthPage';
 
@@ -19,6 +16,13 @@ const loginSchema = z.object({
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
+
+const WHY: Record<string, string> = {
+    google_off: 'Google sign-in is not open yet. Come back soon.',
+    google_failed: 'Google sign-in did not work. Try again.',
+    google_busy: 'Too many sign-ins from your network. Try again in an hour.',
+    use_password: 'This email already has an account. Sign in with its password.',
+};
 
 /** Where to go after login: a ?redirect= path inside this site, else the dashboard. */
 function postLoginPath(): string {
@@ -38,7 +42,6 @@ export default function Login() {
 
     const isSubmittingRef = useRef(false);
     const { login, isAuthenticated } = useAuth();
-    const toasts = useToasts();
     const router = useRouter();
 
     // Redirect if already logged in
@@ -48,42 +51,16 @@ export default function Login() {
         }
     }, [isAuthenticated, router]);
 
-    // Handle search params for errors
+    // Why the sign-in with Google came back here
+    const [to, setTo] = useState<string>();
     useEffect(() => {
-        if (typeof window !== 'undefined') {
-            const params = new URLSearchParams(window.location.search);
-            const error = params.get('error');
-            const handle = params.get('handle');
-
-            if (error === 'cf_not_linked') {
-                toasts.message({
-                    text: (
-                        <span className="text-sm font-medium">
-                            You must <Link href="/apply" className="font-medium underline underline-offset-4">apply</Link> then <Link href="/register" className="font-medium underline underline-offset-4">sign up</Link>
-                        </span>
-                    ),
-                    preserve: true
-                });
-                // Clean URL
-                const newUrl = window.location.pathname;
-                window.history.replaceState({}, '', newUrl);
-            } else if (error === 'oauth_failed') {
-                setSubmitError('Codeforces login failed. Please try again.');
-            }
-        }
-    }, []);
-
-    // Check for tutorial on mount
-    useEffect(() => {
-        const hasSeen = localStorage.getItem('icpchue_login_tutorial_seen');
-        if (!hasSeen) {
-            const timer = setTimeout(() => setShowTutorial(true), 1000);
-            return () => clearTimeout(timer);
-        }
+        const params = new URLSearchParams(window.location.search);
+        setTo(params.get('redirect') ?? undefined);
+        const why = WHY[params.get('error') ?? ''];
+        if (why) setSubmitError(why);
     }, []);
 
     const handleTutorialClose = () => {
-        localStorage.setItem('icpchue_login_tutorial_seen', 'true');
         setShowTutorial(false);
     };
 
@@ -134,25 +111,16 @@ export default function Login() {
         }
     };
 
-    const handleCodeforcesLogin = () => {
-        setLoading(true);
-        window.location.href = '/api/auth/codeforces/login';
-    };
-
     return (
         <AuthPage scene={{ name: 'door', busy: loading }} title="Sign in" about="Your sheets, sessions and rank are inside.">
             <TutorialModal isOpen={showTutorial} onClose={handleTutorialClose} />
 
-            <button type="button" onClick={handleCodeforcesLogin} disabled={loading} className="ui-button-secondary w-full !min-h-[48px] !text-base disabled:opacity-50">
-                <Image src="/icons/Codeforces.colored.svg" alt="" width={20} height={20} />
-                Continue with Codeforces
-            </button>
-
-            <div className="my-5 flex items-center gap-4 text-[13px] text-[var(--color-text-secondary)] before:h-px before:flex-1 before:bg-[var(--color-line)] after:h-px after:flex-1 after:bg-[var(--color-line)]">or with email</div>
+            {submitError && <div className="mb-4"><FormError>{submitError}</FormError></div>}
+            <GoogleButton to={to} />
+            <Or>Horus student? Use your account</Or>
 
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
-                <FormError>{submitError}</FormError>
-                <Field label="Email or ID" {...emailField} value={email} onChange={handleEmailChange} onBlur={() => validateField('email', email)} error={errors.email} />
+                <Field label="Horus email or ID" {...emailField} value={email} onChange={handleEmailChange} onBlur={() => validateField('email', email)} error={errors.email} />
                 <PasswordField
                     label="Password" autoComplete="current-password" placeholder="Your password" value={password}
                     onChange={(e) => {
@@ -167,7 +135,7 @@ export default function Login() {
             </form>
 
             <div className="mt-4">
-                <Other ask="No account yet?" href="/register">Create one</Other>
+                <Other ask="Horus student without an account?" href="/register">Create one</Other>
                 <p className="mt-1 text-center text-[13px] text-[var(--color-text-secondary)]">
                     <button type="button" onClick={() => setShowTutorial(true)} className="py-2 underline decoration-white/30 underline-offset-4 hover:text-white">How to sign in</button>
                     <span aria-hidden className="mx-3">·</span>

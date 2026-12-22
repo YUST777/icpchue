@@ -16,13 +16,14 @@ export function factoryNumber(rowId: number | string): string {
 }
 
 /**
- * Serial = place among everyone who earned the badge, first earner first. Order is the real
+ * Serial = place among everyone who earned the badge, first earner first. Online members have their own count. Order is the real
  * earned time, then who joined first, then record id, so ties are settled the same way every time.
  */
 export const SERIAL_CTE = (excludedParam: string) => `
     ranked AS (
-        SELECT ua.id, ROW_NUMBER() OVER (PARTITION BY ua.achievement_id ORDER BY ua.earned_at, u.created_at, ua.id)::int AS serial
+        SELECT ua.id, ROW_NUMBER() OVER (PARTITION BY ua.achievement_id, om.user_id IS NULL ORDER BY ua.earned_at, u.created_at, ua.id)::int AS serial
         FROM user_achievements ua
         JOIN users u ON u.id = ua.user_id
+        LEFT JOIN online_members om ON om.user_id = ua.user_id
         WHERE ua.user_id <> ALL(${excludedParam}::int[])
     )`;

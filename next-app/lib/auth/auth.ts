@@ -8,6 +8,10 @@ export interface AuthUser {
     email: string;
     applicationId?: number;
     role?: string;
+    /** Signed up with Google from outside Horus (lib/auth/online.ts). */
+    online: boolean;
+    /** The id in their profile link. */
+    publicId: string;
 }
 
 function createSupabaseFromRequest(req: NextRequest) {
@@ -76,7 +80,8 @@ export async function verifyAuth(req: NextRequest): Promise<AuthUser | null> {
         if (error || !authUser) return null;
 
         const result = await query(
-            'SELECT id, email, application_id, role FROM users WHERE supabase_uid = $1',
+            `SELECT u.id, u.email, u.application_id, u.role, o.public_id FROM users u LEFT JOIN online_members o ON o.user_id = u.id
+              WHERE u.supabase_uid = $1`,
             [authUser.id]
         );
 
@@ -88,6 +93,8 @@ export async function verifyAuth(req: NextRequest): Promise<AuthUser | null> {
             email: authUser.email || '',
             applicationId: userRow.application_id ? Number(userRow.application_id) : undefined,
             role: userRow.role || 'trainee',
+            online: Boolean(userRow.public_id),
+            publicId: userRow.public_id || (authUser.email || '').split('@')[0],
         };
 
         // Save to cache (with size limit)

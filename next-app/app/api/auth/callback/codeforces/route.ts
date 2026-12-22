@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db/db';
 import { verifyAuth } from '@/lib/auth/auth';
-import { createAdminClient } from '@/lib/supabase/admin';
-import { createServerClient } from '@supabase/ssr';
+import { hostToReturn, siteOrigin } from '@/lib/auth/google';
 import crypto from 'crypto';
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_CF_CLIENT_ID;
@@ -17,12 +16,20 @@ export async function GET(req: NextRequest) {
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://icpchue.com';
     const REDIRECT_URI = `${siteUrl}/api/auth/callback/codeforces`;
 
+    // Back to the host they left from: their login and the state cookie are there. The checks below run on that side
+    const origin = siteOrigin(req.nextUrl.origin), back = hostToReturn(origin, state);
+    if (back) return NextResponse.redirect(new URL(req.nextUrl.pathname + req.nextUrl.search, back));
+
     // Validate OAuth state parameter to prevent CSRF
     const storedState = req.cookies.get('cf_oauth_state')?.value;
     if (!state || !storedState || state.length !== storedState.length ||
         !crypto.timingSafeEqual(Buffer.from(state), Buffer.from(storedState))) {
-        return NextResponse.redirect(new URL('/login?error=invalid_state', siteUrl));
+        return NextResponse.redirect(new URL('/login?error=invalid_state', origin));
     }
+
+    // Codeforces is connected to an account, it does not sign anybody in
+    const authUser = await verifyAuth(req);
+    if (!authUser) return NextResponse.redirect(new URL('/login', origin));
 
     if (error) {
         return NextResponse.json({ error: 'Codeforces OAuth was cancelled or failed.' }, { status: 400 });
@@ -75,122 +82,55 @@ export async function GET(req: NextRequest) {
             return NextResponse.json({ error: 'No handle found in id_token' }, { status: 400 });
         }
 
-        // 3. Check if user is logged in
-        const authUser = await verifyAuth(req);
+        // 3. A Codeforces account belongs to one member. They just proved it is theirs, so an online account that only claimed it lets go
+        const taken = await query<{ id: string; claimed: boolean }>(
+            `SELECT u.id, (u.codeforces_access_token IS NULL AND o.user_id IS NOT NULL) AS claimed FROM users u LEFT JOIN online_members o ON o.user_id = u.id
+              WHERE LOWER(u.codeforces_handle) = LOWER($1) AND u.id <> $2`, [handle, authUser.id]);
+        const claims = taken.rows.filter((r) => r.claimed).map((r) => r.id);
+        if (claims.length) await query('UPDATE users SET codeforces_handle = NULL, codeforces_data = NULL WHERE id = ANY($1::bigint[])', [claims]);
+        if (taken.rows.length > claims.length) return NextResponse.redirect(new URL('/dashboard/settings?codeforces=taken', origin));
 
-        if (authUser) {
-            // CASE A: User is already logged in -> LINK ACCOUNT
+        await query(
+            `UPDATE users 
+             SET codeforces_handle = $1, 
+                 codeforces_access_token = $2, 
+                 codeforces_refresh_token = $3
+             WHERE id = $4`,
+            [handle, tokenData.access_token, tokenData.refresh_token, authUser.id]
+        );
+
+        // Sync to applications table if linked
+        if (authUser.applicationId) {
             await query(
-                `UPDATE users 
-                 SET codeforces_handle = $1, 
-                     codeforces_access_token = $2, 
-                     codeforces_refresh_token = $3
-                 WHERE id = $4`,
-                [handle, tokenData.access_token, tokenData.refresh_token, authUser.id]
+                `UPDATE applications SET codeforces_profile = $1 WHERE id = $2`,
+                [handle, authUser.applicationId]
             );
+        }
 
-            // Sync to applications table if linked
-            if (authUser.applicationId) {
+        // Perform initial scrape to show stats immediately
+        try {
+            const { scrapeCodeforces } = await import('@/lib/services/codeforces');
+            const codeforcesData = await scrapeCodeforces(handle);
+            if (codeforcesData) {
                 await query(
-                    `UPDATE applications SET codeforces_profile = $1 WHERE id = $2`,
-                    [handle, authUser.applicationId]
+                    'UPDATE users SET codeforces_data = $1 WHERE id = $2',
+                    [JSON.stringify(codeforcesData), authUser.id]
                 );
             }
-
-            // Perform initial scrape to show stats immediately
-            try {
-                const { scrapeCodeforces } = await import('@/lib/services/codeforces');
-                const codeforcesData = await scrapeCodeforces(handle);
-                if (codeforcesData) {
-                    await query(
-                        'UPDATE users SET codeforces_data = $1 WHERE id = $2',
-                        [JSON.stringify(codeforcesData), authUser.id]
-                    );
-                }
-            } catch (scrapeError) {
-                console.error('[Codeforces Callback] Initial scrape failed:', scrapeError);
-            }
-
-            // Invalidate profile cache
-            const { invalidateCache } = await import('@/lib/cache/cache');
-            await invalidateCache(`user:${authUser.id}:profile`);
-            await invalidateCache(`user:${authUser.id}:dashboard_stats`);
-            await invalidateCache(`user:${authUser.id}:roadmap`);
-            await invalidateCache(`user:${authUser.id}:curriculum_progress`);
-            await invalidateCache('leaderboard:codeforces');
-            await invalidateCache('leaderboard:sheets:public');
-
-            const completionUrl = new URL('/dashboard', siteUrl);
-            return NextResponse.redirect(completionUrl);
-        } else {
-            // CASE B: User is NOT logged in -> ATTEMPT SIGN IN via Codeforces handle
-            const result = await query(
-                `SELECT id, supabase_uid, role FROM users WHERE codeforces_handle = $1 LIMIT 1`,
-                [handle]
-            );
-
-            const user = result.rows[0];
-
-            if (user && user.supabase_uid) {
-                // Get auth user's email to create a session
-                const adminClient = createAdminClient();
-                const { data: authUserData } = await adminClient.auth.admin.getUserById(user.supabase_uid);
-
-                if (authUserData?.user?.email) {
-                    // Generate a magic link to sign the user in
-                    const { data: linkData, error: linkError } = await adminClient.auth.admin.generateLink({
-                        type: 'magiclink',
-                        email: authUserData.user.email,
-                    });
-
-                    if (!linkError && linkData?.properties?.hashed_token) {
-                        // Use the token to create a session
-                        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-                        const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-                        if (!supabaseUrl || !supabaseAnonKey) {
-                            return NextResponse.json({ error: 'Authentication service is not configured' }, { status: 503 });
-                        }
-                        const response = NextResponse.redirect(new URL('/dashboard', siteUrl));
-                        const supabase = createServerClient(
-                            supabaseUrl,
-                            supabaseAnonKey,
-                            {
-                                cookies: {
-                                    getAll() {
-                                        return req.cookies.getAll();
-                                    },
-                                    setAll(cookiesToSet) {
-                                        cookiesToSet.forEach(({ name, value, options }) =>
-                                            response.cookies.set(name, value, options)
-                                        );
-                                    },
-                                },
-                            }
-                        );
-
-                        const { error: verifyError } = await supabase.auth.verifyOtp({
-                            token_hash: linkData.properties.hashed_token,
-                            type: 'magiclink',
-                        });
-
-                        if (!verifyError) {
-                            return response;
-                        }
-                    }
-                }
-
-                // Fallback: redirect to login
-                const loginUrl = new URL('/login', siteUrl);
-                loginUrl.searchParams.set('info', 'cf_linked');
-                loginUrl.searchParams.set('handle', handle);
-                return NextResponse.redirect(loginUrl);
-            } else {
-                const loginUrl = new URL('/login', siteUrl);
-                loginUrl.searchParams.set('error', 'cf_not_linked');
-                loginUrl.searchParams.set('handle', handle);
-                return NextResponse.redirect(loginUrl);
-            }
+        } catch (scrapeError) {
+            console.error('[Codeforces Callback] Initial scrape failed:', scrapeError);
         }
+
+        // Invalidate profile cache
+        const { invalidateCache, invalidateCachePrefix } = await import('@/lib/cache/cache');
+        await invalidateCache(`user:${authUser.id}:profile`);
+        await invalidateCache(`user:${authUser.id}:dashboard_stats`);
+        await invalidateCache(`user:${authUser.id}:roadmap`);
+        await invalidateCache(`user:${authUser.id}:curriculum_progress`);
+        await invalidateCachePrefix('leaderboard:codeforces:');
+
+        const completionUrl = new URL('/dashboard/settings?codeforces=linked', origin);
+        return NextResponse.redirect(completionUrl);
 
     } catch (e: any) {
         console.error('[Codeforces Callback Error]:', e);

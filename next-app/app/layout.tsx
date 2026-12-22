@@ -18,11 +18,11 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--lp-mono" });
 export const metadata: Metadata = {
   metadataBase: new URL('https://icpchue.com'),
   title: {
-    default: "ICPC HUE - First ICPC Community in Horus University",
+    default: "ICPC HUE - Learn to solve problems with code",
     template: "%s | ICPC HUE"
   },
   description:
-    "Join the first ICPC community at Horus University. Access comprehensive training sessions, technical devlogs, and competitive programming resources to master algorithms.",
+    "Free competitive programming training from the students of Horus University, open to everyone. Lessons, problem sheets, badges and a world leaderboard.",
   keywords: [
     "ICPC",
     "competitive programming",
@@ -36,17 +36,17 @@ export const metadata: Metadata = {
   creator: "ICPC HUE",
   publisher: "ICPC HUE",
   openGraph: {
-    title: "ICPC HUE - First ICPC Community in Horus University",
+    title: "ICPC HUE - Learn to solve problems with code",
     description:
-      "Join our competitive programming community at Horus University",
+      "Free competitive programming training from the students of Horus University, open to everyone. Lessons, problem sheets, badges and a world leaderboard.",
     url: "https://icpchue.com",
     siteName: "ICPC HUE",
     images: [
       {
-        url: "/images/ui/metadata.webp",
+        url: "/images/ui/link-2027.jpg",
         width: 1200,
         height: 630,
-        alt: "ICPC HUE",
+        alt: "ICPC HUE. Free for everyone.",
       },
     ],
     locale: "en_US",
@@ -54,9 +54,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "ICPC HUE",
-    description: "First ICPC Community in Horus University",
-    images: ["/images/ui/metadata.webp"],
+    title: "ICPC HUE - Learn to solve problems with code",
+    description: "Free competitive programming training from the students of Horus University, open to everyone. Lessons, problem sheets, badges and a world leaderboard.",
+    images: ["/images/ui/link-2027.jpg"],
   },
   robots: {
     index: true,
@@ -105,7 +105,7 @@ const jsonLdOrganization = {
     width: 512,
     height: 512,
   },
-  image: 'https://icpchue.com/images/ui/metadata.webp',
+  image: 'https://icpchue.com/images/ui/link-2027.jpg',
   description: 'First ICPC community at Horus University, Egypt. Training competitive programmers for ACM-ICPC contests.',
   sameAs: [
     'https://www.facebook.com/ICPC.HUE',
@@ -208,8 +208,8 @@ export default async function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `
-              // The dashboard's side panel is small from the first paint, see .side-small
-              try { if (localStorage.getItem('sidebarCollapsed') === 'true') document.documentElement.dataset.side = 'small'; } catch (e) {}
+              // The dashboard's side panel is small unless this browser left it open, see .side-small
+              try { if (localStorage.getItem('sidebarCollapsed') === 'false') document.documentElement.dataset.side = 'wide'; } catch (e) {}
               (function() {
                 // If an extension or translator still moves nodes, skip the bad DOM call instead of crashing React.
                 if (typeof Node === 'function' && Node.prototype) {

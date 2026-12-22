@@ -1,6 +1,7 @@
 import type { PoolClient } from 'pg';
 import { query, withTransaction } from '@/lib/db/db';
 import { formatDisplayName } from '@/lib/names';
+import { shownName } from '@/lib/auth/online';
 import { decryptName } from '@/lib/leaderboard/cohort';
 import { FIGHTS, earns, judge, kindOf, terms, type FightKind, type Prize } from '@/lib/leaderboard/fight';
 
@@ -48,12 +49,12 @@ const lookOf = (raw?: string | null) => { try { return String(JSON.parse(raw ?? 
 /** The times of the problems someone solved for the first time since the fight started. */
 const times = (who: string) => `(SELECT array_agg(s.at ORDER BY s.at) FROM (
     SELECT MIN(up.solved_at) AS at FROM user_progress up WHERE up.user_id = ${who} AND up.status = 'SOLVED' GROUP BY up.problem_id HAVING MIN(up.solved_at) >= f.started_at) s)`;
-const FIGHT_ROWS = `SELECT f.*, na.name AS name_a, nb.name AS name_b, pa.value AS look_a, pb.value AS look_b,
+const FIGHT_ROWS = `SELECT f.*, ${shownName('f.challenger', 'na.name', 'oa')} AS name_a, ${shownName('f.rival', 'nb.name', 'ob')} AS name_b, pa.value AS look_a, pb.value AS look_b,
         CASE WHEN f.state = 'running' THEN ${times('f.challenger')} END AS times_a,
         CASE WHEN f.state = 'running' THEN ${times('f.rival')} END AS times_b
     FROM arena_fights f
-    JOIN users ua ON ua.id = f.challenger LEFT JOIN applications na ON na.id = ua.application_id
-    JOIN users ub ON ub.id = f.rival LEFT JOIN applications nb ON nb.id = ub.application_id
+    JOIN users ua ON ua.id = f.challenger LEFT JOIN applications na ON na.id = ua.application_id LEFT JOIN online_members oa ON oa.user_id = f.challenger
+    JOIN users ub ON ub.id = f.rival LEFT JOIN applications nb ON nb.id = ub.application_id LEFT JOIN online_members ob ON ob.user_id = f.rival
     LEFT JOIN user_preferences pa ON pa.user_id = f.challenger AND pa.key = 'room'
     LEFT JOIN user_preferences pb ON pb.user_id = f.rival AND pb.key = 'room'`;
 
@@ -115,7 +116,7 @@ export async function getTrophies(userId: number): Promise<Trophies> {
 
 export async function getArena(userId: number): Promise<ArenaState> {
     const read = async () => (await query<Row>(
-        `${FIGHT_ROWS} WHERE f.state = 'running' OR ($1 IN (f.challenger, f.rival) AND (f.state = 'done' OR (f.state = 'asked' AND f.created_at > now() - ${WAIT})))
+        `${FIGHT_ROWS} WHERE (f.state = 'running' AND (oa.user_id IS NULL) = NOT EXISTS (SELECT 1 FROM online_members o WHERE o.user_id = $1)) OR ($1 IN (f.challenger, f.rival) AND (f.state = 'done' OR (f.state = 'asked' AND f.created_at > now() - ${WAIT})))
          ORDER BY COALESCE(f.finished_at, f.created_at) DESC`, [userId])).rows;
     let rows = await read();
     // Nobody rings a bell when the time is up: the first visit after it closes the fight
@@ -155,8 +156,9 @@ export async function play(userId: number, move: Move): Promise<string | null> {
         await client.query(`SELECT pg_advisory_xact_lock(hashtext('arena'))`);
         const fighting = async (id: number | string) => !!(await client.query(`SELECT 1 FROM arena_fights WHERE state = 'running' AND $1 IN (challenger, rival)`, [id])).rowCount;
         const member = async (id: number | string) => (await client.query(
-            `SELECT a.name FROM users u LEFT JOIN applications a ON a.id = u.application_id
-             WHERE u.id = $1 AND u.is_shadow_banned IS NOT TRUE AND u.show_on_sheets_leaderboard IS NOT FALSE`, [id])).rows[0] as { name: string | null } | undefined;
+            `SELECT ${shownName()} AS name, om.user_id IS NOT NULL AS online
+               FROM users u LEFT JOIN applications a ON a.id = u.application_id LEFT JOIN online_members om ON om.user_id = u.id
+             WHERE u.id = $1 AND u.is_shadow_banned IS NOT TRUE AND u.show_on_sheets_leaderboard IS NOT FALSE`, [id])).rows[0] as { name: string | null; online: boolean } | undefined;
 
         const me = await member(userId);
         if (move.action === 'ask') {
@@ -164,7 +166,8 @@ export async function play(userId: number, move: Move): Promise<string | null> {
             if (!me) return 'Turn on "Training sheets leaderboard" in the settings to fight.';
             if (move.rival === userId) return 'You cannot fight yourself.';
             const rival = await member(move.rival);
-            if (!rival) return 'This member cannot be challenged.';
+            // Horus students and online members never meet
+            if (!rival || rival.online !== me.online) return 'This member cannot be challenged.';
             if (await fighting(userId)) return 'Finish your fight first.';
             if (await fighting(move.rival)) return `${nameOf(rival.name)} is in a fight now. Pick someone else.`;
             const { rows: [mine] } = await client.query(

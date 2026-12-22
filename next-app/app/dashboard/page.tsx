@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Lock, Shirt } from 'lucide-react';
+import { ArrowRight, Lock, Shirt, Pencil } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { countryName } from '@/lib/auth/online';
 import { getDisplayName } from '@/lib/utils';
 import type { UserProfile } from '@/lib/types';
 import { camps } from '@/lib/sessionData';
@@ -101,8 +102,8 @@ export default function DashboardHome() {
 
             <div className="flex min-w-0 flex-col lg:w-[59.2%]">
                 <header className={`room-bar max-lg:!gap-y-1 ${side}`}>
-                    <h1 className="room-title min-w-0 truncate lg:!text-[28px]">{name}</h1>
-                    <p className={`truncate text-[15px] ${muted}`}><span className="mr-3 text-[var(--color-accent)]">{role}</span>@{profile?.student_id || handle}{codeforces && `, ${codeforces}${rating ? ` (${rating})` : ''} on Codeforces`}</p>
+                    <h1 className="room-title flex min-w-0 items-center lg:!text-[28px]"><span className="min-w-0 truncate">{name}</span><Link href="/dashboard/settings" aria-label="Change your name or username" title="Change your name or username" className="flex size-11 shrink-0 items-center justify-center rounded-lg text-[var(--color-text-secondary)] hover:text-white"><Pencil size={16} aria-hidden /></Link></h1>
+                    <p className={`truncate text-[15px] ${muted}`}><span className="mr-3 text-[var(--color-accent)]">{role}</span>{user?.online ? [user.username && `@${user.username}`, countryName(user.country) ?? 'Online'].filter(Boolean).join(', ') : `@${user?.username ?? (profile?.student_id || handle)}`}{codeforces && `, ${codeforces}${rating ? ` (${rating})` : ''} on Codeforces`}</p>
                 </header>
 
                 <div data-tour="room" className="relative h-[290px] shrink-0 lg:h-auto lg:min-h-0 lg:flex-1">

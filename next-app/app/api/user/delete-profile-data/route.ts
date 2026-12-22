@@ -46,11 +46,11 @@ export async function POST(request: NextRequest) {
         }
 
         // Invalidate relevant caches
-        const { invalidateCache } = await import('@/lib/cache/cache');
+        const { invalidateCache, invalidateCachePrefix } = await import('@/lib/cache/cache');
         await invalidateCache(`user:${userId}:profile`);
         await invalidateCache(`user:${userId}:dashboard_stats`);
         if (field === 'codeforces') {
-            await invalidateCache('leaderboard:codeforces');
+            await invalidateCachePrefix('leaderboard:codeforces:');
         }
 
         return NextResponse.json({ success: true, message: `${field} data deleted successfully` });

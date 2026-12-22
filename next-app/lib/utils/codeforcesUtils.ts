@@ -61,7 +61,8 @@ export function mapVerdict(v: string | null): string {
     if (normalized.includes('MEMORY_LIMIT_EXCEEDED')) return 'Memory Limit Exceeded';
     if (normalized.includes('RUNTIME_ERROR')) return 'Runtime Error';
     if (normalized.includes('COMPILATION_ERROR')) return 'Compilation Error';
-    if (normalized === 'ACCEPTED') return 'Accepted';
+    // Around New Year Codeforces writes "Happy New Year!" instead of "Accepted"
+    if (/^(ACCEPTED|HAPPY_NEW_YEAR|PERFECT_RESULT)/.test(normalized)) return 'Accepted';
     return raw;
 }
 

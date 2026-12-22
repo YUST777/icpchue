@@ -126,6 +126,50 @@ function arabicToLatin(words: string[]): string[] {
     return out;
 }
 
+/** Every version of a registered name (Arabic, English), each one name by name in English letters. Empty for junk such as "21324121". */
+function versionsOf(raw: string | null | undefined): string[][] {
+    const candidates = splitScripts(String(raw ?? '').normalize('NFKC'))
+        .map(part => part.replace(/[^\p{L}\p{M}\s'.-]/gu, ' ').replace(/\s+/g, ' ').trim())
+        .filter(part => letters(part, LATIN) + letters(part, ARABIC) >= 3);
+    // English first. Arabic names are shown in English too, so every public screen reads in one script.
+    return [...candidates.filter(c => !ARABIC.test(c)), ...candidates.filter(c => ARABIC.test(c))].map(c => {
+        const tokens = c.split(' ').filter(Boolean);
+        return groupNames(ARABIC.test(c) ? arabicToLatin(tokens) : tokens.map(titleCaseLatin), LATIN_JOINERS);
+    });
+}
+
+const fullest = (versions: string[][]) => versions.reduce<string[]>((best, v) => (v.length > best.length ? v : best), []);
+
+/** The version public screens use: the English one when there is one, else the Arabic one spelled in English. */
+function namesOf(raw: string | null | undefined): string[] {
+    const text = splitScripts(String(raw ?? '')).filter(part => !ARABIC.test(part)).join('/');
+    const english = fullest(versionsOf(text));
+    return english.length ? english : fullest(versionsOf(raw));
+}
+
+/** All the names someone registered with, from the version that has the most. */
+export const registeredNames = (raw: string | null | undefined): string[] => fullest(versionsOf(raw));
+
+// What stays the same however a name is spelled in English: Gabr and Gaber, Yousef and Youssef, Jamal and Gamal
+const bones = (name: string) => {
+    const plain = name.toLowerCase().replace(/[^a-z]/g, '');
+    return plain.replace(/h$/, '').replace(/j/g, 'g').replace(/[cq]/g, 'k').replace(/[aeiouyw]/g, '').replace(/(.)\1+/g, '$1') || plain;
+};
+
+/**
+ * What a member typed as their shown name, cleaned, or null when it is not theirs: their first name, then one or two
+ * more of their registered names in the same order. The spelling is theirs to choose, so nobody can become someone else.
+ */
+export function ownName(raw: string | null | undefined, typed: string): string | null {
+    const wanted = namesOf(typed);
+    const mine = versionsOf(raw).some(names => {
+        if (wanted.length > 3 || wanted.length < Math.min(2, names.length) || !wanted.length || bones(wanted[0]) !== bones(names[0])) return false;
+        let at = 0;
+        return wanted.every(name => { while (at < names.length && bones(names[at]) !== bones(name)) at++; return at++ < names.length; });
+    });
+    return mine ? wanted.join(' ') : null;
+}
+
 /**
  * Returns up to `count` names in a single script (keeping the leading names and
  * the last name when truncated, e.g. first, second, and last for `count = 3`),
@@ -133,22 +177,8 @@ function arabicToLatin(words: string[]): string[] {
  * such as "21324121".
  */
 export function formatDisplayName(raw: string | null | undefined, count = 3): string {
-    if (!raw) return 'Member';
-    const candidates = splitScripts(String(raw).normalize('NFKC'))
-        .map(part => part.replace(/[^\p{L}\p{M}\s'.-]/gu, ' ').replace(/\s+/g, ' ').trim())
-        .filter(part => letters(part, LATIN) + letters(part, ARABIC) >= 3);
-    if (candidates.length === 0) return 'Member';
-
-    const english = candidates.filter(c => LATIN.test(c) && !ARABIC.test(c));
-    const pool = english.length > 0 ? english : candidates;
-    // The fullest version wins when both scripts repeat the same name.
-    const chosen = pool.reduce((best, c) => (c.split(' ').length > best.split(' ').length ? c : best));
-
-    const isArabic = ARABIC.test(chosen);
-    const tokens = chosen.split(' ').filter(Boolean);
-    // Arabic-only names are shown in English too, so every public screen reads in one script.
-    const words = isArabic ? arabicToLatin(tokens) : tokens.map(titleCaseLatin);
-    const names = groupNames(words, LATIN_JOINERS);
+    const names = namesOf(raw);
+    if (!names.length) return 'Member';
     if (count <= 0) return '';
     if (names.length <= count) return names.join(' ');
     if (count === 1) return names[0];

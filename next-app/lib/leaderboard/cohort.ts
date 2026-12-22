@@ -1,6 +1,7 @@
 import { query } from '@/lib/db/db';
 import { getCachedData } from '@/lib/cache/cache';
 import { decrypt, createBlindIndex } from '@/lib/security/encryption';
+import { sideClause } from '@/lib/auth/online';
 
 /**
  * Detect if a string looks like encrypted data (any of the 3 formats):
@@ -26,6 +27,8 @@ export function decryptName(name: string | null): string | null {
 }
 
 export type Level = 0 | 1;
+/** Online members have one board of their own. */
+export type Board = Level | 'online';
 
 // Students who are past Level 1 (Level 2 training) and so rank on neither board.
 // Comma-separated user ids in LEVEL_2_USER_IDS.
@@ -36,15 +39,16 @@ export const LEVEL_2_USER_IDS = new Set<number>(
 /**
  * Level 0: every member who is not on a Level 1 team (and not Level 2).
  * Level 1: the students who entered the ECPC qualification as a team (/team).
+ * $1 is the list from ecpcTeamUserIds.
  */
-export function cohortClause(level: Level): string {
-    if (level === 0) return 'AND NOT (u.id = ANY($1::bigint[]))';
+export function cohortClause(board: Board): string {
+    if (board !== 1) return `AND NOT (u.id = ANY($1::bigint[])) ${sideClause(board === 'online')}`;
     return 'AND u.id = ANY($1::bigint[])';
 }
 
 /** Account ids of everyone listed on a registered ECPC team (student ID or ICPC HUE email). */
 export async function ecpcTeamUserIds(): Promise<number[]> {
-    return getCachedData('ecpc:team:user_ids:v2', 600, async () => {
+    return getCachedData('ecpc:team:user_ids:v3', 600, async () => {
         const teams = await query(
             `SELECT member1_student_id, member2_student_id, member3_student_id,
                     member1_icpc_email, member2_icpc_email, member3_icpc_email
@@ -63,7 +67,7 @@ export async function ecpcTeamUserIds(): Promise<number[]> {
         if (emails.size === 0) return [];
 
         const blindIndexes = [...emails].map(e => createBlindIndex(e)).filter((h): h is string => Boolean(h));
-        const matched = await query('SELECT id FROM users WHERE email_blind_index = ANY($1::text[])', [blindIndexes]);
+        const matched = await query(`SELECT u.id FROM users u WHERE u.email_blind_index = ANY($1::text[]) ${sideClause(false)}`, [blindIndexes]);
         return matched.rows.map((r: { id: string }) => Number(r.id));
     });
 }

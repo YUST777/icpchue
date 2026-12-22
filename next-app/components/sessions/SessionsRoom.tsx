@@ -9,6 +9,7 @@ import { ArrowDown, ArrowRight, ChevronsLeft, ListVideo, Play } from 'lucide-rea
 import { ArtWall } from '@/components/ui/Art';
 import { MOVE, Swap, useSettled } from '@/components/dashboard/Swap';
 import { youTubeId } from '@/lib/video/videoUtils';
+import { useAuth } from '@/contexts/AuthContext';
 import { camps, CURRENT_SEASON, SEASONS, type Camp, type Season, type Session } from '@/lib/sessionData';
 
 const muted = 'text-[var(--color-text-secondary)]';
@@ -33,7 +34,7 @@ const Stage = createContext<HTMLElement | null>(null);
 export const useStage = () => useContext(Stage);
 
 /** `small` is the panel beside a video. Closed, only its left edge with the numbers shows, so everything else starts after that. */
-function List({ list, season, on, playing, small, wide = true, onPoint, onOpen, onToggle, onNotes }: { list: Camp[]; season: Season; on?: Session; playing?: Session; small?: boolean; wide?: boolean; onPoint?: (s: Session) => void; onOpen: (s: Session) => void; onToggle?: () => void; onNotes?: () => void }) {
+function List({ list, season, onlyNow, on, playing, small, wide = true, onPoint, onOpen, onToggle, onNotes }: { list: Camp[]; season: Season; onlyNow: boolean; on?: Session; playing?: Session; small?: boolean; wide?: boolean; onPoint?: (s: Session) => void; onOpen: (s: Session) => void; onToggle?: () => void; onNotes?: () => void }) {
     const box = useRef<HTMLDivElement>(null);
     const marked = useRef<HTMLAnchorElement>(null);
     // The newest session is at the bottom, so a long list opens scrolled to the marked one
@@ -55,13 +56,13 @@ function List({ list, season, on, playing, small, wide = true, onPoint, onOpen, 
             ) : (
                 <div className="room-bar px-4 md:px-8 lg:px-7">
                     <h1 className="text-2xl font-medium">Sessions</h1>
-                    <nav aria-label="Season" className="ui-tabs">
+                    {!onlyNow && <nav aria-label="Season" className="ui-tabs">
                         {SEASONS.map((s) => (
                             <Link key={s} replace scroll={false} href={s === CURRENT_SEASON ? '/dashboard/sessions' : `/dashboard/sessions?season=${s}`} aria-current={s === season ? 'page' : undefined} className="ui-tab">
                                 Season {s}
                             </Link>
                         ))}
-                    </nav>
+                    </nav>}
                 </div>
             )}
             <div ref={box} className="scrollbar-hide relative min-h-0 flex-1 overflow-y-auto" data-scroll>
@@ -119,7 +120,9 @@ export function SessionsRoom({ children }: { children: ReactNode }) {
     const here = camps.find((c) => c.slug === campSlug)?.sessions.find((s) => s.slug === sessionSlug || s.number === sessionSlug);
     const playing = going ?? here;
     const asked = useSearchParams().get('season') as Season;
-    const season = camps.find((c) => c.slug === playing?.campSlug)?.season ?? (SEASONS.includes(asked) ? asked : CURRENT_SEASON);
+    // Online members have the lessons of this season only
+    const onlyNow = !!useAuth().user?.online;
+    const season = onlyNow ? CURRENT_SEASON : camps.find((c) => c.slug === playing?.campSlug)?.season ?? (SEASONS.includes(asked) ? asked : CURRENT_SEASON);
     const list = camps.filter((camp) => camp.dashboardVisible !== false && camp.season === season && camp.sessions.length > 0);
     const newest = list[0]?.sessions.at(-1);
     const on = pointed && list.some((c) => c.slug === pointed.campSlug) ? pointed : newest;
@@ -146,7 +149,7 @@ export function SessionsRoom({ children }: { children: ReactNode }) {
 
     if (sessionSlug && !here) return <>{children}</>;
 
-    const rows = { list, season, onOpen: open };
+    const rows = { list, season, onlyNow, onOpen: open };
     return (
         <Stage.Provider value={stage}>
             <motion.div

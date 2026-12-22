@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { runSketch } from '@/components/landing/home/sketch';
 import { fetchWithCache } from '@/lib/cache/api-cache';
 import { useRoom, type Room } from '@/hooks/useRoom';
+import { countView } from '@/lib/welcome';
 import type { Recap as Year } from '@/lib/recap/recap';
 import { MONTHS, hourName, makeCard, spent, thousands, totalMinutes } from './card';
 import { SCENES, type SceneName } from './scenes';
@@ -29,16 +30,16 @@ function pages(r: Year): Page[] {
     const share = Math.floor((r.behind / Math.max(1, r.people - 1)) * 100);
     return [
         { scene: 'opening', lead: r.name, big: `Your ${r.year}`, text: 'One year of problems and tries. This is what you did with it.' },
-        { scene: 'months', lead: 'You solved', big: many(r.solved, 'problem'), text: top === r.solved ? `All of them in ${best}.` : `${best} was your best month, with ${top} of them.` },
+        { scene: 'months', lead: 'You solved', big: many(r.solved, 'problem'), text: `${r.codeforces === null ? 'Codeforces did not answer, so only ICPC HUE is counted. Open this again later. ' : r.codeforces === r.solved ? 'All on Codeforces. ' : r.codeforces ? `${thousands(r.solved - r.codeforces)} on ICPC HUE and ${thousands(r.codeforces)} on Codeforces. ` : ''}${top === r.solved ? `All of them in ${best}.` : `${best} was your best month, with ${top} of them.`}` },
         ...(total >= 60 ? [{ scene: 'time', lead: 'You spent', big: spent(total), text: `As long as ${matches > 1 ? `${matches} football matches` : 'a football match'}. ${r.minutes.problems ? `${exact(r.minutes.problems)} on problems${sessions ? ` and ${exact(sessions)} in sessions` : ''}` : 'All of it in sessions'}, counted since October.` }] as Page[] : []),
         ...(r.submissions ? [
             { scene: 'days', lead: 'You showed up on', big: many(r.days.length, 'day'), text: `You sent ${many(r.submissions, 'submission')}, and ${r.accepted} came back accepted.${r.longestRun > 2 ? ` Your longest run was ${r.longestRun} days in a row.` : ''}` },
             { scene: 'hours', lead: `You are busiest ${part}`, big: hourName(hour), text: `${many(busy, 'submission')} came in that hour. No other hour had more. Your day of the week is ${day}.` },
             ...(refused > 0 ? [{ scene: 'verdicts', lead: 'You were refused', big: many(refused, 'time'), text: `${many(r.wrong, 'wrong answer')} and ${many(r.compile, 'compile error')}. You came back for ${r.accepted} accepted.` }] : []),
-            ...(r.lines > 99 ? [{ scene: 'code', lead: 'You wrote', big: `${thousands(r.lines)} lines`, text: `Printed, your code would fill ${many(printed, 'page')}.` }] : []),
+            ...(r.lines > 99 ? [{ scene: 'code', lead: 'You wrote', big: `${thousands(r.lines)} lines`, text: `Printed, your code on ICPC HUE would fill ${many(printed, 'page')}.` }] : []),
         ] as Page[] : []),
         ...(r.toughest ? [{ scene: 'climb', lead: 'You did not give up on', big: r.toughest.title, text: `It took ${r.toughest.tries} tries. The last one was accepted.` }] as Page[] : []),
-        ...(r.behind > 0 ? [{ scene: 'crowd', lead: 'You solved more than', big: many(r.behind, 'member'), text: `${r.people} people solved a problem this year.${share >= 50 ? ` You are ahead of ${share}% of them.` : ''}` }] as Page[] : []),
+        ...(r.behind > 0 ? [{ scene: 'crowd', lead: 'On our sheets, you solved more than', big: many(r.behind, 'member'), text: `${r.people} people solved a problem on ICPC HUE this year.${share >= 50 ? ` You are ahead of ${share}% of them.` : ''}` }] as Page[] : []),
         { scene: 'ending', lead: r.name, big: `That was ${r.year}`, text: 'Your whole year on one picture. Post it, and see who did more.' },
     ];
 }
@@ -167,8 +168,8 @@ export default function Recap() {
 
     useEffect(() => {
         let gone = false;
-        fetchWithCache<{ recap: Year | null }>('/api/recap?v=3', { credentials: 'include' }, 300)
-            .then((data) => { if (gone) return; setRecap(data.recap); setFirst(!!data.recap && !watched(data.recap)); })
+        fetchWithCache<{ recap: Year | null }>('/api/recap?v=4', { credentials: 'include' }, 300)
+            .then((data) => { if (gone) return; setRecap(data.recap); setFirst(!!data.recap && !watched(data.recap)); if (data.recap) countView('recap', `${data.recap.year}-opened`); })
             .catch(() => { if (!gone) setFailed(true); });
         return () => { gone = true; };
     }, []);
@@ -183,6 +184,7 @@ export default function Recap() {
     }, [waiting, at]);
     useEffect(() => {
         if (!recap || last < 1 || at < last) return;
+        countView('recap', `${recap.year}-finished`);
         try { localStorage.setItem(seenKey(recap), 'true'); } catch { /* the next watch is a first one again */ }
     }, [recap, at, last]);
     useEffect(() => {

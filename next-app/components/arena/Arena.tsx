@@ -12,6 +12,10 @@ import type { ArenaState, Fight, Move } from '@/lib/leaderboard/arena';
 import { FIGHTS, kindOf, type FightKind } from '@/lib/leaderboard/fight';
 import { PRIZE, ended, fighting, letters, looks, waiting, type Cast } from './scenes';
 import { useRivals, type Rival } from './useRivals';
+import { markSeen, seen as saw, TRAILER_KEY, WELCOME_SEEN, welcomeWaits } from '@/lib/welcome';
+import dynamic from 'next/dynamic';
+
+const Trailer = dynamic(() => import('./Trailer'), { ssr: false });
 
 const muted = 'text-[var(--color-text-secondary)]';
 const line = 'border-[var(--color-line)]';
@@ -136,7 +140,7 @@ function Rivals({ arena, onRival }: { arena: ArenaState; onRival: (rival: Rival)
                         ))}</ul>
                     </section>)
                 ) : empty('No fights yet. Pick a rival and start the first one.'))
-                    : rivals === undefined ? null : !found?.length ? empty(rivals ? 'Nobody with that name. Only members who solved something are here.' : 'The members did not load. Refresh the page.') : (
+                    : rivals === undefined ? null : !found?.length ? empty(rivals ? user?.online ? 'Nobody with that name.' : 'Nobody with that name. Only members who solved something are here.' : 'The members did not load. Refresh the page.') : (
                         <ul>{found.map((m) => {
                             const busy = arena.busy.includes(m.id), holds = arena.holders.includes(m.id);
                             return (
@@ -175,6 +179,15 @@ export default function Arena() {
     const [rival, setRival] = useState<Rival>();
     const [quitting, setQuitting] = useState(false);
     const [seen, see] = useSeen(user?.id);
+    const [trailer, setTrailer] = useState(false);
+    // The first visit starts with the trailer. The new year welcome comes before it
+    useEffect(() => {
+        const show = () => { if (!saw(TRAILER_KEY) && !welcomeWaits()) setTrailer(true); };
+        show();
+        window.addEventListener(WELCOME_SEEN, show);
+        return () => window.removeEventListener(WELCOME_SEEN, show);
+    }, []);
+    const how = <button type="button" onClick={() => setTrailer(true)} className={quiet}>How it works</button>;
     const sheet = stats.currentSheet, solve = sheet ? `/dashboard/sheets/${sheet.levelSlug}/${sheet.slug}` : '/dashboard/sheets';
 
     const cast = (f?: Fight): Cast => ({ mine: looks(room?.look), theirs: f && looks(f.b.look) });
@@ -209,7 +222,7 @@ export default function Arena() {
             const kind = kindOf(call.hearts), players = cast(call);
             screen = <Scene key="call" draw={(g, t, W, f) => waiting(g, t, W, f, players)} error={error} heading={`${call.b.name} challenges you`}
                 about={`${kind.name}: ${kind.hearts} hearts each, ${kind.time}. The winner gets ${kind.prize === 'crown' ? 'the crown' : `a ${kind.prize}`} and the other one's flag. It starts only if you accept.`}
-                actions={<><button type="button" disabled={busy} onClick={() => send({ action: 'refuse', id: call.id })} className={quiet}>Refuse</button><button type="button" disabled={busy} onClick={() => send({ action: 'accept', id: call.id })} className={button}>Accept the fight</button></>} />;
+                actions={<>{how}<button type="button" disabled={busy} onClick={() => send({ action: 'refuse', id: call.id })} className={quiet}>Refuse</button><button type="button" disabled={busy} onClick={() => send({ action: 'accept', id: call.id })} className={button}>Accept the fight</button></>} />;
         } else if (asked) {
             const name = first(asked.b.name), kind = kindOf(asked.hearts), players = cast(asked);
             screen = <Scene key="asked" draw={(g, t, W, f) => waiting(g, t, W, f, { ...players, theirs: undefined })} error={error} heading={`Waiting for ${name}`}
@@ -218,7 +231,7 @@ export default function Arena() {
         } else {
             const mineOnly = cast();
             screen = <div className="flex min-h-0 flex-1 max-lg:flex-col">
-                <div className="relative h-[230px] shrink-0 lg:h-auto lg:min-w-0 lg:flex-1"><Art draw={(g, t, W, f) => waiting(g, t, W, f, mineOnly)} /><div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent pb-4 pt-14 lg:pb-7 lg:pt-20 ${side}`}><h1 className={title}>Who do you want to fight?</h1></div></div>
+                <div className="relative h-[230px] shrink-0 lg:h-auto lg:min-w-0 lg:flex-1"><Art draw={(g, t, W, f) => waiting(g, t, W, f, mineOnly)} /><div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent pb-4 pt-14 lg:pb-7 lg:pt-20 ${side}`}><h1 className={title}>Who do you want to fight?</h1>{how}</div></div>
                 <Rivals arena={arena} onRival={pick} />
             </div>;
         }
@@ -228,6 +241,7 @@ export default function Arena() {
         // Always the size of the window: a phone also has the bar at the bottom
         <div className="h-[calc(100dvh-9.5rem)] overflow-hidden md:h-[calc(100dvh-4rem)]">
             <div className="room flex !h-full flex-col">{screen}</div>
+            {trailer && room && <Trailer cast={{ mine: looks(room.look), theirs: 'short' }} onClose={() => { markSeen(TRAILER_KEY); setTrailer(false); }} />}
         </div>
     );
 }

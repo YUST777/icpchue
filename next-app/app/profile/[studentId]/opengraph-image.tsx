@@ -27,7 +27,7 @@ export default async function Image({ params }: { params: Promise<{ studentId: s
                     <div style={{ display: 'flex', fontSize: 80, fontWeight: 700, letterSpacing: -2 }}>{name}</div>
                     {profile && (
                         <div style={{ display: 'flex', fontSize: 30, color: 'rgba(255,255,255,0.5)', marginTop: 12 }}>
-                            {`@${studentId}${profile.faculty ? ` · ${profile.faculty}` : ''}`}
+                            {profile.online ? [profile.username && `@${profile.username}`, profile.country ?? 'Online member'].filter(Boolean).join(' · ') : `@${profile.studentId}${profile.faculty ? ` · ${profile.faculty}` : ''}`}
                         </div>
                     )}
                 </div>

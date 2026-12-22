@@ -8,6 +8,7 @@ import { ChevronDown } from 'lucide-react';
 import { z } from 'zod';
 
 import { AuthPage, completeEmail, emailField, Field, FieldError, FormError, Other, PasswordField, Strength, Submit } from '@/components/auth/AuthPage';
+import { GoogleButton, Or } from '@/components/auth/Google';
 import { facultyOptions, levelOptions } from '@/app/register/constants';
 
 const emailSchema = z.object({
@@ -75,6 +76,8 @@ export default function Register() {
     const isSubmittingRef = useRef(false);
     const { register: authRegister, isAuthenticated } = useAuth();
     const router = useRouter();
+    const [fromGoogle, setFromGoogle] = useState(false);
+    useEffect(() => setFromGoogle(new URLSearchParams(window.location.search).get('from') === 'google'), []);
 
     useEffect(() => {
         if (isAuthenticated) router.replace('/dashboard');
@@ -323,14 +326,17 @@ export default function Register() {
         <AuthPage
             scene={{ name: 'steps', step }}
             title={['Create your account', 'Check your email', 'About you'][step - 1]}
-            about={<><span className="text-[var(--color-accent)]">Step {step} of 3.</span> {['Your email and a password.', `We sent a code to ${email}.`, 'The last step.'][step - 1]}</>}
+            about={step === 1 ? 'Free, for everyone.' : <><span className="text-[var(--color-accent)]">Step {step} of 3.</span> {['', `We sent a code to ${email}.`, 'The last step.'][step - 1]}</>}
         >
+            {step === 1 && (fromGoogle
+                ? <p className="mb-5 rounded-[10px] border border-[var(--color-line)] px-4 py-3 text-sm text-[var(--color-text-secondary)]">That is a Horus email, so you get a Horus account. Make it here.</p>
+                : <><GoogleButton /><Or>Horus student? Use your university email</Or></>)}
             <form onSubmit={handleSubmit} noValidate className={step === 3 ? 'space-y-3' : 'space-y-4'}>
                 <FormError>{submitError}</FormError>
 
                 {step === 1 && (
                     <>
-                        <Field label="Email or Horus ID" {...emailField} value={email} onChange={handleEmailChange} error={errors.email} />
+                        <Field label="Horus email or ID" {...emailField} value={email} onChange={handleEmailChange} error={errors.email} />
                         <div>
                             <PasswordField label="Password" autoComplete="new-password" placeholder="9 characters, 1 uppercase" value={password} onChange={typed('password', setPassword)} error={errors.password} />
                             <Strength password={password} />

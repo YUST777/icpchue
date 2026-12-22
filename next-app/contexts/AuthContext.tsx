@@ -11,6 +11,14 @@ interface User {
     telegram_username?: string;
     is_public?: boolean;
     role?: string;
+    /** Signed up with Google from outside Horus. */
+    online?: boolean;
+    /** The id in their profile link. */
+    /** What their profile link carries: the username, or the ID. */
+    publicId?: string;
+    username?: string | null;
+    /** Two letters, only online members have one. */
+    country?: string | null;
     profile_visibility?: 'public' | 'private';
     profile_picture?: string | null;
     created_at?: string;

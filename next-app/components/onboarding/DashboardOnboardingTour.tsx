@@ -24,7 +24,7 @@ export default function DashboardOnboardingTour({ delay = 1500 }: { delay?: numb
     const here = useRef(false);
     const startTour = useCallback(async () => {
         const phone = window.innerWidth < 768;
-        const recap = await fetchWithCache<{ recap: unknown }>('/api/recap?v=3', { credentials: 'include' }, 300).then((data) => !!data.recap).catch(() => false);
+        const recap = await fetchWithCache<{ recap: unknown }>('/api/recap?v=4', { credentials: 'include' }, 300).then((data) => !!data.recap).catch(() => false);
         if (!here.current || running.current?.isActive()) return;
         const side = phone ? 'top' as const : 'right' as const;
         const step = (element: string | undefined, title: string, icon: LucideIcon, text: string, place: 'top' | 'right' | 'left' = side): DriveStep => ({

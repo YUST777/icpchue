@@ -1,4 +1,5 @@
 import { query } from '@/lib/db/db';
+import { sideClause } from '@/lib/auth/online';
 import { getCachedData } from '@/lib/cache/cache';
 
 /**
@@ -9,7 +10,7 @@ import { getCachedData } from '@/lib/cache/cache';
  * tried  = submitted, has progress, or spent 60s+ active time on it
  * solved = has an Accepted / SOLVED progress
  * median_solve_seconds = median active time before the first Accepted
- * Staff accounts are excluded.
+ * Staff and online members are excluded.
  */
 export interface ProblemStats {
     tried: number;
@@ -28,7 +29,7 @@ export async function getContestProblemStats(contestId: string): Promise<Map<str
 
 async function readContestProblemStats(contestId: string): Promise<[string, ProblemStats][]> {
     const { rows } = await query(`
-        WITH staff AS (SELECT id FROM users WHERE role IN ('mentor', 'instructor', 'owner')),
+        WITH staff AS (SELECT id FROM users WHERE role IN ('mentor', 'instructor', 'owner') UNION SELECT user_id FROM online_members),
         tried AS (
             SELECT user_id, UPPER(split_part(problem_id, ':', 2)) AS letter
               FROM user_progress
@@ -87,7 +88,7 @@ async function readContestProblemStats(contestId: string): Promise<[string, Prob
 /** How many trainees solved how many problems of a sheet: [solved, people]. */
 export interface SheetCrowd { started: number; finished: number; solved: [number, number][] }
 
-/** Every sheet's crowd by sheet id. Staff accounts are excluded. */
+/** Every sheet's crowd by sheet id. Staff and online members are excluded. */
 export async function getSheetCrowds(): Promise<Record<string, SheetCrowd>> {
     return getCachedData('curriculum:crowds', 600, async () => {
         const { rows } = await query(`
@@ -96,7 +97,7 @@ export async function getSheetCrowds(): Promise<Record<string, SheetCrowd>> {
                   FROM curriculum_sheets s
                   JOIN curriculum_problems p ON p.sheet_id = s.id
                   JOIN user_progress up ON up.problem_id = (s.contest_id || ':' || p.problem_letter) AND up.status = 'SOLVED'
-                  JOIN users u ON u.id = up.user_id AND u.role NOT IN ('mentor', 'instructor', 'owner')
+                  JOIN users u ON u.id = up.user_id AND u.role NOT IN ('mentor', 'instructor', 'owner') ${sideClause(false)}
                  GROUP BY s.id, s.total_problems, up.user_id
             )
             SELECT id, total, solved, COUNT(*)::int AS people FROM mine GROUP BY id, total, solved

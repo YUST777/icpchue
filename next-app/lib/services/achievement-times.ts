@@ -57,8 +57,8 @@ export async function earnedTimes(userId: number): Promise<Map<string, Date>> {
         query('SELECT created_at FROM users WHERE id = $1', [userId]),
         query(
             `SELECT (SELECT joined_at FROM season_enrollments WHERE user_id = $1 AND season_year = 2026) AS s2026,
-                    (SELECT MIN(r.submitted_at) FROM users u JOIN level0_training_registrations r ON r.application_id = u.application_id
-                      WHERE u.id = $1 AND r.season_year = 2027) AS s2027`, [userId]),
+                    COALESCE((SELECT MIN(r.submitted_at) FROM users u JOIN level0_training_registrations r ON r.application_id = u.application_id
+                      WHERE u.id = $1 AND r.season_year = 2027), (SELECT created_at FROM online_members WHERE user_id = $1)) AS s2027`, [userId]),
     ]);
 
     const solveTimes: Date[] = solves.rows.map((r: { t: Date }) => new Date(r.t));

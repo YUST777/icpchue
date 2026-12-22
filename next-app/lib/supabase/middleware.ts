@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
 // Routes that require authentication — redirect to /login if no valid session
-export const PROTECTED_PREFIXES = ['/dashboard', '/recap', '/group', '/mentorwhatsapp'];
+export const PROTECTED_PREFIXES = ['/dashboard', '/welcome', '/recap', '/group', '/mentorwhatsapp'];
 
 // Routes that authenticated users should NOT see — redirect to /dashboard.
 // Keep /reset-password public: a user may still have an old Supabase session

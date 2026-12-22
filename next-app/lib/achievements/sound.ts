@@ -4,6 +4,8 @@ let ctx: AudioContext | null = null;
 const played = new Set<string>();
 
 function context(): AudioContext | null {
+    // Before the first click or key the browser keeps every page silent, and only fills the console with warnings
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return null;
     try {
         const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
         if (!Ctor) return null;

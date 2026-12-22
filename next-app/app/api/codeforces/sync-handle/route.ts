@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db/db';
 import { verifyAuth } from '@/lib/auth/auth';
 import { scrapeCodeforces } from '@/lib/services/codeforces';
-import { invalidateCache } from '@/lib/cache/cache';
+import { invalidateCache, invalidateCachePrefix } from '@/lib/cache/cache';
 import { rateLimit } from '@/lib/cache/rate-limit';
 
 export async function POST(req: NextRequest) {
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
         // Invalidate caches
         await Promise.all([
             invalidateCache(`user:${userId}:profile`),
-            invalidateCache('leaderboard:codeforces:v2')
+            invalidateCachePrefix('leaderboard:codeforces:')
         ]);
 
         return NextResponse.json({

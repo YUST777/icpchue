@@ -11,7 +11,7 @@ import { useRoom, type Room } from '@/hooks/useRoom';
 import { runSketch } from '@/components/landing/home/sketch';
 import { update } from '@/components/recap/scenes';
 import { fetchWithCache } from '@/lib/cache/api-cache';
-import { markSeen, SHOW_WELCOME, START_TOUR, TOUR_KEY, WELCOME_KEY } from '@/lib/welcome';
+import { countView, markSeen, SHOW_WELCOME, START_TOUR, TOUR_KEY, WELCOME_KEY } from '@/lib/welcome';
 
 function YearArt({ room }: { room: Room }) {
     const ref = useRef<HTMLCanvasElement>(null);
@@ -57,10 +57,11 @@ export default function Welcome() {
     const showing = open && !!user && !!room;
     useEffect(() => {
         if (!showing) return;
+        countView('update', '2027');
         const before = document.activeElement as HTMLElement | null, overflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         box.current?.focus();
-        fetchWithCache<{ recap: unknown }>('/api/recap?v=3', { credentials: 'include' }, 300).then(({ recap }) => setHasRecap(!!recap)).catch(() => { /* the recap page says what went wrong */ });
+        fetchWithCache<{ recap: unknown }>('/api/recap?v=4', { credentials: 'include' }, 300).then(({ recap }) => setHasRecap(!!recap)).catch(() => { /* the recap page says what went wrong */ });
         const key = (e: KeyboardEvent) => {
             if (e.key === 'Escape') return close(false);
             if (e.key !== 'Tab') return;
