@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { X, PlayCircle, CheckCircle } from 'lucide-react';
+import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface TutorialModalProps {
@@ -38,23 +38,9 @@ export default function TutorialModal({ isOpen, onClose }: TutorialModalProps) {
                     >
                         {/* Header */}
                         <div className="p-6 border-b border-[var(--color-line)] flex justify-between items-start">
-                            <div className="flex gap-4">
-                                <div className="w-12 h-12 rounded-full bg-[#E8C15A]/10 flex items-center justify-center flex-shrink-0">
-                                    <PlayCircle className="text-[#E8C15A]" size={24} />
-                                </div>
-                                <div>
-                                    <h2 className="text-xl font-medium text-white mb-1">
-                                        Welcome to ICPC HUE
-                                    </h2>
-                                    <p className="text-[var(--color-text-secondary)] text-sm">
-                                        Quick guide to accessing your account and training materials.
-                                    </p>
-                                    <div className="flex items-center gap-2 mt-2">
-                                        <span className="px-2 py-0.5 rounded-full bg-white/[0.04] text-[var(--color-text-secondary)] text-xs font-mono border border-[var(--color-line)]">
-                                            2 min
-                                        </span>
-                                    </div>
-                                </div>
+                            <div>
+                                <h2 className="mb-1 text-xl font-medium text-white">How to sign in</h2>
+                                <p className="text-sm text-[var(--color-text-secondary)]">A 2 minute video about your account and the training.</p>
                             </div>
                             <button
                                 onClick={handleClose}
@@ -82,10 +68,9 @@ export default function TutorialModal({ isOpen, onClose }: TutorialModalProps) {
                         <div className="p-6 bg-[var(--color-surface)] border-t border-[var(--color-line)] flex justify-end">
                             <button
                                 onClick={handleClose}
-                                className="px-6 py-3 bg-[var(--color-action)] hover:bg-[var(--color-action-hover)] text-black font-medium rounded-[9px] transition-all flex items-center gap-2"
+                                className="ui-button-primary"
                             >
-                                I understand
-                                <CheckCircle size={18} />
+                                Got it
                             </button>
                         </div>
                     </motion.div>

@@ -366,6 +366,7 @@ body {
   .ui-field { width: 100%; min-height: 48px; padding: 12px 16px; border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-sidebar); color: var(--color-text); font-size: 14px; line-height: 20px; transition: border-color var(--duration-fast) var(--ease-out); }
   .ui-field::placeholder { color: var(--color-text-muted); }
   .ui-field:focus { border-color: var(--color-accent); }
+  .ui-field[aria-invalid="true"] { border-color: var(--color-bad); }
   .ui-label { display: block; margin-bottom: 8px; color: var(--color-text-secondary); font-size: 13px; line-height: 20px; font-weight: 500; }
   .session-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px; }
 }

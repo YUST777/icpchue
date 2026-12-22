@@ -8,10 +8,9 @@ import { useToasts } from '@/components/ui/toast';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { Eye, EyeOff, Loader2, ArrowRight } from 'lucide-react';
 import { z } from 'zod';
 import TutorialModal from '@/components/onboarding/TutorialModal';
-import { InfiniteGrid } from '@/components/InfiniteGrid';
+import { AuthPage, completeEmail, emailField, Field, FormError, Other, PasswordField, Submit } from '@/components/auth/AuthPage';
 
 // Zod validation schema
 const loginSchema = z.object({
@@ -33,7 +32,6 @@ export default function Login() {
     const [showTutorial, setShowTutorial] = useState(false);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [showPassword, setShowPassword] = useState(false);
     const [errors, setErrors] = useState<Partial<LoginFormData>>({});
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
@@ -61,7 +59,7 @@ export default function Login() {
                 toasts.message({
                     text: (
                         <span className="text-sm font-medium">
-                            You must <Link href="/apply" className="text-[#E8C15A] underline decoration-[#E8C15A]/40 hover:decoration-[#E8C15A] transition-all font-medium">apply</Link> then <Link href="/register" className="text-[#E8C15A] underline decoration-[#E8C15A]/40 hover:decoration-[#E8C15A] transition-all font-medium">sign up</Link>
+                            You must <Link href="/apply" className="font-medium underline underline-offset-4">apply</Link> then <Link href="/register" className="font-medium underline underline-offset-4">sign up</Link>
                         </span>
                     ),
                     preserve: true
@@ -89,23 +87,10 @@ export default function Login() {
         setShowTutorial(false);
     };
 
-    // Smart email auto-complete: detects student IDs and appends @horus.edu.eg
     const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value;
-        if (value.includes('@') || value.length < email.length) {
-            setEmail(value);
-            if (errors.email) validateField('email', value);
-            return;
-        }
-
-        if (/^\d{7,8}$/.test(value) && (value.length === 7 || value.length === 8)) {
-            const autoEmail = value + '@horus.edu.eg';
-            setEmail(autoEmail);
-            if (errors.email) validateField('email', autoEmail);
-        } else {
-            setEmail(value);
-            if (errors.email) validateField('email', value);
-        }
+        const value = completeEmail(e.target.value, email);
+        setEmail(value);
+        if (errors.email) validateField('email', value);
     };
 
     const validateField = (field: keyof LoginFormData, value: string) => {
@@ -155,186 +140,40 @@ export default function Login() {
     };
 
     return (
-        <main dir="ltr" className="flex min-h-[100dvh] w-full flex-row-reverse bg-[var(--color-page)]">
+        <AuthPage scene={{ name: 'door', busy: loading }} title="Sign in" about="Your sheets, sessions and rank are inside.">
             <TutorialModal isOpen={showTutorial} onClose={handleTutorialClose} />
 
-            {/* Right Side - Form */}
-            <div className="relative flex min-h-[100dvh] w-full flex-col justify-center bg-[var(--color-page)] px-6 py-10 sm:px-16 lg:w-[40%] lg:px-20 lg:py-12">
+            <button type="button" onClick={handleCodeforcesLogin} disabled={loading} className="ui-button-secondary w-full !min-h-[48px] !text-base disabled:opacity-50">
+                <Image src="/icons/Codeforces.colored.svg" alt="" width={20} height={20} />
+                Continue with Codeforces
+            </button>
 
-                <div className="w-full max-w-[400px] mx-auto z-10">
-                    {/* Header */}
-                    <div className="mb-10 lg:hidden">
-                        <Link href="/" className="inline-block mb-6">
-                            <Image src="/icons/icpchue.svg" alt="ICPC HUE" width={48} height={48} className="w-12 h-12" />
-                        </Link>
-                    </div>
+            <div className="my-5 flex items-center gap-4 text-[13px] text-[var(--color-text-secondary)] before:h-px before:flex-1 before:bg-[var(--color-line)] after:h-px after:flex-1 after:bg-[var(--color-line)]">or with email</div>
 
-                    <h1 className="mb-2 text-3xl font-medium tracking-tight text-white">Focus &amp; Code</h1>
-                    <p className="mb-8 text-sm text-[var(--color-text-secondary)]">Sign in to the ICPC HUE portal</p>
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                <FormError>{submitError}</FormError>
+                <Field label="Email or ID" {...emailField} value={email} onChange={handleEmailChange} onBlur={() => validateField('email', email)} error={errors.email} />
+                <PasswordField
+                    label="Password" autoComplete="current-password" placeholder="Your password" value={password}
+                    onChange={(e) => {
+                        setPassword(e.target.value);
+                        if (errors.password) validateField('password', e.target.value);
+                    }}
+                    onBlur={() => validateField('password', password)}
+                    error={errors.password}
+                    aside={<Link href="/forgot-password" className="-my-2 py-2 text-[13px] text-[var(--color-text-secondary)] underline decoration-white/30 underline-offset-4 hover:text-white">Forgot password?</Link>}
+                />
+                <Submit busy={loading}>Sign in</Submit>
+            </form>
 
-                    {/* Codeforces Login */}
-                    <button
-                        onClick={handleCodeforcesLogin}
-                        className="group relative flex w-full items-center justify-center gap-3 rounded-[10px] border border-[var(--color-line)] bg-white/[0.04] px-4 py-3 text-sm font-medium text-white transition-colors hover:border-white/20 hover:bg-white/[0.08]"
-                    >
-                        <div className="relative h-5 w-5">
-                            <Image
-                                src="/icons/Codeforces.colored.svg"
-                                alt="CF"
-                                fill
-                                className="object-contain"
-                            />
-                        </div>
-                        Continue with Codeforces
-                    </button>
-
-                    {/* Divider */}
-                    <div className="my-8 flex items-center gap-4">
-                        <div className="h-px flex-1 bg-white/[0.08]"></div>
-                        <span className="text-xs text-[var(--color-text-secondary)]">or continue with email</span>
-                        <div className="h-px flex-1 bg-white/[0.08]"></div>
-                    </div>
-
-                    {/* Form */}
-                    <form onSubmit={handleSubmit} className="space-y-5">
-                        {submitError && (
-                            <div className="animate-shake rounded-[10px] border border-red-400/25 bg-red-400/10 p-4 text-sm text-red-300">
-                                {submitError}
-                            </div>
-                        )}
-
-                        <div>
-                            <label className="mb-2 ml-1 block text-xs font-medium text-[var(--color-text-secondary)]">Email or ID</label>
-                            <input
-                                type="text"
-                                value={email}
-                                onChange={handleEmailChange}
-                                onBlur={() => validateField('email', email)}
-                                inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
-                                placeholder="Enter your email or Horus ID"
-                                className={`w-full rounded-[10px] border bg-[var(--color-page)] px-4 py-3.5 text-sm text-white placeholder-white/25 transition-colors focus:outline-none focus:ring-1 ${errors.email ? 'border-red-500/50 focus:ring-red-500/50' : 'border-[var(--color-line)] focus:border-[#E8C15A]/50 focus:ring-[#E8C15A]/30'
-                                    }`}
-                            />
-                            {errors.email && <p role="alert" className="text-red-400 text-[10px] mt-1.5 ml-1">{errors.email}</p>}
-                        </div>
-
-                        <div>
-                            <div className="flex items-center justify-between mb-2 ml-1">
-                                <label className="text-xs font-medium text-[var(--color-text-secondary)]">Password</label>
-                                <Link href="/forgot-password" className="text-xs text-[#E8C15A]/75 transition-colors hover:text-[#E8C15A]">
-                                    Forgot?
-                                </Link>
-                            </div>
-                            <div className="relative">
-                                <input
-                                    type={showPassword ? 'text' : 'password'} autoComplete="current-password"
-                                    value={password}
-                                    onChange={(e) => {
-                                        setPassword(e.target.value);
-                                        if (errors.password) validateField('password', e.target.value);
-                                    }}
-                                    onBlur={() => validateField('password', password)}
-                                    placeholder="••••••••"
-                                    className={`w-full rounded-[10px] border bg-[var(--color-page)] px-4 py-3.5 pr-12 text-sm text-white placeholder-white/25 transition-colors focus:outline-none focus:ring-1 ${errors.password ? 'border-red-500/50 focus:ring-red-500/50' : 'border-[var(--color-line)] focus:border-[#E8C15A]/50 focus:ring-[#E8C15A]/30'
-                                        }`}
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => setShowPassword(!showPassword)}
-                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                                    className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2.5 text-[var(--color-text-secondary)] transition-colors hover:text-white"
-                                >
-                                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                                </button>
-                            </div>
-                            {errors.password && <p role="alert" className="text-red-400 text-[10px] mt-1.5 ml-1">{errors.password}</p>}
-                        </div>
-
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="group flex w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--color-action)] py-4 text-sm font-medium text-black transition-colors hover:bg-[var(--color-action-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            {loading ? <Loader2 className="animate-spin" size={20} /> : 'Sign In Now'}
-                            <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                        </button>
-                    </form>
-
-                    {/* Footer Links */}
-                    <div className="mt-8 space-y-4 text-center">
-                        <p className="text-[var(--color-text-secondary)] text-xs font-medium">
-                            Don&apos;t have an account?{' '}
-                            <Link href="/register" className="inline-block py-2 text-white hover:text-[#E8C15A] transition-colors font-medium underline underline-offset-4 decoration-white/10 hover:decoration-[#E8C15A]/40">
-                                Create one
-                            </Link>
-                        </p>
-
-                        <button
-                            type="button"
-                            onClick={() => setShowTutorial(true)}
-                            className="text-xs text-[#E8C15A]/65 transition-colors hover:text-[#E8C15A]"
-                        >
-                            Help: How to login?
-                        </button>
-
-                        <p className="text-[var(--color-text-secondary)] text-[9px]">
-                            By signing in, you agree to our{' '}
-                            <Link href="/terms" className="underline hover:text-[#E8C15A]/60 transition-colors">Terms of Service</Link>
-                        </p>
-                    </div>
-
-                    <div className="mt-12 text-center lg:hidden">
-                        <Link href="/" className="inline-block py-3 text-xs text-[var(--color-text-secondary)] transition-colors hover:text-white">
-                            &larr; Back to Home
-                        </Link>
-                    </div>
-                </div>
+            <div className="mt-4">
+                <Other ask="No account yet?" href="/register">Create one</Other>
+                <p className="mt-1 text-center text-[13px] text-[var(--color-text-secondary)]">
+                    <button type="button" onClick={() => setShowTutorial(true)} className="py-2 underline decoration-white/30 underline-offset-4 hover:text-white">How to sign in</button>
+                    <span aria-hidden className="mx-3">·</span>
+                    <Link href="/terms" className="inline-block py-2 underline decoration-white/30 underline-offset-4 hover:text-white">Terms of Service</Link>
+                </p>
             </div>
-
-            {/* Left Side - Testimonial */}
-            <div className="relative hidden min-h-[100dvh] w-[60%] items-center justify-center overflow-hidden border-r border-[var(--color-line)] bg-[var(--color-page)] px-20 lg:flex">
-                {/* Infinite Grid Background */}
-                <InfiniteGrid />
-
-                {/* Logo in Top Left Corner of the Left Side */}
-                <div className="absolute top-8 left-8 z-20">
-                    <Link href="/" className="inline-block hover:opacity-80 transition-opacity">
-                        <Image src="/icons/icpchue.svg" alt="ICPC HUE" width={40} height={40} className="h-10 w-10" />
-                    </Link>
-                </div>
-
-                {/* Decorative Elements */}
-                <div className="max-w-xl relative z-10">
-                    <div className="mb-6 h-px w-16 bg-[#E8C15A]" />
-
-                    {/* Quote */}
-                    <blockquote className="mb-12 text-3xl font-medium leading-tight tracking-tight text-white xl:text-4xl">
-                        &quot;ICPC HUE is the bridge between <span className="text-[#E8C15A] italic">learning</span> and <span className="text-[#E8C15A] italic font-medium">mastery</span>. It&apos;s the platform I wish I had for my training.&quot;
-                    </blockquote>
-
-                    {/* Author Attribution */}
-                    <div className="space-y-0.5 ml-1">
-                        <p className="text-base font-medium tracking-tight text-white">Yousef Dev</p>
-                        <p className="text-xs text-[var(--color-text-secondary)]">Co-Founder, ICPC HUE</p>
-                    </div>
-                </div>
-
-                {/* Bottom Info */}
-                <div className="absolute bottom-12 left-20 right-20 flex items-center justify-between z-10">
-                    <p className="text-xs text-[var(--color-text-secondary)]">© 2026 Horus University</p>
-                </div>
-            </div>
-
-            <style jsx>{`
-                @keyframes shake {
-                    0%, 100% { transform: translateX(0); }
-                    25% { transform: translateX(-4px); }
-                    75% { transform: translateX(4px); }
-                }
-                .animate-shake {
-                    animation: shake 0.2s ease-in-out 0s 2;
-                }
-            `}</style>
-        </main>
+        </AuthPage>
     );
 }
