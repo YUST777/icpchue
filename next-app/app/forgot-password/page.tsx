@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { z } from 'zod';
-import { AuthPage, completeEmail, emailField, Field, FormError, Go, Other, Submit } from '@/components/auth/AuthPage';
+import { AuthPage, completeEmail, emailField, Field, FormError, Go, JunkHelp, Other, Submit } from '@/components/auth/AuthPage';
 
 const emailSchema = z.object({
     email: z.string().min(1, 'Email is required').email('Please enter a valid email address'),
@@ -14,13 +14,21 @@ export default function ForgotPassword() {
     const [message, setMessage] = useState('');
     const [errors, setErrors] = useState<{ email?: string }>({});
 
+    const [wait, setWait] = useState(0);
+    const [sent, setSent] = useState(false);
+
+    useEffect(() => {
+        if (wait <= 0) return;
+        const t = setTimeout(() => setWait(wait - 1), 1000);
+        return () => clearTimeout(t);
+    }, [wait]);
+
     const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setEmail(completeEmail(e.target.value, email));
         if (errors.email) setErrors({});
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
+    const send = async () => {
         if (status === 'loading') return;
 
         const result = emailSchema.safeParse({ email });
@@ -42,7 +50,8 @@ export default function ForgotPassword() {
             const data = await response.json();
             if (response.ok && data.success) {
                 setStatus('success');
-                setMessage(data.message);
+                setSent(true);
+                setWait(60);
             } else {
                 setStatus('error');
                 setMessage(data.error || 'Failed to send reset link');
@@ -53,11 +62,16 @@ export default function ForgotPassword() {
         }
     };
 
-    const sent = status === 'success';
     return (
-        <AuthPage scene={{ name: 'locked', sent }} title={sent ? 'Check your email' : 'Forgot your password?'} about={sent ? message : 'We will email you a link to make a new one.'}>
-            {sent ? <Go href="/login">Back to sign in</Go> : (
-                <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <AuthPage scene={{ name: 'locked', sent }} title={sent ? 'Check your email' : 'Forgot your password?'} about={sent ? `If ${email} has an account, the link is on its way.` : 'We will email you a link to make a new one.'}>
+            {sent ? (
+                <div className="space-y-4">
+                    <FormError>{status === 'error' ? message : null}</FormError>
+                    <JunkHelp what="link" wait={wait} busy={status === 'loading'} onResend={send} />
+                    <Go href="/login">Back to sign in</Go>
+                </div>
+            ) : (
+                <form onSubmit={(e) => { e.preventDefault(); send(); }} noValidate className="space-y-4">
                     <FormError>{status === 'error' ? message : null}</FormError>
                     <Field label="Email or ID" {...emailField} value={email} onChange={handleEmailChange} error={errors.email} />
                     <Submit busy={status === 'loading'}>Send the link</Submit>

@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ChevronDown } from 'lucide-react';
 import { z } from 'zod';
 
-import { AuthPage, completeEmail, emailField, Field, FieldError, FormError, Other, PasswordField, Strength, Submit } from '@/components/auth/AuthPage';
+import { AuthPage, completeEmail, emailField, Field, FieldError, FormError, JunkHelp, Other, PasswordField, Strength, Submit } from '@/components/auth/AuthPage';
 import { GoogleButton, Or } from '@/components/auth/Google';
 import { facultyOptions, levelOptions } from '@/app/register/constants';
 
@@ -352,12 +352,7 @@ export default function Register() {
                             value={otp} onChange={typed('otp', (value) => setOtp(value.replace(/\D/g, '')))} error={errors.otp}
                             className="!h-16 text-center font-mono !text-[28px] tracking-[0.4em]"
                         />
-                        <div className="mt-1 flex items-center justify-between text-[13px] text-[var(--color-text-secondary)]">
-                            <span>Look in spam too</span>
-                            <button type="button" onClick={handleResendOtp} disabled={resendCooldown > 0 || loading} className="py-2 tabular-nums enabled:text-white enabled:underline enabled:decoration-white/30 enabled:underline-offset-4">
-                                {resendCooldown > 0 ? `Send again in ${resendCooldown}s` : 'Send again'}
-                            </button>
-                        </div>
+                        <div className="mt-4"><JunkHelp what="code" wait={resendCooldown} busy={loading} onResend={handleResendOtp} /></div>
                     </div>
                 )}
 

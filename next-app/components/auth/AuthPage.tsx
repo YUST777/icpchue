@@ -3,7 +3,7 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { ArrowRight, ExternalLink, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { AuthArt, type AuthScene } from './AuthArt';
 
 /** The frame of sign in, register and the password pages: the drawing on the left (on top on phones), the form on the right. */
@@ -95,6 +95,25 @@ export function Submit({ busy, disabled, children }: { busy: boolean; disabled?:
 }
 
 export const Go = ({ href, children }: { href: string; children: ReactNode }) => <Link href={href} className="ui-button-primary w-full !min-h-[48px] !text-base">{children}<ArrowRight size={18} aria-hidden /></Link>;
+
+/** Mail is delivered within a minute but often lands in Junk at Horus, so people wait for something that has already arrived. */
+export function JunkHelp({ what, wait, busy, onResend }: { what: 'code' | 'link'; wait: number; busy: boolean; onResend: () => void }) {
+    return (
+        <div>
+            <div className="rounded-[10px] border border-[var(--color-accent)]/30 px-4 py-3">
+                <p className="text-base font-medium">Look in your Junk folder</p>
+                <p className="mt-1 text-sm text-[var(--color-text-secondary)]">The {what} often lands there. It takes about a minute. In the Outlook app, open the menu, then Junk.</p>
+                <a href="https://outlook.office.com/mail/junkemail" target="_blank" rel="noopener noreferrer" className="ui-button-secondary mt-3 w-full !min-h-[44px]">Open my Junk folder<ExternalLink size={16} aria-hidden /></a>
+            </div>
+            <div className="mt-1 flex items-center justify-between gap-3 text-[13px] text-[var(--color-text-secondary)]">
+                <span>Only the newest {what} works</span>
+                <button type="button" onClick={onResend} disabled={wait > 0 || busy} className="shrink-0 py-2 tabular-nums enabled:text-white enabled:underline enabled:decoration-white/30 enabled:underline-offset-4">
+                    {wait > 0 ? `Send again in ${wait}s` : 'Send again'}
+                </button>
+            </div>
+        </div>
+    );
+}
 
 /** "Already have an account? Sign in" */
 export const Other = ({ ask, href, children }: { ask: string; href: string; children: ReactNode }) => (

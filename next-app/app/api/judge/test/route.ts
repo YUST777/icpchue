@@ -2,12 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuth } from '@/lib/auth/auth';
 import { rateLimit } from '@/lib/cache/rate-limit';
 import { Judge0Token, Judge0SubmissionResult } from '@/lib/types';
+import { compareOutputs, runOnCompilerExplorer } from '@/lib/judge/compiler-explorer';
 import { z } from 'zod';
 
 export const maxDuration = 60;
 const JUDGE_POLL_BUDGET_MS = 25_000;
 
 // Primary: optional isolated Lambda runner (LAMBDA_JUDGE_URL + LAMBDA_JUDGE_SECRET).
+// Without a judge server of our own (JUDGE0_API_URL), C++ runs on Compiler Explorer.
 // Fallback: Judge0 API (defaults to public Judge0 CE at https://ce.judge0.com).
 const LAMBDA_JUDGE_URL = process.env.LAMBDA_JUDGE_URL;
 const LAMBDA_JUDGE_SECRET = process.env.LAMBDA_JUDGE_SECRET;
@@ -58,35 +60,6 @@ const COMPILER_OPTIONS: Record<number, string> = {
     53: '-std=c++17 -O2',
 };
 
-function compareOutputs(expected: string, actual: string): boolean {
-    if (!expected.trim()) return true;
-    if (!actual) return false;
-
-    const tokensExp = expected.trim().split(/\s+/);
-    const tokensAct = actual.trim().split(/\s+/);
-    if (tokensExp.length !== tokensAct.length) return false;
-
-    for (let i = 0; i < tokensExp.length; i++) {
-        const tExp = tokensExp[i];
-        const tAct = tokensAct[i];
-        if (tExp === tAct) continue;
-
-        try {
-            if (BigInt(tExp) === BigInt(tAct)) continue;
-            return false;
-        } catch {
-            // Fall through to floating-point comparison
-        }
-
-        const fExp = parseFloat(tExp);
-        const fAct = parseFloat(tAct);
-        if (!isNaN(fExp) && !isNaN(fAct) && Math.abs(fExp - fAct) < 1e-5) continue;
-
-        return false;
-    }
-    return true;
-}
-
 export async function POST(req: NextRequest) {
     try {
         const user = await verifyAuth(req);
@@ -117,6 +90,15 @@ export async function POST(req: NextRequest) {
         }
 
         const { sourceCode, language, testCases, timeLimit, memoryLimit } = parsed.data;
+
+        if (!process.env.JUDGE0_API_URL && (language === 'cpp' || language === 'cpp17')) {
+            try {
+                return NextResponse.json(await runOnCompilerExplorer(sourceCode, testCases, timeLimit, memoryLimit));
+            } catch (error) {
+                console.warn('[Judge] Compiler Explorer failed:', error instanceof Error ? error.message : error);
+            }
+        }
+
         const judgeLanguageId = JUDGE0_LANGUAGE_MAP[language] || 54;
         const compilerOpts = COMPILER_OPTIONS[judgeLanguageId];
 
