@@ -15,6 +15,7 @@ import { getDisplayName } from '@/lib/utils';
 
 const Badge3D = dynamic(() => import('@/components/3d/Badge3D'), { ssr: false });
 import AchievementDetail, { type AchievementDetailData } from '@/components/achievements/AchievementDetail';
+import CodeforcesStatsCard from '@/components/profile/CodeforcesStatsCard';
 
 const ACHIEVEMENT_MODELS: Record<string, { modelPath: string; scale?: number; spin?: boolean }> = {
     'ecpc-2026': { modelPath: '/3d/ecpc-2026.glb', scale: 1.3, spin: true },
@@ -190,6 +191,11 @@ export default function PublicProfileView({ profile }: { profile: PublicProfile 
                     <Label>Codeforces</Label>
                     <div className="text-sm text-[var(--color-text-secondary)]">No Codeforces account linked.</div>
                 </div>
+            )}
+
+            {/* Codeforces Insights & Milestones */}
+            {codeforces && (
+                <CodeforcesStatsCard studentId={profile.studentId} handle={codeforces.handle} />
             )}
 
             {/* Sheets */}
