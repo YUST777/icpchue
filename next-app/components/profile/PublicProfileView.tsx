@@ -15,6 +15,7 @@ import { getDisplayName } from '@/lib/utils';
 
 const Badge3D = dynamic(() => import('@/components/3d/Badge3D'), { ssr: false });
 import AchievementDetail, { type AchievementDetailData } from '@/components/achievements/AchievementDetail';
+import CodeforcesStatsCard from '@/components/profile/CodeforcesStatsCard';
 
 const ACHIEVEMENT_MODELS: Record<string, { modelPath: string; scale?: number; spin?: boolean }> = {
     'ecpc-2026': { modelPath: '/3d/ecpc-2026.glb', scale: 1.3, spin: true },
@@ -60,7 +61,7 @@ export default function PublicProfileView({ profile }: { profile: PublicProfile 
     const name = getDisplayName(profile.name) || 'Member';
     const shareUrl = `${SITE_URL}/profile/${profile.studentId}`;
     const { user } = useAuth();
-    const isOwner = !!user && (user.publicId ?? user.email?.split('@')[0]) === profile.studentId;
+    const isOwner = user?.email?.split('@')[0] === profile.studentId;
     const [copied, setCopied] = useState(false);
     const [openBadge, setOpenBadge] = useState<AchievementDetailData | null>(null);
     const [socials, setSocials] = useState<SocialLinks>(profile.socials || {});
@@ -110,11 +111,10 @@ export default function PublicProfileView({ profile }: { profile: PublicProfile 
                             <span className="rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-mono text-[var(--color-text-secondary)]">{roleLabel}</span>
                         )}
                     </div>
-                    <div className="mt-1 text-sm font-mono text-[var(--color-text-secondary)]">{profile.online && !profile.username ? 'Online member' : `@${profile.studentId}`}</div>
+                    <div className="mt-1 text-sm font-mono text-[var(--color-text-secondary)]">@{profile.studentId}</div>
                 </div>
 
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
-                    {profile.country && <Fact label="Country" value={profile.country} wide />}
                     {profile.faculty && <Fact label="Faculty" value={profile.faculty} wide />}
                     {profile.studentLevel && <Fact label="Year" value={profile.studentLevel} />}
                     {joined && <Fact label="Joined" value={joined} />}
@@ -190,6 +190,11 @@ export default function PublicProfileView({ profile }: { profile: PublicProfile 
                     <Label>Codeforces</Label>
                     <div className="text-sm text-[var(--color-text-secondary)]">No Codeforces account linked.</div>
                 </div>
+            )}
+
+            {/* Codeforces Insights & Milestones */}
+            {codeforces && (
+                <CodeforcesStatsCard studentId={profile.studentId} handle={codeforces.handle} />
             )}
 
             {/* Sheets */}
