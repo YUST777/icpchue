@@ -278,14 +278,15 @@ export default function CodeforcesStatsCard({
                 </div>
 
                 <div className="rounded-[9px] border border-[var(--color-line)] bg-black/25 px-3.5 py-3 flex flex-col justify-between gap-1.5">
-                    <span className={LABEL}>CF Streak</span>
+                    <span className={LABEL}>Active Days</span>
                     <div>
                         <div className="text-2xl font-medium text-white tabular-nums leading-none">
-                            {stats.currentStreak}
+                            {stats.activeDays.toLocaleString()}
                             <span className="ml-1 text-sm text-[var(--color-text-secondary)]">days</span>
                         </div>
                         <div className="mt-1.5 text-[11px] text-[var(--color-text-secondary)] tabular-nums">
-                            Best {stats.maxStreak}d · {stats.activeDays} active days
+                            Best streak {stats.maxStreak}d
+                            {stats.currentStreak > 0 ? ` · ${stats.currentStreak}d current` : ''}
                         </div>
                     </div>
                 </div>

@@ -6,6 +6,42 @@ import { Flame } from 'lucide-react';
 
 const emptySubscribe = () => () => {};
 
+const DAY_MS = 86_400_000;
+const cairoDateFormatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Africa/Cairo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+});
+
+function toCairoDateString(date: Date): string {
+    const parts = cairoDateFormatter.formatToParts(date);
+    let year = '';
+    let month = '';
+    let day = '';
+    for (const part of parts) {
+        if (part.type === 'year') year = part.value;
+        else if (part.type === 'month') month = part.value;
+        else if (part.type === 'day') day = part.value;
+    }
+    return `${year}-${month}-${day}`;
+}
+
+function parseUtcDate(dateStr: string): Date {
+    const [year, month, day] = dateStr.split('-').map(Number);
+    return new Date(Date.UTC(year, month - 1, day));
+}
+
+function formatMonthShortUtc(d: Date): string {
+    return d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+}
+
+interface HeatmapCell {
+    date: string;
+    count: number;
+    hidden: boolean;
+}
+
 interface ActivityHeatmapProps {
     data: { date: string; count: number }[];
     title?: string;
@@ -38,57 +74,78 @@ export function ActivityHeatmap90Days({
         }
     }, []);
 
-    const { calendarGrid, totalSolves, monthLabels, activeDays } = useMemo(() => {
+    const { calendarGrid, totalSolves, monthLabelByCol, activeDays } = useMemo(() => {
         const dataMap = new Map<string, number>();
-        let sum = 0;
-        let active = 0;
-        (data || []).forEach(d => {
-            dataMap.set(d.date, d.count);
-            sum += d.count;
-            if (d.count > 0) active++;
+        (data || []).forEach((d) => {
+            dataMap.set(d.date, (dataMap.get(d.date) ?? 0) + d.count);
         });
 
-        // 52 full weeks for an expansive full-width grid
-        const today = new Date();
-        const days: { date: string; count: number; dayOfWeek: number; month: string }[] = [];
-        const monthMap = new Map<string, number>();
+        // Build calendar weeks aligned Mon (row 0) -> Sun (row 6) in Africa/Cairo time
+        const todayStr = toCairoDateString(new Date());
+        const todayUtc = parseUtcDate(todayStr);
+        const todayMs = todayUtc.getTime();
+        const windowStartMs = todayMs - 364 * DAY_MS;
 
-        for (let i = 363; i >= 0; i--) {
-            const d = new Date(today);
-            d.setDate(today.getDate() - i);
-            const dateStr = d.toISOString().slice(0, 10);
-            const count = dataMap.get(dateStr) || 0;
-            const monthName = d.toLocaleDateString('en-US', { month: 'short' });
+        const windowStartUtc = new Date(windowStartMs);
+        const leadingPad = (windowStartUtc.getUTCDay() + 6) % 7;
+        const trailingPad = 6 - ((todayUtc.getUTCDay() + 6) % 7);
 
-            days.push({
-                date: dateStr,
-                count,
-                dayOfWeek: d.getDay(),
-                month: monthName,
-            });
+        const gridStartMs = windowStartMs - leadingPad * DAY_MS;
+        const gridEndMs = todayMs + trailingPad * DAY_MS;
+
+        const weeks: HeatmapCell[][] = [];
+        let sum = 0;
+        let active = 0;
+
+        for (let weekMs = gridStartMs; weekMs <= gridEndMs; weekMs += 7 * DAY_MS) {
+            const week: HeatmapCell[] = [];
+            for (let row = 0; row < 7; row++) {
+                const cellMs = weekMs + row * DAY_MS;
+                const cellDate = new Date(cellMs);
+                const dateStr = cellDate.toISOString().slice(0, 10);
+                const hidden = cellMs < windowStartMs || cellMs > todayMs;
+                const count = hidden ? 0 : (dataMap.get(dateStr) ?? 0);
+                if (!hidden && count > 0) {
+                    sum += count;
+                    active += 1;
+                }
+                week.push({ date: dateStr, count, hidden });
+            }
+            weeks.push(week);
         }
 
-        const weeks: { date: string; count: number }[][] = [];
-        let currentWeek: { date: string; count: number }[] = [];
-        days.forEach((day, idx) => {
-            currentWeek.push(day);
-            if (currentWeek.length === 7 || idx === days.length - 1) {
-                weeks.push(currentWeek);
-                const firstDayMonth = currentWeek[0]?.date ? new Date(currentWeek[0].date).toLocaleDateString('en-US', { month: 'short' }) : '';
-                if (firstDayMonth && !monthMap.has(firstDayMonth)) {
-                    monthMap.set(firstDayMonth, weeks.length - 1);
+        // Key months by YYYY-MM so previous-year Dec and current-year Dec both render at their actual week columns
+        const labelMap = new Map<number, string>();
+        const seenMonths = new Set<string>();
+        const firstNewMonthCol = weeks.findIndex((week) =>
+            week.some((cell) => !cell.hidden && cell.date.endsWith('-01')),
+        );
+
+        weeks.forEach((week, colIdx) => {
+            const firstOfMonth = week.find((cell) => !cell.hidden && cell.date.endsWith('-01'));
+            if (firstOfMonth) {
+                const ym = firstOfMonth.date.slice(0, 7);
+                if (!seenMonths.has(ym)) {
+                    seenMonths.add(ym);
+                    labelMap.set(colIdx, formatMonthShortUtc(parseUtcDate(firstOfMonth.date)));
                 }
-                currentWeek = [];
+                return;
+            }
+            if (colIdx === 0 && (firstNewMonthCol === -1 || firstNewMonthCol >= 2)) {
+                const firstVisible = week.find((cell) => !cell.hidden);
+                if (firstVisible) {
+                    const ym = firstVisible.date.slice(0, 7);
+                    seenMonths.add(ym);
+                    labelMap.set(0, formatMonthShortUtc(parseUtcDate(firstVisible.date)));
+                }
             }
         });
 
-        const labels = Array.from(monthMap.entries()).map(([name, colIndex]) => ({ name, colIndex }));
-
-        return { 
-            calendarGrid: weeks, 
-            totalSolves: sum, 
-            monthLabels: labels,
-            activeDays: active
+        return {
+            calendarGrid: weeks,
+            totalSolves: sum,
+            monthLabelByCol: labelMap,
+            activeDays: active,
         };
     }, [data]);
 
@@ -102,9 +159,15 @@ export function ActivityHeatmap90Days({
 
     const formatTooltipDate = (dateStr?: string) => {
         if (!dateStr) return '';
-        const d = new Date(dateStr);
+        const d = parseUtcDate(dateStr);
         if (isNaN(d.getTime())) return dateStr;
-        return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        return d.toLocaleDateString('en-US', {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            timeZone: 'UTC',
+        });
     };
 
     const normalizedUnit = unitLabel.trim().toLowerCase() || 'solves';
@@ -174,43 +237,66 @@ export function ActivityHeatmap90Days({
 
             {/* Expansive Full-Width Heatmap Grid */}
             <div ref={calendarRef} role="region" aria-label="Yearly practice calendar, scroll to view all dates" tabIndex={0} onScroll={() => setHoveredDay(null)} className="min-w-0 w-full overflow-x-auto overscroll-x-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C15A]/70">
-                <div className="min-w-[720px] relative">
-                    {/* Month labels along the top */}
-                    <div className="flex text-[10px] text-[var(--color-text-secondary)] font-mono mb-1 pl-6 justify-between pr-2">
-                        {monthLabels.map((m, i) => (
-                            <span key={i}>{m.name}</span>
-                        ))}
+                <div className="min-w-[720px] pr-3 relative">
+                    {/* Month labels aligned 1:1 with their starting week columns */}
+                    <div className="flex items-center gap-2 mb-1.5">
+                        <span className="text-[8px] pr-1 font-mono shrink-0 invisible select-none" aria-hidden="true">Mon</span>
+                        <div className="grid grid-flow-col auto-cols-fr gap-1 w-full">
+                            {calendarGrid.map((_, wIdx) => {
+                                const monthLabel = monthLabelByCol.get(wIdx);
+                                return (
+                                    <div key={wIdx} className="relative h-3.5">
+                                        {monthLabel && (
+                                            <span className="absolute left-0 top-0 text-[10px] text-[var(--color-text-secondary)] font-mono leading-none whitespace-nowrap">
+                                                {monthLabel}
+                                            </span>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                        {/* Day labels */}
-                        <div className="flex flex-col justify-between text-[8px] text-[var(--color-text-secondary)] h-24 pr-1 font-mono shrink-0">
-                            <span>Mon</span>
-                            <span>Wed</span>
-                            <span>Fri</span>
-                            <span>Sun</span>
+                    <div className="flex items-stretch gap-2">
+                        {/* Day labels aligned with rows 0 (Mon) through 6 (Sun) */}
+                        <div className="grid grid-rows-7 gap-1 text-[8px] text-[var(--color-text-secondary)] pr-1 font-mono shrink-0">
+                            <span className="flex items-center leading-none">Mon</span>
+                            <span aria-hidden="true" />
+                            <span className="flex items-center leading-none">Wed</span>
+                            <span aria-hidden="true" />
+                            <span className="flex items-center leading-none">Fri</span>
+                            <span aria-hidden="true" />
+                            <span className="flex items-center leading-none">Sun</span>
                         </div>
 
-                        {/* 52-week full-width grid */}
+                        {/* 52/53-week calendar-aligned grid */}
                         <div className="grid grid-flow-col auto-cols-fr gap-1 w-full">
                             {calendarGrid.map((week, wIdx) => (
-                                <div key={wIdx} className="flex flex-col gap-1">
-                                    {week.map((day) => (
-                                        <div
-                                            key={day.date}
-                                            onMouseEnter={(e) => {
-                                                const rect = e.currentTarget.getBoundingClientRect();
-                                                setHoveredDay({
-                                                    date: day.date,
-                                                    count: day.count,
-                                                    x: rect.left + rect.width / 2,
-                                                    y: rect.top,
-                                                });
-                                            }}
-                                            onMouseLeave={() => setHoveredDay(null)}
-                                            className={`aspect-square w-full min-w-[10px] max-w-[14px] rounded-xs transition-transform cursor-pointer ${getIntensityClass(day.count)}`}
-                                        />
-                                    ))}
+                                <div key={wIdx} className="grid grid-rows-7 gap-1">
+                                    {week.map((day) =>
+                                        day.hidden ? (
+                                            <div
+                                                key={day.date}
+                                                aria-hidden="true"
+                                                className="aspect-square w-full min-w-[10px] max-w-[14px] pointer-events-none opacity-0"
+                                            />
+                                        ) : (
+                                            <div
+                                                key={day.date}
+                                                onMouseEnter={(e) => {
+                                                    const rect = e.currentTarget.getBoundingClientRect();
+                                                    setHoveredDay({
+                                                        date: day.date,
+                                                        count: day.count,
+                                                        x: rect.left + rect.width / 2,
+                                                        y: rect.top,
+                                                    });
+                                                }}
+                                                onMouseLeave={() => setHoveredDay(null)}
+                                                className={`aspect-square w-full min-w-[10px] max-w-[14px] rounded-xs transition-transform cursor-pointer ${getIntensityClass(day.count)}`}
+                                            />
+                                        ),
+                                    )}
                                 </div>
                             ))}
                         </div>
