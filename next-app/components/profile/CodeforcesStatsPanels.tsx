@@ -62,10 +62,12 @@ export function cfTierLabel(rating: number | null | undefined): string {
     return 'Newbie';
 }
 
-function formatShortDate(iso: string): string {
-    const d = new Date(iso);
+const ONE_DAY_MS = 86_400_000;
+
+function formatAxisDate(timestamp: number): string {
+    const d = new Date(timestamp);
     if (Number.isNaN(d.getTime())) return '';
-    return d.toLocaleDateString('en-US', { month: 'short', year: '2-digit', timeZone: 'UTC' });
+    return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
 function formatFullDate(iso: string): string {
@@ -105,7 +107,7 @@ function DifficultyTooltip({ active, payload }: DifficultyTooltipProps) {
 }
 
 interface RatingChartItem extends CfRatingPoint {
-    shortDate: string;
+    timestamp: number;
 }
 
 interface RatingTooltipProps {
@@ -267,10 +269,12 @@ export function RatingHistoryPanel({ ratingHistory }: { ratingHistory: CfRatingP
 
     const chartData = useMemo<RatingChartItem[]>(
         () =>
-            ratingHistory.map((point) => ({
-                ...point,
-                shortDate: formatShortDate(point.date),
-            })),
+            ratingHistory
+                .map((point) => ({
+                    ...point,
+                    timestamp: Date.parse(point.date),
+                }))
+                .filter((point) => Number.isFinite(point.timestamp)),
         [ratingHistory],
     );
 
@@ -288,6 +292,12 @@ export function RatingHistoryPanel({ ratingHistory }: { ratingHistory: CfRatingP
 
     const latest = chartData[chartData.length - 1];
     const peak = chartData.reduce((best, p) => (p.newRating > best ? p.newRating : best), chartData[0].newRating);
+    const firstTs = chartData[0].timestamp;
+    const lastTs = latest.timestamp;
+    const isSinglePoint = firstTs === lastTs;
+    const xDomain: [number | 'dataMin', number | 'dataMax'] = isSinglePoint
+        ? [firstTs - 7 * ONE_DAY_MS, lastTs + 7 * ONE_DAY_MS]
+        : ['dataMin', 'dataMax'];
 
     return (
         <div className={SUB_CARD}>
@@ -318,12 +328,17 @@ export function RatingHistoryPanel({ ratingHistory }: { ratingHistory: CfRatingP
                         </defs>
                         <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
                         <XAxis
-                            dataKey="shortDate"
+                            dataKey="timestamp"
+                            type="number"
+                            scale="time"
+                            domain={xDomain}
+                            ticks={isSinglePoint ? [firstTs] : undefined}
+                            tickFormatter={(value: number) => formatAxisDate(value)}
                             stroke="#666666"
                             fontSize={10}
                             tickLine={false}
                             axisLine={false}
-                            minTickGap={28}
+                            minTickGap={36}
                         />
                         <YAxis
                             domain={[
