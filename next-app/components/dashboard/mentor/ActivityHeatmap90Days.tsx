@@ -1,11 +1,17 @@
 'use client';
 
-import React, { useMemo, useState, useEffect, useRef } from 'react';
+import React, { useMemo, useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { Flame } from 'lucide-react';
 
+const emptySubscribe = () => () => {};
+
 interface ActivityHeatmapProps {
     data: { date: string; count: number }[];
+    title?: string;
+    subtitle?: string;
+    unitLabel?: string;
+    embedded?: boolean;
 }
 
 interface HoveredDayInfo {
@@ -15,13 +21,18 @@ interface HoveredDayInfo {
     y: number;
 }
 
-export function ActivityHeatmap90Days({ data }: ActivityHeatmapProps) {
+export function ActivityHeatmap90Days({
+    data,
+    title = 'Yearly Practice Consistency',
+    subtitle,
+    unitLabel = 'Solves',
+    embedded = false,
+}: ActivityHeatmapProps) {
     const [hoveredDay, setHoveredDay] = useState<HoveredDayInfo | null>(null);
-    const [mounted, setMounted] = useState(false);
+    const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
     const calendarRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        setMounted(true);
         if (window.matchMedia('(max-width: 639px)').matches && calendarRef.current) {
             calendarRef.current.scrollLeft = calendarRef.current.scrollWidth;
         }
@@ -96,6 +107,11 @@ export function ActivityHeatmap90Days({ data }: ActivityHeatmapProps) {
         return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
     };
 
+    const normalizedUnit = unitLabel.trim().toLowerCase() || 'solves';
+    const singularUnit = normalizedUnit.endsWith('s') && normalizedUnit.length > 1
+        ? normalizedUnit.slice(0, -1)
+        : normalizedUnit;
+
     const tooltipElement = (hoveredDay && mounted) ? createPortal(
         <div
             style={{
@@ -110,7 +126,7 @@ export function ActivityHeatmap90Days({ data }: ActivityHeatmapProps) {
         >
             <div className="text-[11px] font-medium font-mono">
                 {hoveredDay.count > 0 ? (
-                    <span className="text-[#E8C15A]">{hoveredDay.count} solve{hoveredDay.count === 1 ? '' : 's'}</span>
+                    <span className="text-[#E8C15A]">{hoveredDay.count} {hoveredDay.count === 1 ? singularUnit : normalizedUnit}</span>
                 ) : (
                     <span className="text-[var(--color-text-secondary)]">No practice</span>
                 )}
@@ -125,21 +141,28 @@ export function ActivityHeatmap90Days({ data }: ActivityHeatmapProps) {
     ) : null;
 
     return (
-        <div className="min-w-0 bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] p-4 flex flex-col w-full">
+        <div className={embedded ? 'min-w-0 flex flex-col w-full' : 'min-w-0 bg-[var(--color-surface)] border border-[var(--color-line)] rounded-[12px] p-4 flex flex-col w-full'}>
             {/* Header */}
             <div className="flex flex-wrap items-center justify-between pb-3 mb-2 border-b border-[var(--color-line)] gap-2">
-                <div className="flex items-center gap-2.5">
-                    <div className="w-6 h-6 rounded-lg text-[var(--color-text-secondary)] flex items-center justify-center">
+                <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-6 h-6 rounded-lg text-[var(--color-text-secondary)] flex items-center justify-center shrink-0">
                         <Flame size={13} />
                     </div>
-                    <h2 className="text-xs font-medium text-white tracking-tight">
-                        Yearly Practice Consistency
-                    </h2>
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
+                        <h2 className="!text-xs !leading-tight font-medium text-white tracking-tight">
+                            {title}
+                        </h2>
+                        {subtitle && (
+                            <span className="text-[10px] font-mono text-[var(--color-text-secondary)]">
+                                {subtitle}
+                            </span>
+                        )}
+                    </div>
                 </div>
 
                 <div className="flex items-center gap-4 text-xs">
                     <div className="flex items-center gap-1.5 font-mono">
-                        <span className="text-[var(--color-text-secondary)] text-[10px]">Solves:</span>
+                        <span className="text-[var(--color-text-secondary)] text-[10px]">{unitLabel}:</span>
                         <span className="text-[#E8C15A] font-medium">{totalSolves}</span>
                     </div>
                     <div className="flex items-center gap-1.5 font-mono">
